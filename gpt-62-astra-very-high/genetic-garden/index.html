@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#273b30">
+  <title>Herbier — Le pré vivant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2326372d'/%3E%3Cpath d='M16 48Q10 18 49 11Q50 48 17 47L42 20Z' fill='%23dbcf91'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./garden.js"></script>
+</head>
+<body>
+<main id="game" aria-label="Herbier, une simulation botanique en trois dimensions">
+  <canvas id="world" tabindex="0" aria-label="Pré en trois dimensions. Cliquer pour explorer. H pour les commandes."></canvas>
+  <div id="shade"></div>
+  <header id="header">
+    <div class="brand"><span id="brand-icon"></span><div><div class="brand-name">Herbier</div><div class="brand-sub">Simulation botanique</div></div></div>
+    <div id="compass" aria-label="Boussole"><canvas id="bearing"></canvas><i></i></div>
+    <div class="timebar glass"><span id="sun-icon"></span><div class="time-text"><strong id="day">Jour 01</strong><span id="hours">09 h 42</span></div><div class="time-actions"><button id="pause" title="Mettre en pause (P)" aria-label="Mettre en pause"></button><button id="speed" title="Vitesse de simulation (T)">×1</button></div></div>
+  </header>
+  <div id="marker" hidden><div class="target-corners"></div><span class="target-line"></span><span id="marker-label">Marguerite</span></div>
+  <div id="crosshair"></div>
+  <aside id="specimen" aria-label="Fiche du spécimen observé">
+    <div class="card-kicker"><span class="eyebrow"><i class="live-dot"></i>Spécimen observé</span><button class="iconbutton" id="close-card" title="Ranger la fiche" aria-label="Ranger la fiche">×</button></div>
+    <div class="card-title"><h1 id="plant-name">Marguerite</h1><em id="latin">Leucanthemum vulgare</em></div>
+    <div class="plate"><canvas id="drawing" aria-label="Illustration botanique du spécimen"></canvas><span id="plate-mark">L. vulgare</span><span class="ruler"></span></div>
+    <dl id="observations"><div><dt>Stade</dt><dd id="stage">Floraison</dd></div><div><dt>Hauteur</dt><dd id="height">—</dd></div><div><dt>Âge</dt><dd id="age">—</dd></div></dl>
+    <div class="genetics"><div><span>Empreinte génétique</span><span id="generation">Gén. 1</span></div><canvas id="barcode" aria-label="Empreinte des vingt allèles du spécimen"></canvas></div>
+    <div class="card-footer"><button id="genome"><span id="dna-icon"></span>Examiner l’ADN</button></div>
+  </aside>
+  <button id="map-button" class="map-panel glass" aria-label="Ouvrir la carte de la prairie" title="Carte de la prairie (M)">
+    <span class="map-frame"><canvas id="minimap"></canvas><b>N</b><span class="map-scale">20 m</span></span>
+    <span class="map-caption"><strong>Pré des Aulnes</strong><small>Parcelle de 1 hectare</small></span>
+  </button>
+  <div id="tools-area"><div id="action-hint" hidden></div><div id="belt" class="glass" role="toolbar" aria-label="Outils de terrain"></div></div>
+  <div id="shortcuts" class="glass"><button id="help" aria-label="Afficher les commandes"><span class="help-icon">?</span>Commandes</button><span class="line"></span><button id="sound" title="Activer les sons du pré" aria-label="Activer les sons du pré"></button></div>
+  <div id="touchpad" aria-label="Déplacements"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+  <output id="toast" aria-live="polite" hidden></output>
+  <div id="loading"><div class="loader-leaf">❧</div><strong>Herbier</strong><span>La prairie prend forme…</span></div>
+  <dialog id="dialog"><div class="dialog-inner"><div class="dialog-top"><span id="dialog-kicker" class="eyebrow"></span><button id="close-dialog" class="iconbutton" aria-label="Fermer">×</button></div><div id="dialog-content"></div></div></dialog>
+</main>
+</body>
+</html>

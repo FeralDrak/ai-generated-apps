@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jardin génétique — un hectare de pré vivant</title>
+<style>
+  :root { --ink: #f3efe2; --dim: #b9b7a6; --glass: rgba(18, 24, 18, .62); --line: rgba(255, 255, 255, .13); --gold: #f2c95c; --mut: #ff8ad0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b100c; color: var(--ink); font: 13px/1.45 "Segoe UI", system-ui, sans-serif; user-select: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  #vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .38) 100%); }
+  .panel { position: fixed; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(7px); padding: 10px 13px; pointer-events: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+  #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .85); box-shadow: 0 0 3px rgba(0, 0, 0, .8); pointer-events: none; }
+  #tip { position: fixed; left: 50%; top: calc(50% + 22px); transform: translateX(-50%); pointer-events: none; text-align: center; font-size: 12.5px; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .7); white-space: nowrap; }
+  #tip i { color: var(--gold); } #tip .m { color: var(--mut); }
+  #tl { left: 14px; top: 14px; min-width: 190px; }
+  #tl .s { font: 600 19px Georgia, serif; letter-spacing: .3px; }
+  #tl .bar { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .14); margin: 6px 0 5px; overflow: hidden; }
+  #tl .bar b { display: block; height: 100%; background: linear-gradient(90deg, #9fd96b, #f2c95c, #e2853d, #cfe4ef); background-size: 400% 100%; }
+  #tl small, #tr small { color: var(--dim); }
+  #tr { right: 14px; top: 14px; text-align: right; }
+  #tr b { font-size: 15px; }
+  #journal { position: fixed; left: 14px; bottom: 124px; width: 420px; pointer-events: none; display: flex; flex-direction: column; gap: 3px; font-size: 12px; text-shadow: 0 1px 3px #000; }
+  #journal div { background: rgba(14, 20, 14, .5); border-left: 3px solid #8fbf6a; padding: 3px 8px; border-radius: 0 6px 6px 0; transition: opacity 1s; }
+  #journal .mut { border-color: var(--mut); } #journal .dead { border-color: #9a8f80; } #journal .you { border-color: var(--gold); }
+  #hotbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 7px; }
+  #hotbar div { width: 62px; height: 62px; border-radius: 11px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(7px); text-align: center; cursor: pointer; position: relative; transition: transform .12s, border-color .12s; }
+  #hotbar div.on { border-color: var(--gold); transform: translateY(-5px); box-shadow: 0 0 14px rgba(242, 201, 92, .35); }
+  #hotbar em { display: block; font: normal 25px/38px "Segoe UI Emoji", sans-serif; margin-top: 2px; }
+  #hotbar span { font-size: 10.5px; color: var(--dim); }
+  #hotbar kbd { position: absolute; left: 5px; top: 2px; font: 10px monospace; color: var(--dim); }
+  #hint { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); font-size: 12px; color: #e9e6d6; text-shadow: 0 1px 3px #000; pointer-events: none; white-space: nowrap; text-align: center; }
+  #hint b { color: var(--gold); }
+  #inspect { right: 14px; top: 96px; width: 590px; max-width: calc(100vw - 28px); max-height: calc(100vh - 110px); overflow: hidden; display: none; font-size: 12px; }
+  #inspect h2 { margin: 0; font: italic 600 18px Georgia, serif; color: #fff7dd; }
+  #inspect h3 { margin: 8px 0 3px; font: 600 10.5px "Segoe UI", sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  #inspect .top { display: flex; gap: 10px; align-items: flex-start; }
+  #inspect canvas { border-radius: 8px; background: rgba(0, 0, 0, .28); flex: none; }
+  #inspect .meta { color: var(--dim); } #inspect .meta b { color: var(--ink); font-weight: 600; }
+  .g { display: grid; grid-template-columns: minmax(0, 1fr) 28px 28px 74px; gap: 5px; align-items: center; height: 15.5px; white-space: nowrap; break-inside: avoid; }
+  .g .gn { overflow: hidden; text-overflow: ellipsis; }
+  .cols h3 { break-after: avoid; }
+  .g .al { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  .g .al i { display: block; height: 100%; border-radius: 4px; background: #a9d18e; }
+  .g .gv { text-align: right; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+  .g.mut .gn { color: var(--mut); font-weight: 600; } .g.new .gn::after { content: " ✦"; color: #fff; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .col { min-width: 0; }
+  .meter { display: inline-block; width: 54px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); vertical-align: middle; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: #9fd96b; }
+  #stats { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 640px; display: none; }
+  #stats h2, #help h2 { margin: 0 0 6px; font: 600 20px Georgia, serif; }
+  #help { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 600px; display: none; }
+  #help table { border-collapse: collapse; width: 100%; } #help td { padding: 2.5px 6px; vertical-align: top; } #help td:first-child { white-space: nowrap; color: var(--gold); font-weight: 600; }
+  kbd.k { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: rgba(255, 255, 255, .08); font: 600 11px "Segoe UI", sans-serif; text-align: center; color: var(--ink); }
+  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(10, 16, 10, .35), rgba(6, 10, 6, .82)); z-index: 5; cursor: pointer; }
+  #start .box { max-width: 640px; text-align: center; padding: 20px; }
+  #start h1 { margin: 0; font: 600 56px Georgia, serif; letter-spacing: 1px; text-shadow: 0 3px 18px rgba(0, 0, 0, .7); }
+  #start h1 span { color: #b9e08a; font-style: italic; }
+  #start p { color: #dedccb; font-size: 15px; text-shadow: 0 1px 4px #000; }
+  #start .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 22px; text-align: left; font-size: 13px; margin: 18px auto; max-width: 520px; color: #d5d3c2; }
+  #go { display: inline-block; margin-top: 8px; padding: 11px 30px; border-radius: 30px; border: 1px solid rgba(255, 255, 255, .4); background: rgba(150, 200, 110, .25); font: 600 16px Georgia, serif; letter-spacing: .5px; }
+  #start.loading #go { opacity: .6; }
+  #resume { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); padding: 5px 14px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); font-size: 12px; pointer-events: none; display: none; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #111; z-index: 9; padding: 30px; font-size: 16px; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="cross"></div>
+<div id="tip"></div>
+<div id="tl" class="panel"></div>
+<div id="tr" class="panel"></div>
+<div id="journal"></div>
+<div id="hint"></div>
+<div id="hotbar"></div>
+<div id="inspect" class="panel"></div>
+<div id="stats" class="panel"></div>
+<div id="help" class="panel"></div>
+<div id="resume">Souris libre : cliquez dans le pré pour la reprendre · ou glissez pour regarder, cliquez pour agir</div>
+<div id="start" class="loading">
+  <div class="box">
+    <h1>Jardin <span>génétique</span></h1>
+    <p>Un hectare de pré. Des fleurs et des arbres y germent, poussent, se croisent et meurent.<br>
+      Chaque plante porte un ADN — et chaque tronçon de tige ou de branche en porte sa propre copie, parfois mutée.</p>
+    <div class="keys" id="keys"></div>
+    <div id="go">Germination du pré…</div>
+  </div>
+</div>
+<div id="err"></div>
+<script src="js/core.js"></script>
+<script src="js/genome.js"></script>
+<script src="js/plant.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/world.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/env.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
