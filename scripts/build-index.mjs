@@ -87,7 +87,7 @@ const TYPES = [
   [/animator/, 'tool'],
   [/loto|wheel/, 'luck'],
   [/wolf|loup|licorne|\.svg$/, 'svg'],
-  [/learning|javascript_|architecture|solid|complexity|distributed|listes|messages|php|scaleway|auto_ds/, 'learning'],
+  [/learning|javascript_|architecture|solid|complexity|distributed|listes|messages|php|scaleway/, 'learning'],
 ];
 
 function guessType(path, title) {
