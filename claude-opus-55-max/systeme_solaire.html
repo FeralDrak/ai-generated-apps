@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Odyssée Solaire</title>
+<style>
+:root{
+  --bg:#03040b;
+  --panel:rgba(12,16,34,.78);
+  --panel2:rgba(22,28,56,.82);
+  --line:rgba(140,170,255,.18);
+  --line2:rgba(140,170,255,.32);
+  --txt:#e7ecff;
+  --mute:#9aa6cf;
+  --dim:#6b77a3;
+  --gold:#ffb547;
+  --gold2:#ffd88a;
+  --blue:#6fb7ff;
+  --cyan:#5ee6ff;
+  --green:#5be39b;
+  --red:#ff6b7a;
+  --violet:#b48cff;
+  --r:14px;
+  --shadow:0 10px 40px rgba(0,0,0,.55);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt)}
+body{font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;user-select:none}
+button{font:inherit;color:inherit}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#scene.dragging{cursor:grabbing}
+#scene.hovering{cursor:pointer}
+.hidden{display:none!important}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.btn{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:6px 11px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap;line-height:1.2}
+.btn:hover{background:rgba(255,255,255,.12);border-color:var(--line2)}
+.btn:active{transform:scale(.96)}
+.btn.on{background:linear-gradient(180deg,rgba(255,181,71,.28),rgba(255,181,71,.12));border-color:rgba(255,181,71,.6);color:#fff}
+.btn.prim{background:linear-gradient(180deg,#ffbf5e,#f39a1d);color:#231400;border-color:#ffcf7d;font-weight:600}
+.btn.prim:hover{filter:brightness(1.08)}
+.btn.icon{width:34px;height:34px;padding:0;display:inline-grid;place-items:center;font-size:15px}
+/* ---------- barre du haut ---------- */
+#topbar{position:fixed;top:10px;left:10px;right:10px;height:54px;display:flex;align-items:center;gap:12px;padding:0 12px;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand .logo{font-size:24px;filter:drop-shadow(0 0 8px rgba(255,181,71,.6))}
+.brand b{font-size:17px;letter-spacing:.3px;background:linear-gradient(90deg,var(--gold2),var(--gold) 40%,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;color:var(--mute);font-size:11px;margin-top:-2px}
+.timebox{display:flex;align-items:center;gap:6px;margin:0 auto;padding:4px 6px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px}
+.dateWrap{min-width:178px;text-align:center;padding:0 6px;cursor:pointer}
+#dateLbl{font-weight:600;font-size:14.5px;font-variant-numeric:tabular-nums}
+#speedLbl{font-size:11px;color:var(--gold2)}
+#speedLbl.rev{color:var(--violet)}
+.topActions{display:flex;gap:6px}
+#menuBtn{display:none}
+/* ---------- barre latérale ---------- */
+#sidebar{position:fixed;top:74px;left:10px;bottom:10px;width:236px;z-index:15;display:flex;flex-direction:column;overflow:hidden}
+#sidebar .sbScroll{overflow-y:auto;padding:8px 8px 10px;flex:1}
+.sbSearch{margin:10px 10px 2px;position:relative}
+.sbSearch input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:7px 10px 7px 30px;color:var(--txt);font:inherit;outline:none}
+.sbSearch input:focus{border-color:var(--gold)}
+.sbSearch span{position:absolute;left:10px;top:7px;opacity:.6}
+.grp{margin-top:8px}
+.grp h4{margin:6px 6px 4px;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);font-weight:700}
+.item{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:9px;cursor:pointer;transition:background .12s}
+.item:hover{background:rgba(255,255,255,.07)}
+.item.sel{background:rgba(255,181,71,.16);box-shadow:inset 0 0 0 1px rgba(255,181,71,.45)}
+.item .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset -3px -3px 5px rgba(0,0,0,.55),0 0 6px rgba(255,255,255,.08)}
+.item .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .seen{font-size:10px;color:var(--green);opacity:.85}
+.item.sub{padding-left:22px;font-size:13px}
+.layers{border-top:1px solid var(--line);padding:8px 10px 10px}
+.layers h4{margin:2px 0 6px;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;cursor:pointer;font-size:13px}
+.tg input{display:none}
+.tg .sw{width:30px;height:17px;border-radius:9px;background:rgba(255,255,255,.14);position:relative;flex:none;transition:background .15s}
+.tg .sw::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#cfd6f5;transition:left .15s}
+.tg input:checked+.sw{background:var(--gold)}
+.tg input:checked+.sw::after{left:15px;background:#fff}
+.scaleSeg{display:flex;gap:4px;margin:4px 0 6px}
+.scaleSeg .btn{flex:1;font-size:12px;padding:5px 4px;text-align:center}
+/* ---------- panneau d'info ---------- */
+#info{position:fixed;top:74px;right:10px;bottom:10px;width:376px;z-index:15;display:flex;flex-direction:column;overflow:hidden}
+.infoHead{position:relative;padding:12px 14px 8px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%,rgba(255,181,71,.10),transparent 60%)}
+#globe{width:116px;height:116px;flex:none;cursor:grab}
+.infoTitle{min-width:0;flex:1}
+.infoTitle h2{margin:0;font-size:24px;line-height:1.1;letter-spacing:.2px}
+.infoTitle .sub{color:var(--mute);font-size:12.5px;margin-top:3px}
+.tbadge{display:inline-block;margin-top:7px;font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--line2);background:rgba(255,255,255,.06)}
+.infoClose{position:absolute;top:8px;right:8px}
+.infoActions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.infoActions .btn{font-size:12px;padding:4px 9px}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabBtn{background:none;border:none;padding:7px 7px 8px;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap;font-size:13px}
+.tabBtn:hover{color:var(--txt)}
+.tabBtn.active{color:var(--gold2);border-bottom-color:var(--gold)}
+.tabPane{padding:12px 14px 16px;overflow-y:auto;flex:1;user-select:text}
+.desc{margin:0 0 12px;color:#d3daf5}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stat{background:rgba(255,255,255,.045);border:1px solid rgba(140,170,255,.12);border-radius:10px;padding:7px 9px;min-width:0}
+.stat .k{font-size:11px;color:var(--mute);display:flex;gap:5px;align-items:center}
+.stat .v{font-weight:650;font-size:14px;margin-top:1px;font-variant-numeric:tabular-nums}
+.stat .h{font-size:11px;color:var(--dim)}
+.stat.wide{grid-column:1/-1}
+.stat.live .v{color:var(--cyan)}
+.secT{margin:16px 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--dim);font-weight:700}
+.atmo{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:4px 0 6px;border:1px solid var(--line)}
+.atmo div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.facts{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.facts li{background:rgba(255,255,255,.045);border-left:3px solid var(--gold);border-radius:6px 10px 10px 6px;padding:8px 10px}
+.facts li b{color:var(--gold2)}
+.mission{border-left-color:var(--blue)!important}
+.calcRow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.calcRow label{color:var(--mute);font-size:12.5px}
+.calcRow input,.calcRow select,.inp{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:5px 8px;font:inherit;outline:none;width:84px}
+.calcRow select,.inp.wide{width:auto}
+.inp:focus,.calcRow input:focus{border-color:var(--gold)}
+.res{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;align-items:center;background:rgba(255,255,255,.045);border-radius:10px;padding:9px 10px;margin-bottom:7px}
+.res .ic{font-size:22px;text-align:center}
+.res .t{font-size:12px;color:var(--mute)}
+.res .n{font-size:17px;font-weight:650;color:#fff}
+.res .n small{font-size:12px;color:var(--mute);font-weight:400}
+.cmpCanvas{width:100%;height:150px;display:block;border-radius:10px;background:rgba(0,0,0,.35);margin-bottom:10px}
+.barRow{display:grid;grid-template-columns:92px 1fr;gap:3px 8px;align-items:center;margin-bottom:9px;font-size:12px}
+.barRow .lb{color:var(--mute)}
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar{height:15px;border-radius:4px;position:relative;min-width:2px;display:flex;align-items:center}
+.bar span{position:absolute;left:calc(100% + 6px);white-space:nowrap;font-size:11px;color:var(--txt)}
+.bar.a{background:linear-gradient(90deg,#ffb547,#ff8a5c)}
+.bar.b{background:linear-gradient(90deg,#4a8dff,#5ee6ff)}
+.bars .wrap{width:68%}
+/* ---------- infobulle, contrôles de vue, échelle ---------- */
+#tooltip{position:fixed;pointer-events:none;z-index:30;padding:5px 9px;border-radius:8px;background:rgba(8,10,24,.9);border:1px solid var(--line2);font-size:12.5px;white-space:nowrap;transform:translate(14px,-50%);opacity:0;transition:opacity .12s}
+#tooltip.show{opacity:1}
+#tooltip b{color:var(--gold2)}
+#viewCtl{position:fixed;bottom:16px;left:262px;display:flex;flex-direction:column;gap:6px;z-index:14}
+#scaleInfo{position:fixed;bottom:16px;left:310px;z-index:14;padding:7px 11px;font-size:12px;color:var(--mute);max-width:360px;pointer-events:none}
+#scaleInfo b{color:var(--txt)}
+#scaleInfo .sb{height:6px;border:1.5px solid #cfd6f5;border-top:none;margin-top:4px}
+#warnDate{color:var(--gold);font-size:11px}
+/* ---------- visite guidée ---------- */
+#tourBox{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));z-index:25;padding:14px 16px 12px}
+#tourBox h3{margin:0 0 4px;font-size:17px;color:var(--gold2)}
+#tourBox p{margin:0 0 10px;color:#d6ddf8}
+.tourNav{display:flex;align-items:center;gap:8px}
+.tourNav .prog{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.tourNav .prog div{height:100%;background:var(--gold);transition:width .3s}
+.tourNav .step{font-size:12px;color:var(--mute);min-width:44px;text-align:center}
+/* ---------- fenêtre modale ---------- */
+#modal{position:fixed;inset:0;z-index:40;background:rgba(2,3,10,.55);display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+.modalCard{position:relative;width:min(860px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.modalHead{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.modalHead h2{margin:0;font-size:20px;flex:1}
+#modalBody{overflow-y:auto;padding:14px 16px 18px;user-select:text}
+.subTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.labCanvas{width:100%;display:block;border-radius:12px;background:#05060f;border:1px solid var(--line)}
+.note{font-size:12.5px;color:var(--mute)}
+.kbd{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--line2);background:rgba(255,255,255,.07);font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:rgba(255,255,255,.045);border:1px solid rgba(140,170,255,.12);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:15px;color:var(--gold2)}
+.card p{margin:0 0 6px}
+/* quiz */
+.qHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--mute);font-size:13px}
+.qBar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:14px}
+.qBar div{height:100%;background:linear-gradient(90deg,var(--gold),#ff8a5c);transition:width .3s}
+.qText{font-size:19px;font-weight:600;margin:0 0 14px;line-height:1.35}
+.qOpts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.qopt{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);cursor:pointer;font-size:15px;transition:background .15s,border-color .15s,transform .1s}
+.qopt:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:var(--gold)}
+.qopt:disabled{cursor:default}
+.qopt.good{background:rgba(91,227,155,.18);border-color:var(--green)}
+.qopt.bad{background:rgba(255,107,122,.18);border-color:var(--red)}
+.qExpl{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(111,183,255,.1);border:1px solid rgba(111,183,255,.3)}
+.bigScore{font-size:54px;font-weight:800;text-align:center;margin:8px 0 0;background:linear-gradient(90deg,var(--gold2),var(--gold),#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* carnet / badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
+.bdg{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.035);opacity:.45;filter:grayscale(1)}
+.bdg.got{opacity:1;filter:none;border-color:rgba(255,181,71,.55);background:rgba(255,181,71,.09)}
+.bdg .e{font-size:28px}
+.bdg b{display:block;font-size:13.5px}
+.bdg span{font-size:11.5px;color:var(--mute)}
+.progress{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 4px}
+.progress div{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan))}
+.evList{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.evList .btn{text-align:left;white-space:normal;padding:8px 10px}
+.evList .btn small{display:block;color:var(--mute);font-size:11.5px}
+/* toasts */
+#toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{padding:10px 16px;border-radius:12px;background:rgba(20,24,48,.95);border:1px solid rgba(255,181,71,.6);box-shadow:var(--shadow);animation:tin .35s ease-out;display:flex;gap:10px;align-items:center}
+.toast .e{font-size:24px}
+.toast b{color:var(--gold2)}
+@keyframes tin{from{opacity:0;transform:translateY(-12px) scale(.95)}to{opacity:1;transform:none}}
+#loading{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);transition:opacity .6s}
+#loading div{font-size:15px;color:var(--mute);text-align:center}
+#loading .sp{font-size:44px;display:block;animation:spin 3s linear infinite;margin-bottom:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(140,170,255,.22);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+/* ---------- responsive ---------- */
+@media (min-width:821px){
+  #tourBox{left:258px;transform:none;width:min(640px,calc(100% - 270px))}
+  body.infoOpen #tourBox{width:min(640px,calc(100% - 656px));min-width:340px}
+  body.touring #viewCtl,body.touring #scaleInfo{display:none}
+}
+@media (max-width:1100px){
+  .brand small{display:none}
+  .topActions .btn .lbl{display:none}
+  #info{width:340px}
+}
+@media (max-width:820px){
+  #topbar{height:auto;flex-wrap:wrap;padding:6px 8px;gap:6px;top:6px;left:6px;right:6px}
+  .brand b{font-size:15px}
+  .timebox{order:3;width:100%;justify-content:center;margin:0}
+  .dateWrap{min-width:0;flex:1}
+  .topActions{margin-left:auto}
+  #menuBtn{display:inline-grid}
+  .brand>div{display:none}
+  .topActions{gap:4px}
+  .topActions .btn{width:34px;height:34px;padding:0;display:inline-grid;place-items:center}
+  .timebox{gap:4px;padding:4px}
+  .timebox .btn.icon{width:32px;height:32px}
+  #dateLbl{font-size:13px;white-space:nowrap}
+  #speedLbl{white-space:nowrap}
+  #tNow{padding:6px 9px}
+  #tNow .lbl{display:none}
+  #toasts{top:110px}
+  #sidebar{top:auto;bottom:6px;left:6px;width:min(280px,calc(100% - 12px));height:62vh;transform:translateX(-110%);transition:transform .25s}
+  #sidebar.open{transform:none}
+  #info{top:auto;left:6px;right:6px;bottom:6px;width:auto;height:56vh}
+  #viewCtl{left:auto;right:10px;bottom:auto;top:116px}
+  #scaleInfo{left:6px;bottom:6px;max-width:60%}
+  body.infoOpen #scaleInfo,body.infoOpen #viewCtl{display:none}
+  .qOpts,.cols2,.evList{grid-template-columns:1fr}
+  .qText{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div id="loading"><div><span class="sp">🪐</span>Préparation du système solaire…</div></div>
+<canvas id="scene" aria-label="Vue 3D interactive du système solaire"></canvas>
+<div id="tooltip"></div>
+
+<header id="topbar" class="glass">
+  <button class="btn icon" id="menuBtn" title="Liste des astres">☰</button>
+  <div class="brand">
+    <span class="logo">🪐</span>
+    <div><b>Odyssée Solaire</b><small>Explorateur interactif du système solaire</small></div>
+  </div>
+  <div class="timebox">
+    <button class="btn icon" id="tRev" title="Inverser le sens du temps (R)">⇆</button>
+    <button class="btn icon" id="tSlower" title="Ralentir (−)">⏪</button>
+    <button class="btn icon" id="tPlay" title="Pause / lecture (Espace)">⏸</button>
+    <button class="btn icon" id="tFaster" title="Accélérer (+)">⏩</button>
+    <div class="dateWrap" id="dateWrap" title="Voyager dans le temps">
+      <div id="dateLbl">—</div>
+      <div id="speedLbl">—</div>
+    </div>
+    <button class="btn" id="tNow" title="Revenir à la date d'aujourd'hui (N)">📍<span class="lbl"> Aujourd'hui</span></button>
+  </div>
+  <div class="topActions">
+    <button class="btn" data-act="time" title="Machine à voyager dans le temps">🕰️ <span class="lbl">Dates</span></button>
+    <button class="btn" data-act="tour" title="Visite guidée (V)">🎬 <span class="lbl">Visite</span></button>
+    <button class="btn" data-act="lab" title="Laboratoire (L)">🧪 <span class="lbl">Labo</span></button>
+    <button class="btn" data-act="quiz" title="Quiz (Q)">🎓 <span class="lbl">Quiz</span></button>
+    <button class="btn" data-act="log" title="Carnet de bord et badges">🏆 <span class="lbl">Carnet</span></button>
+    <button class="btn icon" data-act="help" title="Aide (H)">❓</button>
+  </div>
+</header>
+
+<aside id="sidebar" class="glass">
+  <div class="sbSearch"><span>🔎</span><input id="search" type="text" placeholder="Rechercher un astre…" autocomplete="off"></div>
+  <div class="sbScroll" id="bodyList"></div>
+  <div class="layers">
+    <h4>Échelle des distances</h4>
+    <div class="scaleSeg">
+      <button class="btn on" id="scComp" title="Distances compressées : tout tient à l'écran">Compressée</button>
+      <button class="btn" id="scReal" title="Distances proportionnelles à la réalité">Réelle</button>
+    </div>
+    <label class="tg"><span>🪐 Planètes à taille réelle</span><input type="checkbox" id="lyRealSize"><span class="sw"></span></label>
+    <label class="tg"><span>⭕ Orbites</span><input type="checkbox" id="lyOrbits" checked><span class="sw"></span></label>
+    <label class="tg"><span>🏷️ Noms</span><input type="checkbox" id="lyLabels" checked><span class="sw"></span></label>
+    <label class="tg"><span>🌙 Lunes</span><input type="checkbox" id="lyMoons" checked><span class="sw"></span></label>
+    <label class="tg"><span>🌑 Ceintures &amp; Troyens</span><input type="checkbox" id="lyBelts" checked><span class="sw"></span></label>
+    <label class="tg"><span>☄️ Comètes</span><input type="checkbox" id="lyComets" checked><span class="sw"></span></label>
+    <label class="tg"><span>🛰️ Sondes Voyager</span><input type="checkbox" id="lyProbes"><span class="sw"></span></label>
+    <label class="tg"><span>🌱 Zone habitable</span><input type="checkbox" id="lyHZ"><span class="sw"></span></label>
+  </div>
+</aside>
+
+<section id="info" class="glass hidden" aria-live="polite">
+  <div class="infoHead">
+    <canvas id="globe" width="232" height="232" title="Fais-moi tourner !"></canvas>
+    <div class="infoTitle">
+      <h2 id="iName">—</h2>
+      <div class="sub" id="iSub"></div>
+      <span class="tbadge" id="iBadge"></span>
+      <div class="infoActions">
+        <button class="btn" id="iFocus" title="Centrer la caméra et suivre l'astre">🎯 Suivre</button>
+        <button class="btn" id="iKepler" title="Visualiser la 2ᵉ loi de Kepler sur cette orbite">📐 Kepler</button>
+      </div>
+    </div>
+    <button class="btn icon infoClose" id="iClose" title="Fermer (Échap)">✕</button>
+  </div>
+  <nav class="tabs" id="iTabs">
+    <button class="tabBtn active" data-tab="fiche">📋 Fiche</button>
+    <button class="tabBtn" data-tab="toi">🚀 Toi là-bas</button>
+    <button class="tabBtn" data-tab="cmp">⚖️ Comparer</button>
+    <button class="tabBtn" data-tab="facts">💡 Anecdotes</button>
+  </nav>
+  <div class="tabPane" id="iPane"></div>
+</section>
+
+<div id="viewCtl">
+  <button class="btn icon glass" id="zIn" title="Zoom avant">＋</button>
+  <button class="btn icon glass" id="zOut" title="Zoom arrière">－</button>
+  <button class="btn icon glass" id="vTop" title="Vue de dessus (T)">⊙</button>
+  <button class="btn icon glass" id="vSide" title="Vue de profil (P)">⊖</button>
+  <button class="btn icon glass" id="vReset" title="Vue d'ensemble (0)">⌂</button>
+</div>
+<div id="scaleInfo" class="glass"><div id="scaleTxt"></div><div id="warnDate"></div></div>
+
+<div id="tourBox" class="glass hidden">
+  <h3 id="tourT"></h3>
+  <p id="tourP"></p>
+  <div class="tourNav">
+    <button class="btn" id="tourPrev">◀</button>
+    <span class="step" id="tourStep"></span>
+    <div class="prog"><div id="tourProg"></div></div>
+    <button class="btn prim" id="tourNext">Suivant ▶</button>
+    <button class="btn icon" id="tourExit" title="Quitter la visite">✕</button>
+  </div>
+</div>
+
+<div id="modal" class="hidden">
+  <div class="modalCard glass">
+    <div class="modalHead"><h2 id="modalTitle"></h2><button class="btn icon" id="modalClose" title="Fermer (Échap)">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toasts"></div>
+<script>
+'use strict';
+/* =====================================================================
+   ODYSSÉE SOLAIRE — données des astres
+   Éléments orbitaux des planètes : JPL « Approximate Positions of the
+   Planets » (E. M. Standish), valables 1800-2050 : [valeur J2000, taux/siècle]
+   el = { a(UA), e, I(°), L(°), wb (long. du périhélie °), O (nœud °) }
+   ===================================================================== */
+const DEG = Math.PI / 180, AU_KM = 149597870.7, C_KMS = 299792.458;
+const R_E = 6371, M_E = 5.972e24, G_E = 9.81, J2000 = 2451545.0;
+
+const BODIES = [
+{ id:'sun', name:'Soleil', type:'star', cls:'Étoile naine jaune (G2V)', color:'#ffc44d',
+  R:696340, mass:1.989e30, g:274, dens:1.41, esc:617.7, dayH:609.1, tilt:7.25,
+  tMin:null, tMax:null, tMean:5505, tNote:'≈ 5 500 °C en surface, 15 millions °C au cœur',
+  moons:null, age:'4,6 milliards d\'années',
+  atmo:[['Hydrogène',73.5,'#ff9e4a'],['Hélium',24.9,'#ffd36b'],['Oxygène, carbone…',1.6,'#c98bff']],
+  atmoT:'Composition (masse)',
+  desc:'Étoile naine jaune au centre de notre système. Elle contient <b>99,86 %</b> de toute sa masse et brille grâce à la fusion nucléaire : chaque seconde, elle transforme environ 600 millions de tonnes d\'hydrogène en hélium.',
+  facts:[
+    'Sa lumière met <b>8 min 20 s</b> pour atteindre la Terre : tu vois toujours le Soleil tel qu\'il était il y a 8 minutes !',
+    'On pourrait aligner <b>109 Terres</b> sur son diamètre et en loger environ <b>1,3 million</b> à l\'intérieur.',
+    'Un photon né au cœur met de <b>10 000 à 170 000 ans</b> pour atteindre la surface… puis 8 minutes seulement jusqu\'à nous.',
+    'Il ne tourne pas d\'un bloc : <b>25 jours</b> à l\'équateur, environ <b>35 jours</b> près des pôles. C\'est la rotation différentielle.',
+    'Son activité suit un cycle d\'environ <b>11 ans</b> : taches solaires, éruptions… et aurores polaires sur Terre.',
+    'Dans environ <b>5 milliards d\'années</b>, il gonflera en géante rouge puis finira en naine blanche de la taille de la Terre.'],
+  missions:['SOHO (ESA/NASA, 1995) le surveille sans relâche depuis 30 ans.','Parker Solar Probe (2018) frôle sa couronne : c\'est l\'objet le plus rapide jamais construit (≈ 690 000 km/h).','Solar Orbiter (ESA, 2020) a photographié ses pôles pour la première fois.'],
+  disc:'Connu depuis toujours' },
+
+{ id:'mercury', name:'Mercure', type:'planet', cls:'Planète tellurique', color:'#a9a29b',
+  R:2439.7, mass:3.301e23, g:3.7, dens:5.43, esc:4.25, dayH:1407.6, solDay:'176 jours terrestres', yearD:87.969, tilt:0.03,
+  tMin:-173, tMax:427, tMean:167, moons:0,
+  atmo:[['Oxygène',42,'#7fc8ff'],['Sodium',29,'#ffd36b'],['Hydrogène',22,'#c9d4ff'],['Hélium',6,'#ffa6d8'],['Autres',1,'#777']],
+  atmoT:'Exosphère (quasi-vide)',
+  el:{a:[0.38709927,0.00000037],e:[0.20563593,0.00001906],I:[7.00497902,-0.00594749],L:[252.25032350,149472.67411175],wb:[77.45779628,0.16047689],O:[48.33076593,-0.12534081]},
+  desc:'La plus petite planète et la plus proche du Soleil. Sans véritable atmosphère pour garder la chaleur, elle passe de <b>427 °C</b> le jour à <b>−173 °C</b> la nuit : le plus grand écart de température du système solaire.',
+  facts:[
+    'Une <b>année</b> sur Mercure dure 88 jours, mais une <b>journée</b> (d\'un lever de Soleil au suivant) dure 176 jours : deux années !',
+    'Elle tourne exactement <b>3 fois sur elle-même pendant 2 tours</b> autour du Soleil : c\'est une résonance 3:2.',
+    'Malgré la fournaise, de la <b>glace d\'eau</b> se cache au fond de cratères polaires qui ne voient jamais le Soleil.',
+    'Le <b>bassin Caloris</b>, cratère d\'impact de 1 550 km, est plus large que la France.',
+    'Elle <b>rétrécit</b> ! En refroidissant, son énorme noyau de fer (85 % de son rayon) se contracte et ride sa surface.',
+    'C\'est la planète la plus <b>rapide</b> : 47 km/s en moyenne. Elle porte le nom du messager ailé des dieux romains.'],
+  missions:['Mariner 10 (NASA) l\'a survolée trois fois en 1974-1975.','MESSENGER (NASA) l\'a cartographiée en orbite de 2011 à 2015.','BepiColombo (ESA/JAXA), lancée en 2018, rejoint son orbite après un long voyage.'],
+  disc:'Connue depuis l\'Antiquité' },
+
+{ id:'venus', name:'Vénus', type:'planet', cls:'Planète tellurique', color:'#e8c98a',
+  R:6051.8, mass:4.8675e24, g:8.87, dens:5.24, esc:10.36, dayH:-5832.5, solDay:'117 jours terrestres', yearD:224.701, tilt:177.36,
+  tMin:null, tMax:null, tMean:464, tNote:'≈ 464 °C, de jour comme de nuit', moons:0,
+  atmo:[['Dioxyde de carbone',96.5,'#ffb36b'],['Azote',3.5,'#7fa8ff']],
+  atmoT:'Atmosphère — pression au sol : 92 fois celle de la Terre',
+  el:{a:[0.72333566,0.00000390],e:[0.00677672,-0.00004107],I:[3.39467605,-0.00078890],L:[181.97909950,58517.81538729],wb:[131.60246718,0.00268329],O:[76.67984255,-0.27769418]},
+  desc:'Presque jumelle de la Terre par la taille, Vénus est un enfer : son épaisse atmosphère de CO₂ provoque un <b>effet de serre</b> extrême qui en fait la planète la plus chaude, bien plus que Mercure.',
+  facts:[
+    'Elle tourne <b>à l\'envers</b> (rotation rétrograde) : le Soleil s\'y lève à l\'ouest et se couche à l\'est.',
+    'Son jour sidéral (<b>243 jours</b>) est plus long que son année (225 jours).',
+    'Au sol, la pression équivaut à celle ressentie à <b>900 m sous la mer</b> : un sous-marin y serait écrasé.',
+    'Ses nuages sont faits de <b>gouttelettes d\'acide sulfurique</b> et ses vents d\'altitude font le tour de la planète en 4 jours.',
+    'Astre le plus brillant du ciel après le Soleil et la Lune, on la surnomme l\'<b>étoile du Berger</b>.',
+    'En 1970, la sonde soviétique <b>Venera 7</b> devient le premier engin à se poser sur une autre planète. Venera 13 y a survécu 127 minutes.'],
+  missions:['Programme Venera (URSS, 1961-1984) : atterrisseurs et premières photos du sol.','Magellan (NASA, 1990-1994) a cartographié sa surface au radar à travers les nuages.','Venus Express (ESA, 2006-2014) et Akatsuki (JAXA, 2015-2024) ont étudié son atmosphère.','EnVision (ESA) et VERITAS (NASA) sont en préparation.'],
+  disc:'Connue depuis l\'Antiquité' },
+
+{ id:'earth', name:'Terre', type:'planet', cls:'Planète tellurique', color:'#4f8fe6',
+  R:6371, mass:5.972e24, g:9.81, dens:5.51, esc:11.19, dayH:23.9345, solDay:'24 heures', yearD:365.256, tilt:23.44, poleLon:90,
+  tMin:-89, tMax:57, tMean:15, moons:1,
+  atmo:[['Azote',78.08,'#7fa8ff'],['Oxygène',20.95,'#6fffc8'],['Argon',0.93,'#c9a6ff'],['CO₂, vapeur d\'eau…',0.04,'#aaa']],
+  atmoT:'Atmosphère',
+  el:{a:[1.00000261,0.00000562],e:[0.01671123,-0.00004392],I:[-0.00001531,-0.01294668],L:[100.46457166,35999.37244981],wb:[102.93768193,0.32327364],O:[0,0]},
+  desc:'Notre planète, la seule connue à abriter la vie. Sa distance au Soleil permet à l\'eau d\'exister à l\'état liquide : les océans recouvrent <b>71 %</b> de sa surface.',
+  facts:[
+    'Ce n\'est pas la distance au Soleil qui fait les <b>saisons</b> mais l\'inclinaison de l\'axe (23,4°). La Terre est même au plus près du Soleil… début janvier !',
+    'Elle file à <b>107 000 km/h</b> autour du Soleil : sans le sentir, tu parcours 2,6 millions de km par jour.',
+    'C\'est la planète la plus <b>dense</b> du système solaire (5,51 g/cm³), grâce à son noyau de fer et de nickel.',
+    'Son <b>champ magnétique</b> nous protège du vent solaire et dessine les aurores polaires.',
+    'La journée s\'allonge d\'environ <b>1,7 milliseconde par siècle</b>, freinée par les marées lunaires.',
+    'Vue depuis Neptune, la Terre ne serait qu\'un minuscule « <b>point bleu pâle</b> », comme l\'a photographiée Voyager 1 en 1990.'],
+  missions:['Des milliers de satellites l\'observent en permanence (météo, climat, océans).','La Station spatiale internationale (ISS) est habitée sans interruption depuis novembre 2000.'],
+  disc:'Notre maison !' },
+
+{ id:'moon', name:'Lune', type:'moon', parent:'earth', cls:'Satellite naturel de la Terre', color:'#b9b5ad',
+  R:1737.4, mass:7.342e22, g:1.62, dens:3.34, esc:2.38, dayH:655.7, solDay:'29,5 jours terrestres', tilt:6.7, lock:true,
+  tMin:-173, tMax:127, tMean:-20, moons:null, atmo:null,
+  mo:{a:384400, P:27.3217, inc:5.14, ecl:true},
+  desc:'Le seul satellite naturel de la Terre et le seul astre où des humains ont marché. Elle nous montre toujours la même face, car elle tourne sur elle-même en autant de temps qu\'elle tourne autour de nous.',
+  facts:[
+    'Elle s\'éloigne de la Terre de <b>3,8 cm par an</b>, une distance mesurée au laser grâce aux réflecteurs déposés par les astronautes.',
+    '<b>12 astronautes</b> ont marché sur la Lune, entre Apollo 11 (juillet 1969) et Apollo 17 (décembre 1972).',
+    'Elle serait née d\'une <b>collision géante</b> entre la jeune Terre et Théia, un astre de la taille de Mars.',
+    'Les <b>marées</b> océaniques sont surtout dues à son attraction.',
+    'Le cycle des phases dure <b>29,5 jours</b>, plus que sa révolution (27,3 jours), car la Terre avance elle aussi autour du Soleil.',
+    'Ses « mers » sombres sont d\'immenses plaines de <b>lave solidifiée</b> : il n\'y a jamais eu d\'eau liquide dedans.'],
+  missions:['Luna 2 (URSS, 1959) : premier objet humain à toucher la Lune.','Apollo (NASA, 1969-1972) : 6 alunissages habités.','Chang\'e 4 (Chine, 2019) : premier atterrissage sur la face cachée.','Chandrayaan-3 (Inde, 2023) : premier atterrissage près du pôle Sud.','Le programme Artemis (NASA) prépare le retour d\'humains.'],
+  disc:'Connue depuis toujours' },
+
+{ id:'mars', name:'Mars', type:'planet', cls:'Planète tellurique', color:'#d0603a',
+  R:3389.5, mass:6.417e23, g:3.71, dens:3.93, esc:5.03, dayH:24.6229, solDay:'24 h 39 min (un « sol »)', yearD:686.98, tilt:25.19, poleLon:353,
+  tMin:-140, tMax:20, tMean:-63, moons:2,
+  atmo:[['Dioxyde de carbone',95.3,'#ffb36b'],['Azote',2.6,'#7fa8ff'],['Argon',1.9,'#c9a6ff'],['Autres',0.2,'#aaa']],
+  atmoT:'Atmosphère — pression au sol : 0,6 % de celle de la Terre',
+  el:{a:[1.52371034,0.00001847],e:[0.09339410,0.00007882],I:[1.84969142,-0.00813131],L:[-4.55343205,19140.30268499],wb:[-23.94362959,0.44441088],O:[49.55953891,-0.29257343]},
+  desc:'La planète rouge doit sa couleur à l\'oxyde de fer (la rouille) de ses poussières. Désert glacé aujourd\'hui, elle a connu des <b>rivières et des lacs</b> il y a plus de 3 milliards d\'années.',
+  facts:[
+    '<b>Olympus Mons</b> est le plus grand volcan du système solaire : environ 22 km de haut (2,5 fois l\'Everest) sur 600 km de large.',
+    '<b>Valles Marineris</b>, un réseau de canyons long de 4 000 km, traverserait toute l\'Europe.',
+    'Un jour martien, le <b>sol</b>, dure 24 h 39 min. Mars a aussi des saisons, presque deux fois plus longues que les nôtres.',
+    'Des <b>tempêtes de poussière</b> peuvent recouvrir la planète entière pendant des semaines.',
+    'Le petit hélicoptère <b>Ingenuity</b> a réalisé 72 vols entre 2021 et 2024 : les premiers vols motorisés sur une autre planète.',
+    'Sur Mars, le ciel de jour est couleur caramel… et les <b>couchers de Soleil sont bleus</b> !'],
+  missions:['Viking 1 et 2 (NASA, 1976) : premiers atterrisseurs réussis.','Les rovers Spirit, Opportunity (2004), Curiosity (2012) et Perseverance (2021) l\'explorent au sol.','Zhurong (Chine, 2021) : premier rover chinois sur Mars.','Mars Express (ESA) l\'observe en orbite depuis 2003.'],
+  disc:'Connue depuis l\'Antiquité' },
+
+{ id:'phobos', name:'Phobos', type:'moon', parent:'mars', cls:'Lune de Mars', color:'#8b7d6e',
+  R:11.1, mass:1.066e16, g:0.0057, dens:1.86, esc:0.0114, dayH:7.65, tilt:0, lock:true, tMean:-40, moons:null, atmo:null,
+  mo:{a:9376, P:0.31891, inc:1.1},
+  desc:'La plus grande des deux petites lunes de Mars : une « patate » de 27 km de long criblée de cratères. Elle orbite si près qu\'elle fait le tour de Mars <b>3 fois par jour</b> martien.',
+  facts:[
+    'Elle se rapproche de Mars d\'environ <b>2 m par siècle</b> : dans quelques dizaines de millions d\'années, elle sera disloquée et formera peut-être un anneau.',
+    'Vue depuis Mars, elle se <b>lève à l\'ouest</b> et se couche à l\'est, deux fois par jour.',
+    'Son plus grand cratère, <b>Stickney</b> (9 km), est si grand que l\'impact a failli la briser.',
+    'Son nom signifie « la peur » en grec : c\'est l\'un des fils d\'Arès, dieu de la guerre.'],
+  missions:['La mission japonaise MMX doit rapporter sur Terre des échantillons de Phobos.'],
+  disc:'1877, par Asaph Hall' },
+
+{ id:'deimos', name:'Déimos', type:'moon', parent:'mars', cls:'Lune de Mars', color:'#9c8c78',
+  R:6.2, mass:1.476e15, g:0.003, dens:1.47, esc:0.0056, dayH:30.3, tilt:0, lock:true, tMean:-40, moons:null, atmo:null,
+  mo:{a:23463, P:1.2624, inc:1.8},
+  desc:'La plus petite lune de Mars, à peine 15 km de long. Son nom signifie « la terreur » : avec Phobos (« la peur »), elle accompagne Mars, le dieu de la guerre.',
+  facts:[
+    'Sa vitesse de libération n\'est que de <b>20 km/h</b> : un bon élan à vélo suffirait presque pour s\'en échapper !',
+    'Les deux lunes de Mars sont peut-être des <b>astéroïdes capturés</b>… ou des débris d\'un ancien impact géant.',
+    'Depuis Mars, elle ressemble à une étoile brillante qui met plus de <b>2 jours</b> à traverser le ciel.'],
+  missions:['Photographiée de près par Viking 2 (1977) et par Mars Express et Hope (Émirats arabes unis, 2023).'],
+  disc:'1877, par Asaph Hall' },
+
+{ id:'jupiter', name:'Jupiter', type:'planet', cls:'Géante gazeuse', color:'#d8b48a',
+  R:69911, mass:1.898e27, g:24.79, dens:1.33, esc:59.5, dayH:9.925, solDay:'9 h 56 min', yearD:4332.59, tilt:3.13, poleLon:248,
+  tMin:null, tMax:null, tMean:-110, tNote:'≈ −110 °C au sommet des nuages', moons:95, ring:'faint',
+  atmo:[['Hydrogène',89.5,'#ff9e4a'],['Hélium',10.2,'#ffd36b'],['Méthane, ammoniac…',0.3,'#5ee6ff']],
+  atmoT:'Atmosphère (pas de surface solide !)',
+  el:{a:[5.20288700,-0.00011607],e:[0.04838624,-0.00013253],I:[1.30439695,-0.00183714],L:[34.39644051,3034.74612775],wb:[14.72847983,0.21252668],O:[100.47390909,0.20469106]},
+  desc:'Le géant du système solaire : <b>2,5 fois plus massif</b> que toutes les autres planètes réunies. Cette immense boule d\'hydrogène et d\'hélium n\'a pas de surface solide ; ses bandes colorées sont des courants de nuages d\'ammoniac.',
+  facts:[
+    'La <b>Grande Tache rouge</b> est une tempête plus large que la Terre, observée depuis plus de 350 ans… et qui rétrécit lentement.',
+    'Il a la journée la plus courte : <b>moins de 10 heures</b>. Cette rotation rapide l\'aplatit visiblement aux pôles.',
+    'Son champ magnétique est le plus puissant des planètes, environ <b>20 000 fois</b> celui de la Terre.',
+    'Il sert de <b>bouclier gravitationnel</b> : en 1994, la comète Shoemaker-Levy 9 s\'y est écrasée en 21 morceaux.',
+    'Il possède de fins <b>anneaux</b> de poussière, découverts par Voyager 1 en 1979.',
+    'Avec <b>95 lunes</b> connues, c\'est un véritable système solaire miniature.'],
+  missions:['Pioneer 10 (1973) puis Voyager 1 et 2 (1979) : premiers survols.','Galileo (NASA, 1995-2003) : premier orbiteur, il a largué une sonde dans l\'atmosphère.','Juno (NASA) tourne autour de Jupiter depuis 2016.','JUICE (ESA, lancée en 2023) et Europa Clipper (NASA, lancée en 2024) arriveront vers 2030-2031.'],
+  disc:'Connue depuis l\'Antiquité' },
+
+{ id:'io', name:'Io', type:'moon', parent:'jupiter', cls:'Lune galiléenne de Jupiter', color:'#e6cf5a',
+  R:1821.6, mass:8.932e22, g:1.796, dens:3.53, esc:2.56, dayH:42.46, tilt:0, lock:true, tMean:-130, moons:null, atmo:null,
+  mo:{a:421700, P:1.769138, inc:0.05},
+  desc:'Le monde le plus <b>volcanique</b> du système solaire : plus de 400 volcans actifs y crachent soufre et lave. Les marées de Jupiter malaxent son intérieur et le chauffent en permanence.',
+  facts:[
+    'Ses panaches volcaniques montent jusqu\'à <b>500 km</b> d\'altitude.',
+    'Ses couleurs jaunes, orange et rouges viennent du <b>soufre</b> sous différentes formes.',
+    'Io est en <b>résonance</b> avec Europe et Ganymède : quand Ganymède fait 1 tour de Jupiter, Europe en fait 2 et Io 4.'],
+  missions:['Juno l\'a survolée de très près en 2023 et 2024.'], disc:'Janvier 1610, par Galilée' },
+
+{ id:'europa', name:'Europe', type:'moon', parent:'jupiter', cls:'Lune galiléenne de Jupiter', color:'#d9cbb0',
+  R:1560.8, mass:4.80e22, g:1.315, dens:3.01, esc:2.03, dayH:85.23, tilt:0.1, lock:true, tMean:-160, moons:null, atmo:null,
+  mo:{a:671034, P:3.551181, inc:0.47},
+  desc:'Une boule de glace lisse et striée qui cache un <b>océan d\'eau salée</b> sous sa croûte, avec peut-être deux fois plus d\'eau que tous les océans terrestres. L\'un des meilleurs endroits pour chercher de la vie.',
+  facts:[
+    'Sa surface est l\'une des plus <b>lisses</b> du système solaire : presque aucun relief de plus de quelques centaines de mètres.',
+    'Les <b>lignes rougeâtres</b> qui la zèbrent sont des fractures de la glace, colorées par des sels.',
+    'Le télescope Hubble a peut-être observé des <b>geysers</b> de vapeur d\'eau jaillissant de sa surface.'],
+  missions:['Europa Clipper (NASA, lancée en 2024) la survolera des dizaines de fois à partir de 2030.'], disc:'Janvier 1610, par Galilée' },
+
+{ id:'ganymede', name:'Ganymède', type:'moon', parent:'jupiter', cls:'Lune galiléenne de Jupiter', color:'#a89a88',
+  R:2634.1, mass:1.4819e23, g:1.428, dens:1.94, esc:2.74, dayH:171.7, tilt:0.3, lock:true, tMean:-160, moons:null, atmo:null,
+  mo:{a:1070412, P:7.154553, inc:0.2},
+  desc:'La plus grande lune du système solaire, <b>plus grande que la planète Mercure</b> ! C\'est aussi la seule lune connue à posséder son propre champ magnétique.',
+  facts:[
+    'Son diamètre (5 268 km) dépasse celui de <b>Mercure</b>, mais elle est deux fois moins massive.',
+    'Un <b>océan salé</b> caché sous 150 km de glace contiendrait plus d\'eau que tous les océans terrestres.',
+    'Son champ magnétique crée de petites <b>aurores</b> autour de ses pôles.'],
+  missions:['JUICE (ESA) se placera en orbite autour de Ganymède vers 2034 : une première pour une autre lune que la nôtre.'], disc:'Janvier 1610, par Galilée' },
+
+{ id:'callisto', name:'Callisto', type:'moon', parent:'jupiter', cls:'Lune galiléenne de Jupiter', color:'#6f6457',
+  R:2410.3, mass:1.0759e23, g:1.235, dens:1.83, esc:2.44, dayH:400.5, tilt:0, lock:true, tMean:-139, moons:null, atmo:null,
+  mo:{a:1882709, P:16.689018, inc:0.2},
+  desc:'La surface la plus <b>criblée de cratères</b> du système solaire : un paysage figé depuis 4 milliards d\'années, sans volcans ni tectonique.',
+  facts:[
+    'Elle est presque aussi grande que Mercure (4 821 km de diamètre).',
+    'Loin des radiations de Jupiter, elle est souvent proposée comme <b>future base</b> pour explorer le système jovien.',
+    'Le bassin d\'impact <b>Valhalla</b> est entouré d\'anneaux concentriques sur près de 4 000 km.'],
+  missions:['Survolée par Voyager, Galileo et bientôt JUICE.'], disc:'Janvier 1610, par Galilée' },
+
+{ id:'saturn', name:'Saturne', type:'planet', cls:'Géante gazeuse', color:'#e3cf98',
+  R:58232, mass:5.683e26, g:10.44, dens:0.687, esc:35.5, dayH:10.56, solDay:'10 h 33 min', yearD:10759.22, tilt:26.73, poleLon:79.5,
+  tMin:null, tMax:null, tMean:-140, tNote:'≈ −140 °C au sommet des nuages', moons:274, ring:'saturn',
+  atmo:[['Hydrogène',96.3,'#ff9e4a'],['Hélium',3.25,'#ffd36b'],['Méthane, ammoniac…',0.45,'#5ee6ff']],
+  atmoT:'Atmosphère (pas de surface solide !)',
+  el:{a:[9.53667594,-0.00125060],e:[0.05386179,-0.00050991],I:[2.48599187,0.00193609],L:[49.95424423,1222.49362201],wb:[92.59887831,-0.41897216],O:[113.66242448,-0.28867794]},
+  desc:'Le joyau du système solaire, célèbre pour ses <b>anneaux</b> faits de milliards de blocs de glace. Deuxième plus grande planète, c\'est aussi la moins dense : elle flotterait dans une baignoire géante !',
+  facts:[
+    'Ses anneaux s\'étendent sur <b>280 000 km</b> mais ne font souvent qu\'une <b>dizaine de mètres</b> d\'épaisseur : en proportion, bien plus fins qu\'une feuille de papier.',
+    'Sa densité (0,69 g/cm³) est inférieure à celle de l\'<b>eau</b>.',
+    'Un <b>hexagone</b> nuageux géant, large comme deux Terres, tourne au-dessus de son pôle Nord.',
+    'Avec <b>274 lunes</b> connues (2025), c\'est la championne du système solaire.',
+    'Tous les 15 ans environ, ses anneaux se présentent <b>par la tranche</b> et semblent disparaître vus de la Terre : c\'est arrivé en mars 2025.',
+    'Ses anneaux sont peut-être <b>jeunes</b> (quelques centaines de millions d\'années) et se dissipent lentement.'],
+  missions:['Pioneer 11 (1979), Voyager 1 et 2 (1980-1981) : premiers survols.','Cassini-Huygens (NASA/ESA/ASI) : 13 ans en orbite (2004-2017), terminés par un plongeon volontaire dans Saturne.','Dragonfly (NASA), un drone à hélices, doit explorer Titan dans les années 2030.'],
+  disc:'Connue depuis l\'Antiquité' },
+
+{ id:'mimas', name:'Mimas', type:'moon', parent:'saturn', cls:'Lune de Saturne', color:'#bdbab4',
+  R:198.2, mass:3.75e19, g:0.064, dens:1.15, esc:0.159, dayH:22.6, tilt:0, lock:true, tMean:-209, moons:null, atmo:null,
+  mo:{a:185539, P:0.942422, inc:1.57},
+  desc:'Petite lune glacée célèbre pour son cratère géant <b>Herschel</b> (130 km), qui lui donne un air d\'« Étoile de la Mort ».',
+  facts:['Le cratère Herschel mesure <b>un tiers</b> de son diamètre : l\'impact a failli la briser.','Elle cacherait un <b>jeune océan</b> sous sa glace, d\'après les données de Cassini publiées en 2024.'],
+  missions:['Cassini (2004-2017).'], disc:'1789, par William Herschel' },
+
+{ id:'enceladus', name:'Encelade', type:'moon', parent:'saturn', cls:'Lune de Saturne', color:'#f2f6fb',
+  R:252.1, mass:1.08e20, g:0.113, dens:1.61, esc:0.239, dayH:32.9, tilt:0, lock:true, tMean:-198, moons:null, atmo:null,
+  mo:{a:237948, P:1.370218, inc:0.01},
+  desc:'Petite lune d\'un blanc éclatant. Près de son pôle Sud, des <b>geysers</b> projettent dans l\'espace l\'eau d\'un océan caché sous la glace.',
+  facts:['C\'est l\'objet le plus <b>réfléchissant</b> du système solaire : il renvoie presque toute la lumière reçue.','Ses geysers d\'eau salée, découverts par Cassini en 2005, alimentent l\'<b>anneau E</b> de Saturne.','Son océan contient sel, molécules organiques et phosphore : tous les ingrédients connus de la <b>vie</b>… sans preuve qu\'elle existe !'],
+  missions:['Cassini a traversé ses panaches en 2008-2015.'], disc:'1789, par William Herschel' },
+
+{ id:'tethys', name:'Téthys', type:'moon', parent:'saturn', cls:'Lune de Saturne', color:'#d9d8d4',
+  R:531.1, mass:6.17e20, g:0.146, dens:0.98, esc:0.39, dayH:45.3, tilt:0, lock:true, tMean:-187, moons:null, atmo:null,
+  mo:{a:294619, P:1.887802, inc:1.12},
+  desc:'Lune presque entièrement faite de glace d\'eau, balafrée par <b>Ithaca Chasma</b>, un canyon de 2 000 km qui fait les trois quarts de son tour.',
+  facts:['Sa densité est proche de celle de l\'eau : c\'est presque un gros <b>glaçon</b>.'], missions:['Cassini (2004-2017).'], disc:'1684, par Jean-Dominique Cassini' },
+
+{ id:'dione', name:'Dioné', type:'moon', parent:'saturn', cls:'Lune de Saturne', color:'#cfcdc8',
+  R:561.4, mass:1.095e21, g:0.232, dens:1.48, esc:0.51, dayH:65.7, tilt:0, lock:true, tMean:-186, moons:null, atmo:null,
+  mo:{a:377396, P:2.736915, inc:0.02},
+  desc:'Lune glacée parcourue de <b>falaises</b> brillantes hautes de plusieurs centaines de mètres ; elle abrite peut-être un océan profond.',
+  facts:['Elle partage son orbite avec deux minuscules lunes « troyennes », Hélène et Pollux.'], missions:['Cassini (2004-2017).'], disc:'1684, par Jean-Dominique Cassini' },
+
+{ id:'rhea', name:'Rhéa', type:'moon', parent:'saturn', cls:'Lune de Saturne', color:'#c9c6c0',
+  R:763.8, mass:2.307e21, g:0.264, dens:1.24, esc:0.64, dayH:108.4, tilt:0, lock:true, tMean:-174, moons:null, atmo:null,
+  mo:{a:527108, P:4.518212, inc:0.35},
+  desc:'Deuxième plus grande lune de Saturne : une boule de glace et de roche criblée de cratères.',
+  facts:['Cassini y a détecté une très fine <b>exosphère</b> d\'oxygène et de CO₂.'], missions:['Cassini (2004-2017).'], disc:'1672, par Jean-Dominique Cassini' },
+
+{ id:'titan', name:'Titan', type:'moon', parent:'saturn', cls:'Lune de Saturne', color:'#e0a24a',
+  R:2574.7, mass:1.3452e23, g:1.352, dens:1.88, esc:2.64, dayH:382.7, tilt:0.3, lock:true, tMean:-179, moons:null,
+  atmo:[['Azote',98.4,'#7fa8ff'],['Méthane',1.4,'#5ee6ff'],['Autres',0.2,'#aaa']],
+  atmoT:'Atmosphère — pression au sol : 1,5 fois celle de la Terre',
+  mo:{a:1221870, P:15.945, inc:0.35},
+  desc:'La plus grande lune de Saturne, plus grande que Mercure, et la seule lune à l\'<b>atmosphère épaisse</b>. Il y pleut du méthane qui remplit des lacs et des mers : le seul autre monde connu avec des liquides en surface.',
+  facts:['Avec son air épais et sa faible gravité, un humain pourrait y <b>voler</b> en battant des ailes artificielles !','Ses mers, comme <b>Kraken Mare</b>, sont remplies de méthane et d\'éthane liquides à −179 °C.','En 2005, la sonde <b>Huygens</b> s\'y est posée : c\'est l\'atterrissage le plus lointain jamais réalisé.'],
+  missions:['Huygens (ESA) : atterrissage le 14 janvier 2005.','Dragonfly (NASA), un drone à 8 hélices, doit y arriver dans les années 2030.'], disc:'1655, par Christiaan Huygens' },
+
+{ id:'iapetus', name:'Japet', type:'moon', parent:'saturn', cls:'Lune de Saturne', color:'#8c8274',
+  R:734.5, mass:1.806e21, g:0.223, dens:1.09, esc:0.57, dayH:1903.7, tilt:0, lock:true, tMean:-143, moons:null, atmo:null,
+  mo:{a:3560820, P:79.3215, inc:15.47},
+  desc:'La lune « <b>yin-yang</b> » : un hémisphère noir comme du charbon, l\'autre blanc comme la neige. Une étrange crête de 13 km de haut longe son équateur, comme la couture d\'une noix.',
+  facts:['Cassini, qui l\'a découverte, ne la voyait que d\'un côté de Saturne : il avait deviné que ses deux faces étaient de couleurs différentes !'], missions:['Cassini l\'a survolée en 2007.'], disc:'1671, par Jean-Dominique Cassini' },
+
+{ id:'uranus', name:'Uranus', type:'planet', cls:'Géante de glace', color:'#9fe3e6',
+  R:25362, mass:8.681e25, g:8.69, dens:1.27, esc:21.3, dayH:-17.24, solDay:'17 h 14 min', yearD:30688.5, tilt:97.77, poleLon:258,
+  tMin:-224, tMax:null, tMean:-195, moons:29, ring:'thin',
+  atmo:[['Hydrogène',82.5,'#ff9e4a'],['Hélium',15.2,'#ffd36b'],['Méthane',2.3,'#5ee6ff']],
+  atmoT:'Atmosphère',
+  el:{a:[19.18916464,-0.00196176],e:[0.04725744,-0.00004397],I:[0.77263783,-0.00242939],L:[313.23810451,428.48202785],wb:[170.95427630,0.40805281],O:[74.01692503,0.04240589]},
+  desc:'Une géante de glace qui <b>roule sur le côté</b> : son axe est incliné de 98°. Le méthane de son atmosphère absorbe la lumière rouge et lui donne sa couleur bleu-vert pâle.',
+  facts:[
+    'À cause de cette inclinaison, chaque pôle connaît <b>42 ans de jour</b> puis 42 ans de nuit.',
+    'Elle détient l\'atmosphère la plus <b>froide</b> des planètes : jusqu\'à −224 °C.',
+    'Première planète découverte au <b>télescope</b> (1781). William Herschel voulait l\'appeler « l\'étoile de George », en l\'honneur du roi d\'Angleterre !',
+    'Ses lunes portent des noms de personnages de <b>Shakespeare</b> et d\'Alexander Pope : Titania, Obéron, Miranda, Ariel…',
+    'Elle possède <b>13 anneaux</b> sombres et fins, découverts en 1977.'],
+  missions:['Voyager 2 est la seule sonde à l\'avoir survolée, en janvier 1986.','Un grand orbiteur vers Uranus est une priorité de la NASA pour les décennies à venir.'],
+  disc:'13 mars 1781, par William Herschel' },
+
+{ id:'miranda', name:'Miranda', type:'moon', parent:'uranus', cls:'Lune d\'Uranus', color:'#b9b9b6', R:235.8, mass:6.4e19, g:0.079, dens:1.2, esc:0.19, dayH:33.9, tilt:0, lock:true, tMean:-187, moons:null, atmo:null,
+  mo:{a:129390, P:1.413479, inc:4.34},
+  desc:'Petite lune au visage « rapiécé » qui porte <b>Verona Rupes</b>, la plus haute falaise connue du système solaire (environ 20 km).',
+  facts:['Avec sa faible gravité, une chute du haut de Verona Rupes durerait plus de <b>10 minutes</b> !'], missions:['Voyager 2 (1986).'], disc:'1948, par Gerard Kuiper' },
+{ id:'ariel', name:'Ariel', type:'moon', parent:'uranus', cls:'Lune d\'Uranus', color:'#c9c7c2', R:578.9, mass:1.25e21, g:0.25, dens:1.54, esc:0.56, dayH:60.5, tilt:0, lock:true, tMean:-213, moons:null, atmo:null,
+  mo:{a:191020, P:2.520379, inc:0.26},
+  desc:'La plus brillante des lunes d\'Uranus, parcourue de longues vallées de failles.', facts:['Sa surface est la plus <b>jeune</b> des grandes lunes d\'Uranus.'], missions:['Voyager 2 (1986).'], disc:'1851, par William Lassell' },
+{ id:'umbriel', name:'Umbriel', type:'moon', parent:'uranus', cls:'Lune d\'Uranus', color:'#77736d', R:584.7, mass:1.28e21, g:0.23, dens:1.39, esc:0.52, dayH:99.5, tilt:0, lock:true, tMean:-198, moons:null, atmo:null,
+  mo:{a:266000, P:4.144177, inc:0.13},
+  desc:'La plus sombre des grandes lunes d\'Uranus, couverte de vieux cratères.', facts:['Un mystérieux <b>anneau brillant</b> de 140 km orne le cratère Wunda.'], missions:['Voyager 2 (1986).'], disc:'1851, par William Lassell' },
+{ id:'titania', name:'Titania', type:'moon', parent:'uranus', cls:'Lune d\'Uranus', color:'#bdb3a8', R:788.9, mass:3.4e21, g:0.37, dens:1.71, esc:0.77, dayH:208.9, tilt:0, lock:true, tMean:-203, moons:null, atmo:null,
+  mo:{a:435910, P:8.705872, inc:0.34},
+  desc:'La plus grande lune d\'Uranus, traversée d\'immenses canyons.', facts:['Elle doit son nom à la reine des fées du <b>Songe d\'une nuit d\'été</b>.'], missions:['Voyager 2 (1986).'], disc:'1787, par William Herschel' },
+{ id:'oberon', name:'Obéron', type:'moon', parent:'uranus', cls:'Lune d\'Uranus', color:'#a3988e', R:761.4, mass:3.08e21, g:0.35, dens:1.63, esc:0.73, dayH:323.1, tilt:0, lock:true, tMean:-198, moons:null, atmo:null,
+  mo:{a:583520, P:13.463239, inc:0.06},
+  desc:'La plus éloignée des grandes lunes d\'Uranus : une vieille surface cratérisée dominée par une montagne de 11 km.', facts:['Obéron est le roi des fées, époux de Titania, dans la pièce de Shakespeare.'], missions:['Voyager 2 (1986).'], disc:'1787, par William Herschel' },
+
+{ id:'neptune', name:'Neptune', type:'planet', cls:'Géante de glace', color:'#4d72e8',
+  R:24622, mass:1.024e26, g:11.15, dens:1.64, esc:23.5, dayH:16.11, solDay:'16 h 07 min', yearD:60182, tilt:28.32, poleLon:320,
+  tMin:null, tMax:null, tMean:-214, tNote:'≈ −214 °C au sommet des nuages', moons:16, ring:'thin',
+  atmo:[['Hydrogène',80,'#ff9e4a'],['Hélium',19,'#ffd36b'],['Méthane',1,'#5ee6ff']],
+  atmoT:'Atmosphère',
+  el:{a:[30.06992276,0.00026291],e:[0.00859048,0.00005105],I:[1.77004347,0.00035372],L:[-55.12002969,218.45945325],wb:[44.96476227,-0.32241464],O:[131.78422574,-0.00508664]},
+  desc:'La planète la plus lointaine, d\'un bleu profond. Elle a été découverte <b>grâce aux mathématiques</b> : le Français Urbain Le Verrier a calculé sa position d\'après les perturbations de l\'orbite d\'Uranus, avant même qu\'on la voie !',
+  facts:[
+    'Ses vents sont les plus <b>rapides</b> du système solaire : jusqu\'à 2 100 km/h.',
+    'Une année neptunienne dure <b>165 ans</b> : depuis sa découverte en 1846, elle n\'a bouclé qu\'un seul tour, achevé en 2011.',
+    'La <b>Grande Tache sombre</b>, un anticyclone grand comme la Terre, a été vue par Voyager 2 en 1989… puis a disparu.',
+    'Elle rayonne <b>2,6 fois</b> plus d\'énergie qu\'elle n\'en reçoit du Soleil : sa chaleur interne reste en partie mystérieuse.',
+    'Il y pleuvrait peut-être des <b>diamants</b> : comprimé dans ses profondeurs, le méthane se transformerait en carbone cristallisé.'],
+  missions:['Voyager 2 l\'a survolée en août 1989 : la seule visite à ce jour.','Le télescope James Webb a photographié ses anneaux en 2022 avec une netteté inédite.'],
+  disc:'23 septembre 1846, par Johann Galle, à l\'endroit prédit par Urbain Le Verrier' },
+
+{ id:'triton', name:'Triton', type:'moon', parent:'neptune', cls:'Lune de Neptune', color:'#d8c3b5',
+  R:1353.4, mass:2.139e22, g:0.779, dens:2.06, esc:1.46, dayH:-141.0, tilt:0, lock:true, tMean:-235, moons:null, atmo:null,
+  mo:{a:354759, P:5.876854, inc:157, retro:true},
+  desc:'La grande lune de Neptune tourne <b>à l\'envers</b> (orbite rétrograde) : c\'est sans doute un ancien objet de la ceinture de Kuiper capturé par Neptune. L\'un des astres les plus froids connus (−235 °C).',
+  facts:['Voyager 2 y a vu des <b>geysers d\'azote</b> projetant des panaches jusqu\'à 8 km de haut.','Elle se rapproche lentement de Neptune : dans quelques milliards d\'années, elle sera <b>déchiquetée</b> et formera un anneau.','Une partie de sa surface ressemble à une <b>peau de melon</b>.'],
+  missions:['Voyager 2 (1989).'], disc:'10 octobre 1846, par William Lassell, 17 jours après Neptune' },
+
+{ id:'ceres', name:'Cérès', type:'dwarf', cls:'Planète naine (ceinture d\'astéroïdes)', color:'#9b958c',
+  R:469.7, mass:9.38e20, g:0.28, dens:2.16, esc:0.51, dayH:9.074, solDay:'9 h 04 min', yearD:1681.6, tilt:4, tMin:null, tMax:null, tMean:-105, moons:0, atmo:null,
+  orb:{a:2.7675, e:0.0785, i:10.59, O:80.27, w:73.6, tp:2458236.5},
+  desc:'Le plus gros objet de la <b>ceinture d\'astéroïdes</b> et la seule planète naine du système solaire interne. Elle concentre à elle seule un tiers de la masse de la ceinture.',
+  facts:['Découverte le <b>1er janvier 1801</b>, elle a d\'abord été considérée comme une planète pendant un demi-siècle !','Ses <b>taches brillantes</b> du cratère Occator sont des dépôts de sel laissés par une eau saumâtre remontée du sous-sol.','Elle contiendrait beaucoup de <b>glace d\'eau</b> sous sa surface.'],
+  missions:['Dawn (NASA) l\'a étudiée en orbite de 2015 à 2018, après avoir visité l\'astéroïde Vesta.'],
+  disc:'1er janvier 1801, par Giuseppe Piazzi' },
+
+{ id:'pluto', name:'Pluton', type:'dwarf', cls:'Planète naine (ceinture de Kuiper)', color:'#d9b99a',
+  R:1188.3, mass:1.303e22, g:0.62, dens:1.85, esc:1.21, dayH:-153.29, solDay:'6,4 jours terrestres', yearD:90560, tilt:122.53, poleLon:133,
+  tMin:-240, tMax:-218, tMean:-229, moons:5,
+  atmo:[['Azote',99,'#7fa8ff'],['Méthane',0.6,'#5ee6ff'],['Monoxyde de carbone',0.4,'#c9a6ff']],
+  atmoT:'Atmosphère très ténue',
+  el:{a:[39.48211675,-0.00031596],e:[0.24882730,0.00005170],I:[17.14001206,0.00004818],L:[238.92903833,145.20780515],wb:[224.06891629,-0.04062942],O:[110.30393684,-0.01183482]},
+  desc:'Longtemps considérée comme la 9ᵉ planète, Pluton a été reclassée « <b>planète naine</b> » en 2006. Ce petit monde glacé, plus petit que notre Lune, cache pourtant des glaciers d\'azote, des montagnes de glace d\'eau et peut-être un océan.',
+  facts:[
+    'Son célèbre « <b>cœur</b> » (Tombaugh Regio) est en partie un immense glacier d\'azote, photographié par New Horizons en 2015.',
+    'Une année plutonienne dure <b>248 ans</b> : depuis sa découverte en 1930, elle n\'a parcouru qu\'un tiers de son orbite.',
+    'Son orbite allongée la rapproche parfois <b>plus près du Soleil que Neptune</b> (ce fut le cas de 1979 à 1999).',
+    'Charon est si grosse que les deux astres tournent autour d\'un point situé <b>entre eux</b> : un véritable couple !',
+    'Une partie des cendres de son découvreur, <b>Clyde Tombaugh</b>, voyage à bord de New Horizons.'],
+  missions:['New Horizons (NASA) l\'a survolée le 14 juillet 2015 après 9 ans et demi de voyage, puis a survolé Arrokoth en 2019.'],
+  disc:'18 février 1930, par Clyde Tombaugh' },
+
+{ id:'charon', name:'Charon', type:'moon', parent:'pluto', cls:'Lune de Pluton', color:'#a59d97',
+  R:606, mass:1.586e21, g:0.288, dens:1.70, esc:0.59, dayH:153.3, tilt:0, lock:true, tMean:-220, moons:null, atmo:null,
+  mo:{a:19591, P:6.3872, inc:0.08},
+  desc:'La plus grande lune de Pluton, moitié moins large qu\'elle. Pluton et Charon se montrent toujours la même face : ils tournent comme deux danseurs qui se tiennent les mains.',
+  facts:['Son pôle Nord porte une tache rougeâtre surnommée <b>Mordor Macula</b>, colorée par du méthane échappé de Pluton.','Elle est traversée par des canyons <b>4 fois plus longs</b> que le Grand Canyon.'],
+  missions:['New Horizons (2015).'], disc:'22 juin 1978, par James Christy' },
+
+{ id:'eris', name:'Éris', type:'dwarf', cls:'Planète naine (disque des objets épars)', color:'#e9e6e1',
+  R:1163, mass:1.66e22, g:0.82, dens:2.43, esc:1.38, dayH:378.9, solDay:'≈ 16 jours terrestres', yearD:204199, tilt:null, tMin:null, tMax:null, tMean:-243, moons:1, atmo:null,
+  orb:{a:67.86, e:0.4407, i:44.04, O:35.95, w:151.6, tp:2545500},
+  desc:'Une planète naine presque aussi grande que Pluton mais plus massive, perdue aux confins du système solaire. Sa découverte en 2005 a déclenché le débat qui a mené au <b>reclassement de Pluton</b>.',
+  facts:['Elle se trouve aujourd\'hui à près de <b>96 UA</b> du Soleil, trois fois plus loin que Neptune.','Son nom est celui de la déesse grecque de la <b>discorde</b>… un clin d\'œil aux disputes qu\'elle a provoquées entre astronomes !','Son année dure <b>559 ans</b> et son orbite est inclinée de 44° par rapport à celle des planètes.'],
+  missions:['Aucune sonde ne l\'a visitée : elle n\'est connue que par les télescopes.'],
+  disc:'2005, par Mike Brown, Chad Trujillo et David Rabinowitz' },
+
+{ id:'halley', name:'Comète de Halley', type:'comet', cls:'Comète périodique (1P/Halley)', color:'#bfe7ff',
+  R:5.5, mass:2.2e14, g:0.0005, dens:0.6, esc:0.002, dayH:52.8, yearD:27510, tilt:null, tMin:null, tMax:null, tMean:null, moons:null, atmo:null,
+  orb:{a:17.834, e:0.96714, i:162.26, O:58.42, w:111.33, tp:2446470.5},
+  desc:'La plus célèbre des comètes revient près du Soleil tous les <b>76 ans</b> environ. Son noyau, une « boule de neige sale » de 15 km, se pare d\'une chevelure et de queues longues de millions de km quand il approche du Soleil.',
+  facts:['En 1705, Edmond <b>Halley</b> comprend qu\'il s\'agit de la même comète qui revient, et prédit son retour pour 1758. Il avait raison… mais était mort depuis 16 ans.','Elle est brodée sur la <b>tapisserie de Bayeux</b> (passage de 1066).','Sa queue pointe toujours <b>à l\'opposé du Soleil</b>, poussée par le vent solaire, même quand la comète s\'éloigne.','Ses poussières provoquent deux pluies d\'étoiles filantes : les <b>Êta Aquarides</b> (mai) et les <b>Orionides</b> (octobre).','Prochain passage au plus près du Soleil : le <b>28 juillet 2061</b>.'],
+  missions:['En 1986, la sonde européenne Giotto a photographié son noyau à moins de 600 km.'],
+  disc:'Observée depuis l\'Antiquité ; périodicité découverte en 1705 par Edmond Halley' },
+
+{ id:'chury', name:'Tchouri (67P)', type:'comet', cls:'Comète périodique (67P/Tchourioumov-Guérassimenko)', color:'#d4d0c8',
+  R:1.65, mass:1.0e13, g:0.0002, dens:0.53, esc:0.001, dayH:12.4, yearD:2353, tilt:null, tMin:null, tMax:null, tMean:null, moons:null, atmo:null,
+  orb:{a:3.4628, e:0.6410, i:7.04, O:50.14, w:12.78, tp:2459520.5},
+  desc:'La comète 67P/Tchourioumov-Guérassimenko, surnommée « Tchouri », a la forme d\'un <b>canard en caoutchouc</b> de 4 km. Elle est devenue célèbre grâce à la mission européenne Rosetta.',
+  facts:['En novembre 2014, le petit robot <b>Philae</b> s\'y est posé : premier atterrissage sur une comète… après trois rebonds !','Sa gravité est si faible qu\'un simple saut pourrait t\'envoyer dans l\'espace.','Rosetta y a détecté de la <b>glycine</b>, un acide aminé, brique de base du vivant.','Elle fait le tour du Soleil en <b>6,4 ans</b>, entre les orbites de la Terre et de Jupiter.'],
+  missions:['Rosetta (ESA) l\'a accompagnée de 2014 à 2016 avant de s\'y poser en douceur.'],
+  disc:'1969, par Klim Tchourioumov et Svetlana Guérassimenko' },
+
+{ id:'voyager1', name:'Voyager 1', type:'probe', cls:'Sonde spatiale (NASA)', color:'#ffe08a',
+  R:0.002, mass:722, probe:{lon:255.9, lat:34.9, d0:172.5, v:3.57, t0:2461368.5, launch:2443391.5, kms:17.0},
+  desc:'Lancée en 1977, Voyager 1 est l\'<b>objet humain le plus lointain</b>. Après avoir survolé Jupiter et Saturne, elle file hors du système solaire à 61 000 km/h et a franchi l\'héliopause, la frontière du vent solaire, en 2012.',
+  facts:['Fin 2026, elle atteint environ <b>1 jour-lumière</b> de la Terre : ses signaux mettent 24 heures à nous parvenir !','Elle emporte le <b>Golden Record</b>, un disque doré avec des sons, de la musique et des images de la Terre.','En 1990, elle a pris le célèbre portrait de la Terre, « <b>point bleu pâle</b> », à 6 milliards de km.','Son émetteur radio n\'a qu\'une puissance d\'environ <b>22 watts</b>, celle d\'une ampoule de frigo.'],
+  missions:['Survols : Jupiter (mars 1979), Saturne et Titan (novembre 1980).'], disc:'Lancée le 5 septembre 1977' },
+
+{ id:'voyager2', name:'Voyager 2', type:'probe', cls:'Sonde spatiale (NASA)', color:'#ffe08a',
+  R:0.002, mass:722, probe:{lon:289.8, lat:-37.7, d0:145, v:3.25, t0:2461368.5, launch:2443375.5, kms:15.4},
+  desc:'Lancée 16 jours avant sa jumelle, Voyager 2 est la seule sonde à avoir visité les <b>quatre planètes géantes</b> : Jupiter (1979), Saturne (1981), Uranus (1986) et Neptune (1989). Elle est entrée dans l\'espace interstellaire en 2018.',
+  facts:['Elle a profité d\'un <b>alignement</b> des planètes géantes qui ne se produit qu\'environ tous les 175 ans.','Elle a découvert une dizaine de lunes d\'Uranus et 6 lunes de Neptune.','Elle aussi emporte un exemplaire du <b>Golden Record</b>.'],
+  missions:['Survols : Jupiter (1979), Saturne (1981), Uranus (1986), Neptune (1989).'], disc:'Lancée le 20 août 1977' }
+];
+
+/* =====================================================================
+   OUTILS, MÉCANIQUE ORBITALE ET TEXTURES PROCÉDURALES
+   ===================================================================== */
+const BY = {};
+BODIES.forEach(b => { BY[b.id] = b; b.kids = []; });
+BODIES.forEach(b => { if (b.parent) BY[b.parent].kids.push(b); });
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => t * t * (3 - 2 * t);
+const TAU = Math.PI * 2;
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z });
+const vdot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const vcross = (a, b) => v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+const vlen = a => Math.hypot(a.x, a.y, a.z);
+const vnorm = a => { const l = vlen(a) || 1; return v3(a.x / l, a.y / l, a.z / l); };
+const vsc = (a, s) => v3(a.x * s, a.y * s, a.z * s);
+const vadd = (a, b) => v3(a.x + b.x, a.y + b.y, a.z + b.z);
+const vsub = (a, b) => v3(a.x - b.x, a.y - b.y, a.z - b.z);
+
+/* ---------- temps (jour julien) ---------- */
+const jdOf = ms => ms / 86400000 + 2440587.5;
+const msOf = jd => (jd - 2440587.5) * 86400000;
+
+/* ---------- Kepler ---------- */
+const GM_SUN = 1.32712440018e11; // km³/s²
+function kepler(M, e) {
+  M = ((M + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  let E = e < 0.8 ? M + e * Math.sin(M) : (M >= 0 ? Math.PI : -Math.PI) * 0.9;
+  for (let k = 0; k < 40; k++) {
+    const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= d; if (Math.abs(d) < 1e-11) break;
+  }
+  return E;
+}
+function elementsAt(b, jd) {
+  if (b.el) {
+    const T = (jd - J2000) / 36525, E = b.el;
+    const a = E.a[0] + E.a[1] * T, e = E.e[0] + E.e[1] * T, I = (E.I[0] + E.I[1] * T) * DEG;
+    const L = (E.L[0] + E.L[1] * T) * DEG, wb = (E.wb[0] + E.wb[1] * T) * DEG, O = (E.O[0] + E.O[1] * T) * DEG;
+    return { a, e, i: I, O, w: wb - O, M: L - wb };
+  }
+  const o = b.orb, n = TAU / (365.25 * Math.pow(o.a, 1.5));
+  return { a: o.a, e: o.e, i: o.i * DEG, O: o.O * DEG, w: o.w * DEG, M: n * (jd - o.tp) };
+}
+function orbRot(k, xv, yv) {
+  const cO = Math.cos(k.O), sO = Math.sin(k.O), cw = Math.cos(k.w), sw = Math.sin(k.w), ci = Math.cos(k.i), si = Math.sin(k.i);
+  return v3((cw * cO - sw * sO * ci) * xv + (-sw * cO - cw * sO * ci) * yv,
+            (cw * sO + sw * cO * ci) * xv + (-sw * sO + cw * cO * ci) * yv,
+            (sw * si) * xv + (cw * si) * yv);
+}
+function posFromEl(k) {
+  const E = kepler(k.M, k.e);
+  return orbRot(k, k.a * (Math.cos(E) - k.e), k.a * Math.sqrt(1 - k.e * k.e) * Math.sin(E));
+}
+/* Lune : théorie simplifiée (précision ~1°) pour des phases fidèles à la date */
+function moonGeo(jd) {
+  const d = jd - J2000;
+  const L = (218.316 + 13.176396 * d) * DEG, M = (134.963 + 13.064993 * d) * DEG, F = (93.272 + 13.229350 * d) * DEG;
+  const D = (297.850 + 12.190749 * d) * DEG;
+  const lon = L + (6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D)) * DEG;
+  const lat = 5.128 * DEG * Math.sin(F), r = 385001 - 20905 * Math.cos(M);
+  return v3(r * Math.cos(lat) * Math.cos(lon), r * Math.cos(lat) * Math.sin(lon), r * Math.sin(lat));
+}
+/* Repère d'un astre : pôle P (axe de rotation) + E1, E2 dans l'équateur */
+function frameOf(b) {
+  if (b._fr) return b._fr;
+  let P;
+  if (b.type === 'moon') {
+    if (b.id === 'moon') P = v3(0, 0.0267, 0.9996);
+    else { const pf = frameOf(BY[b.parent]), inc = (b.mo.inc || 0) * DEG; P = vnorm(vsub(vsc(pf.P, Math.cos(inc)), vsc(pf.E2, Math.sin(inc)))); }
+  } else {
+    const t = (b.tilt || 0) * DEG, l = (b.poleLon == null ? 90 : b.poleLon) * DEG;
+    P = v3(Math.cos(l) * Math.sin(t), Math.sin(l) * Math.sin(t), Math.cos(t));
+  }
+  const ref = Math.abs(P.z) < 0.99 ? v3(0, 0, 1) : v3(1, 0, 0);
+  const E1 = vnorm(vcross(ref, P)), E2 = vcross(P, E1);
+  return (b._fr = { P, E1, E2 });
+}
+/* Décalage (km) d'une lune par rapport à sa planète */
+function moonOffset(b, jd) {
+  if (b.id === 'moon') return moonGeo(jd);
+  const f = frameOf(b), m = b.mo;
+  const th = TAU * (jd - J2000) / m.P + (hashStr(b.id) % 6283) / 1000;
+  const c = Math.cos(th) * m.a, s = Math.sin(th) * m.a;
+  return v3(f.E1.x * c + f.E2.x * s, f.E1.y * c + f.E2.y * s, f.E1.z * c + f.E2.z * s);
+}
+/* Position héliocentrique écliptique (UA) */
+function helioPos(b, jd) {
+  if (b.type === 'star') return v3();
+  if (b.type === 'moon') return vadd(helioPos(BY[b.parent], jd), vsc(moonOffset(b, jd), 1 / AU_KM));
+  if (b.type === 'probe') {
+    const p = b.probe, d = Math.max(0.5, p.d0 + p.v * (jd - p.t0) / 365.25), lo = p.lon * DEG, la = p.lat * DEG;
+    return v3(d * Math.cos(la) * Math.cos(lo), d * Math.cos(la) * Math.sin(lo), d * Math.sin(la));
+  }
+  return posFromEl(elementsAt(b, jd));
+}
+function orbitPeriodDays(b) { return b.yearD || 365.25 * Math.pow(elementsAt(b, J2000).a, 1.5); }
+/* Vitesse orbitale (vis-viva), km/s */
+function orbitalSpeed(b, jd) {
+  if (b.type === 'probe') return b.probe.kms;
+  if (b.type === 'moon') { const P = b.mo ? b.mo.P : 27.32, a = b.mo ? b.mo.a : 384400; return TAU * a / (P * 86400); }
+  if (b.type === 'star') return 0;
+  const k = elementsAt(b, jd), r = vlen(posFromEl(k)) * AU_KM, a = k.a * AU_KM;
+  return Math.sqrt(GM_SUN * (2 / r - 1 / a));
+}
+/* Angle de rotation propre (rad) */
+function spinAngle(b, jd, off) {
+  if (b.id === 'earth') return Math.PI + (280.46061837 + 360.98564736629 * (jd - J2000)) * DEG;
+  if (b.lock && b.type === 'moon') {
+    const f = frameOf(b), d = vsc(off || moonOffset(b, jd), -1);
+    return Math.atan2(vdot(d, f.E2), vdot(d, f.E1));
+  }
+  if (!b.dayH) return 0;
+  return (TAU * ((jd - J2000) * 24 / b.dayH)) % TAU;
+}
+
+/* ---------- bruit de Perlin 3D ---------- */
+const PERM = new Uint8Array(512);
+(() => { const r = rng(1337), p = []; for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; }
+  for (let i = 0; i < 512; i++) PERM[i] = p[i & 255]; })();
+function grd(h, x, y, z) { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14 ? x : z); return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); }
+function noise3(x, y, z) {
+  let X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  x -= X; y -= Y; z -= Z; X &= 255; Y &= 255; Z &= 255;
+  const u = x * x * x * (x * (x * 6 - 15) + 10), v = y * y * y * (y * (y * 6 - 15) + 10), w = z * z * z * (z * (z * 6 - 15) + 10);
+  const A = PERM[X] + Y, AA = PERM[A] + Z, AB = PERM[A + 1] + Z, B = PERM[X + 1] + Y, BA = PERM[B] + Z, BB = PERM[B + 1] + Z;
+  return lerp(lerp(lerp(grd(PERM[AA], x, y, z), grd(PERM[BA], x - 1, y, z), u), lerp(grd(PERM[AB], x, y - 1, z), grd(PERM[BB], x - 1, y - 1, z), u), v),
+              lerp(lerp(grd(PERM[AA + 1], x, y, z - 1), grd(PERM[BA + 1], x - 1, y, z - 1), u), lerp(grd(PERM[AB + 1], x, y - 1, z - 1), grd(PERM[BB + 1], x - 1, y - 1, z - 1), u), v), w);
+}
+function fbm(x, y, z, oct) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < oct; i++) { s += a * noise3(x * f, y * f, z * f); f *= 2.03; a *= 0.5; } return s; }
+function ridged(x, y, z, oct) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < oct; i++) { s += a * (1 - Math.abs(noise3(x * f, y * f, z * f))); f *= 2.1; a *= 0.5; } return s; }
+
+/* ---------- contours (très simplifiés) des continents terrestres [lon, lat] ---------- */
+const LANDS = [
+ [[-168,66],[-162,70],[-140,70],[-125,70],[-95,72],[-80,73],[-62,66],[-55,52],[-66,45],[-70,42],[-76,35],[-81,31],[-80,25],[-82,28],[-85,30],[-90,29],[-97,27],[-97,22],[-92,18],[-87,21],[-88,15],[-83,9],[-79,8],[-86,13],[-92,15],[-105,20],[-112,30],[-109,23],[-117,32],[-124,40],[-124,48],[-132,55],[-140,60],[-152,58],[-158,57],[-165,60],[-168,66]],
+ [[-73,78],[-60,82],[-30,83],[-20,78],[-22,70],[-42,60],[-52,64],[-58,72],[-73,78]],
+ [[-120,72],[-80,73],[-70,80],[-90,82],[-120,77]],
+ [[-80,8],[-72,12],[-62,10],[-50,0],[-35,-5],[-38,-13],[-40,-22],[-48,-28],[-57,-36],[-63,-41],[-66,-47],[-68,-55],[-73,-52],[-75,-45],[-73,-37],[-71,-18],[-76,-14],[-81,-5],[-80,0],[-77,4],[-80,8]],
+ [[-10,36],[-9,43],[-1,44],[-4,48],[2,51],[8,54],[8,57],[5,61],[12,66],[20,70],[30,71],[45,68],[60,70],[70,73],[80,73],[100,77],[115,74],[130,72],[145,72],[160,70],[170,69],[180,66],[178,62],[163,60],[160,54],[156,51],[150,59],[140,58],[136,54],[140,48],[131,43],[129,35],[127,38],[126,40],[121,40],[122,37],[119,35],[122,30],[121,26],[117,23],[110,21],[106,17],[109,12],[105,9],[100,13],[100,8],[103,1],[98,8],[98,16],[94,18],[92,22],[88,22],[80,15],[77,8],[73,17],[72,22],[67,25],[60,25],[57,26],[56,23],[59,22],[55,17],[48,13],[43,13],[39,21],[35,28],[33,31],[35,36],[30,36],[27,37],[26,40],[23,40],[23,37],[21,38],[19,40],[18,42],[13,45],[12,44],[16,41],[16,38],[12,38],[10,44],[3,43],[-2,37],[-6,36],[-10,36]],
+ [[-17,21],[-16,28],[-10,30],[-6,36],[2,37],[10,37],[11,33],[20,31],[25,32],[32,31],[34,28],[39,21],[43,12],[51,12],[51,10],[44,2],[40,-3],[39,-8],[40,-15],[35,-24],[33,-28],[27,-34],[20,-35],[18,-32],[14,-23],[12,-17],[13,-12],[12,-5],[9,-1],[9,4],[4,6],[-5,5],[-8,4],[-13,8],[-17,13],[-17,21]],
+ [[44,-25],[47,-25],[50,-15],[49,-12],[44,-16],[43,-22]],
+ [[114,-22],[114,-34],[118,-35],[124,-33],[131,-31],[138,-35],[141,-38],[146,-39],[150,-37],[153,-31],[153,-25],[146,-19],[142,-11],[141,-17],[136,-12],[131,-11],[126,-14],[122,-18],[114,-22]],
+ [[95,5],[98,4],[104,-2],[106,-6],[102,-4],[96,2]],[[109,1],[111,-3],[116,-4],[119,1],[117,7],[113,3]],[[131,-1],[141,-3],[150,-10],[143,-9],[138,-8],[132,-4]],[[105,-6],[114,-7],[114,-8.5],[106,-7.5]],
+ [[130,31],[132,34],[136,35],[140,36],[141,41],[144,44],[141,45],[140,40],[136,37],[132,35]],
+ [[-5,50],[1,51],[2,53],[-2,56],[-2,58],[-5,58.5],[-6,56],[-3,54],[-5,52]],[[-10,52],[-6,52],[-6,55],[-8,55],[-10,54]],
+ [[-24,64],[-22,66],[-15,66.5],[-13,65],[-18,63.5]],[[172,-34],[178,-38],[174,-41],[171,-46],[167,-46],[172,-41]],
+ [[-85,22],[-80,23],[-74,20],[-78,20]],[[120,18],[122,14],[126,7],[124,7],[121,12]],[[80,9],[82,7],[81,6],[80,7]]
+];
+const LAKES = [[[28,41],[28,45],[33,46],[38,47],[41,42],[36,41.5],[30,41]],[[47,45],[51,47],[54,42],[53,37],[50,37],[49,40],[47,43]]];
+function landMask(W, H) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const draw = (polys, col) => { g.fillStyle = col; for (const poly of polys) { g.beginPath(); poly.forEach(([lo, la], i) => { const x = (lo + 180) / 360 * W, y = (90 - la) / 180 * H; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); } };
+  draw(LANDS, '#fff'); draw(LAKES, '#000');
+  const d = g.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) m[i] = d[i * 4];
+  return m;
+}
+
+/* ---------- générateurs de textures (équirectangulaires) ---------- */
+const mix3 = (o, a, b, t) => { t = clamp(t, 0, 1); o.r = a[0] + (b[0] - a[0]) * t; o.g = a[1] + (b[1] - a[1]) * t; o.b = a[2] + (b[2] - a[2]) * t; };
+function rockGen(base, dark, sc, seed) {
+  return (x, y, z, la, lo, o) => { const n = fbm(x * sc + seed, y * sc, z * sc, 5); mix3(o, dark, base, 0.5 + n * 1.3); };
+}
+function bandGen(pal, warp, sc, seed) { // géantes gazeuses
+  return (x, y, z, la, lo, o) => {
+    const w = fbm(x * 3 + seed, y * 3, z * 9, 4) * warp;
+    let t = (Math.sin((la + w) * sc) * 0.5 + 0.5) * 0.7 + (Math.sin((la + w * 1.7) * sc * 2.3 + 1) * 0.5 + 0.5) * 0.3;
+    const k = t * (pal.length - 1), i = Math.min(pal.length - 2, Math.floor(k));
+    mix3(o, pal[i], pal[i + 1], k - i);
+    const f = 1 + fbm(x * 12, y * 12 + seed, z * 30, 3) * 0.12; o.r *= f; o.g *= f; o.b *= f;
+  };
+}
+function blobAt(x, y, z, lon, lat, rad) { // 1 au centre d'une tache circulaire, 0 hors
+  const cx = Math.cos(lat * DEG) * Math.cos(lon * DEG), cy = Math.cos(lat * DEG) * Math.sin(lon * DEG), cz = Math.sin(lat * DEG);
+  const d = Math.acos(clamp(x * cx + y * cy + z * cz, -1, 1)) / (rad * DEG);
+  return d >= 1 ? 0 : 1 - d * d;
+}
+const GEN = {
+  sun: (x, y, z, la, lo, o) => { const n = fbm(x * 22, y * 22, z * 22, 3), s = fbm(x * 4 + 9, y * 4, z * 4, 3);
+    mix3(o, [255, 150, 40], [255, 236, 160], 0.55 + n * 1.6);
+    if (Math.abs(la) < 0.6 && s > 0.28) { const k = clamp((s - 0.28) * 7, 0, 0.75); o.r *= 1 - k * 0.6; o.g *= 1 - k * 0.8; o.b *= 1 - k * 0.9; } },
+  mercury: rockGen([180, 172, 165], [95, 88, 82], 2.5, 3),
+  venus: (x, y, z, la, lo, o) => { const w = fbm(x * 2, y * 2, z * 2, 4); const n = fbm(x * 3 + w * 2, y * 3, z * 7 + w, 5);
+    mix3(o, [205, 160, 95], [252, 236, 196], 0.55 + n * 1.5); },
+  earth: (x, y, z, la, lo, o, ctx, i, j) => {
+    const W = ctx.W, H = ctx.H, dx = fbm(x * 6, y * 6, z * 6, 3) * 7, dy = fbm(x * 6 + 5, y * 6, z * 6, 3) * 5;
+    const ii = (Math.round(i + dx) % W + W) % W, jj = clamp(Math.round(j + dy), 0, H - 1);
+    const land = ctx.mask[jj * W + ii] > 127, alat = Math.abs(la) / DEG;
+    const n = fbm(x * 5, y * 5, z * 5, 5);
+    if (land || alat > 79 - n * 8) {
+      if (alat > 66 + n * 10 || la < -66 * DEG) mix3(o, [225, 232, 240], [250, 252, 255], n + 0.5);
+      else { const dry = clamp(1 - Math.abs(alat - 24) / 14 + n * 0.8, 0, 1); const gr = [46, 100, 40], de = [196, 164, 106];
+        mix3(o, gr, de, dry * 0.9); const f = 0.85 + n * 0.5; o.r *= f; o.g *= f; o.b *= f; }
+      if (alat < 62 && !(alat > 15 && alat < 32 && lo > -0.3 && lo < 0.95)) { const v = fbm(x * 45, y * 45, z * 45, 2) + n * 0.35;
+        ctx.night[j * W + i] = v > 0.2 ? clamp((v - 0.2) * 1100, 0, 210) : 0; }
+    } else mix3(o, [10, 34, 92], [26, 78, 150], 0.6 + n);
+    const c = fbm(x * 2.5 + 7, y * 2.5, z * 4.5, 6) + 0.1 * Math.cos(la * 6);
+    if (c > 0.04) { const k = clamp((c - 0.04) * 3.2, 0, 0.88); o.r = lerp(o.r, 245, k); o.g = lerp(o.g, 248, k); o.b = lerp(o.b, 252, k); }
+  },
+  moon: (x, y, z, la, lo, o) => { const n = fbm(x * 3, y * 3, z * 3, 5);
+    let m = 0; [[-16, 33, 16], [17, 28, 9], [31, 8, 10], [59, 17, 6], [51, -8, 8], [-17, -21, 9], [-50, 15, 22], [-40, 0, 14], [10, 56, 6], [27, -15, 6]].forEach(([a, b, r]) => m = Math.max(m, blobAt(x, y, z, a, b, r)));
+    mix3(o, [175, 172, 165], [78, 76, 74], Math.min(1, m * 2.2 + n * 0.6)); const f = 0.9 + n * 0.4; o.r *= f; o.g *= f; o.b *= f; },
+  mars: (x, y, z, la, lo, o) => { const n = fbm(x * 2.2, y * 2.2, z * 2.2, 6), m = fbm(x * 1.3 + 4, y * 1.3, z * 1.3, 4);
+    mix3(o, [196, 104, 58], [120, 62, 40], clamp((m - 0.02) * 5, 0, 1)); const f = 0.88 + n * 0.5; o.r *= f; o.g *= f; o.b *= f;
+    const vm = Math.abs(la / DEG + 8) < 2.2 + n * 3 && lo / DEG > -110 && lo / DEG < -40; if (vm) { o.r *= 0.6; o.g *= 0.55; o.b *= 0.55; }
+    const om = blobAt(x, y, z, -134, 18, 6); if (om > 0) { o.r = lerp(o.r, 210, om * 0.5); o.g = lerp(o.g, 140, om * 0.5); o.b = lerp(o.b, 100, om * 0.5); }
+    if (Math.abs(la / DEG) > 76 + n * 10) mix3(o, [238, 236, 230], [255, 255, 255], 0.5); },
+  jupiter: (x, y, z, la, lo, o) => { bandGen([[188, 140, 100], [230, 208, 176], [176, 120, 84], [242, 228, 204], [205, 165, 125]], 0.09, 14, 2)(x, y, z, la, lo, o);
+    const s = blobAt(x * 1, y, z, 60, -22, 9) ; if (s > 0) { const e = blobAt(x, y, z, 60, -22, 7); mix3(o, [o.r, o.g, o.b], [196, 94, 64], s * 1.4 + e * 0.3); } },
+  saturn: bandGen([[200, 170, 112], [232, 212, 160], [214, 186, 128], [242, 226, 184], [190, 160, 110]], 0.05, 16, 5),
+  uranus: bandGen([[150, 218, 224], [170, 230, 232], [160, 224, 228], [182, 236, 238]], 0.03, 10, 8),
+  neptune: (x, y, z, la, lo, o) => { bandGen([[52, 86, 200], [70, 110, 222], [44, 74, 178], [86, 128, 230]], 0.06, 11, 11)(x, y, z, la, lo, o);
+    const s = blobAt(x, y, z, 30, -20, 8); if (s > 0) mix3(o, [o.r, o.g, o.b], [24, 36, 110], s * 1.5);
+    const c = fbm(x * 4, y * 4, z * 18, 4); if (c > 0.22) mix3(o, [o.r, o.g, o.b], [235, 240, 255], (c - 0.22) * 4); },
+  pluto: (x, y, z, la, lo, o) => { const n = fbm(x * 3, y * 3, z * 3, 5);
+    mix3(o, [214, 190, 160], [150, 110, 80], 0.5 + n * 1.4);
+    if (Math.abs(la / DEG + 2) < 18 + n * 20 && (lo / DEG < 110 || lo / DEG > 175)) mix3(o, [o.r, o.g, o.b], [92, 46, 34], 0.75);
+    // le « cœur » de Tombaugh Regio, centré vers 180° E, 20° N
+    const cl = Math.cos(20 * DEG), c = v3(cl * Math.cos(Math.PI * 0.999), cl * Math.sin(Math.PI * 0.999), Math.sin(20 * DEG));
+    const ex = vnorm(vcross(v3(0, 0, 1), c)), ey = vcross(c, ex), p = v3(x, y, z);
+    if (vdot(p, c) > 0.5) { const hx = vdot(p, ex) * 2.6, hy = vdot(p, ey) * 2.6 + 0.25, q = hx * hx + hy * hy - 1;
+      if (q * q * q - hx * hx * hy * hy * hy < 0) mix3(o, [o.r, o.g, o.b], [250, 244, 236], 0.9 + n); } },
+  io: (x, y, z, la, lo, o) => { const n = fbm(x * 4, y * 4, z * 4, 5), v = fbm(x * 14 + 3, y * 14, z * 14, 3);
+    mix3(o, [238, 214, 92], [200, 140, 60], 0.5 + n * 1.5); if (v > 0.3) mix3(o, [o.r, o.g, o.b], [60, 30, 20], (v - 0.3) * 6); else if (v > 0.22) mix3(o, [o.r, o.g, o.b], [210, 70, 40], (v - 0.22) * 10); },
+  europa: (x, y, z, la, lo, o) => { const n = fbm(x * 3, y * 3, z * 3, 4), r = ridged(x * 3 + 2, y * 3, z * 3, 4);
+    mix3(o, [238, 228, 210], [200, 180, 150], 0.4 + n * 1.2); if (r > 0.86) mix3(o, [o.r, o.g, o.b], [140, 74, 44], (r - 0.86) * 9); },
+  ganymede: (x, y, z, la, lo, o) => { const n = fbm(x * 2.5, y * 2.5, z * 2.5, 5); mix3(o, [110, 96, 82], [196, 186, 172], clamp((n + 0.05) * 6, 0, 1)); if (Math.abs(la / DEG) > 60) mix3(o, [o.r, o.g, o.b], [235, 235, 240], 0.4); },
+  callisto: rockGen([120, 106, 90], [52, 46, 40], 3, 6),
+  titan: (x, y, z, la, lo, o) => { const n = fbm(x * 2, y * 2, z * 6, 4); mix3(o, [214, 146, 60], [236, 178, 92], 0.5 + n * 1.2); },
+  enceladus: (x, y, z, la, lo, o) => { const n = fbm(x * 4, y * 4, z * 4, 4); mix3(o, [222, 232, 242], [255, 255, 255], 0.5 + n);
+    if (la / DEG < -60) { const s = Math.abs(Math.sin(lo * 2 + la * 6 + n * 4)); if (s < 0.12) mix3(o, [o.r, o.g, o.b], [120, 170, 210], 0.8); } },
+  iapetus: (x, y, z, la, lo, o) => { const n = fbm(x * 3, y * 3, z * 3, 5), d = Math.cos(lo) * Math.cos(la) + n * 0.6;
+    mix3(o, [226, 220, 205], [52, 40, 30], clamp((d - 0.05) * 3, 0, 1)); },
+  triton: (x, y, z, la, lo, o) => { const n = fbm(x * 4, y * 4, z * 4, 4), c = ridged(x * 9, y * 9, z * 9, 3);
+    mix3(o, [236, 214, 200], [190, 160, 150], 0.4 + n * 1.3 + (la / DEG > -10 ? c * 0.3 : 0)); if (la / DEG < -20) mix3(o, [o.r, o.g, o.b], [248, 236, 230], 0.5); },
+  charon: (x, y, z, la, lo, o) => { const n = fbm(x * 3, y * 3, z * 3, 5); mix3(o, [176, 170, 166], [110, 104, 100], 0.5 + n * 1.3);
+    if (la / DEG > 62 + n * 20) mix3(o, [o.r, o.g, o.b], [120, 60, 44], 0.75); },
+  ceres: (x, y, z, la, lo, o) => { const n = fbm(x * 3, y * 3, z * 3, 5); mix3(o, [140, 136, 130], [80, 78, 74], 0.5 + n * 1.4);
+    const s = blobAt(x, y, z, -121, 20, 1.6); if (s > 0) mix3(o, [o.r, o.g, o.b], [255, 255, 250], s * 2); },
+  eris: rockGen([236, 232, 228], [190, 186, 182], 3, 9),
+  halley: rockGen([70, 66, 62], [34, 32, 30], 4, 10), chury: rockGen([80, 78, 76], [40, 38, 36], 4, 11),
+  _rock: null
+};
+const CRATERS = { mercury: [420, 0.4, 9, 0.6], moon: [300, 0.35, 7, 0.55], callisto: [500, 0.4, 7, 0.7], ceres: [200, 0.5, 6, 0.5], mimas: [120, 0.6, 9, 0.6],
+  tethys: [140, 0.5, 8, 0.5], dione: [140, 0.5, 8, 0.5], rhea: [200, 0.5, 8, 0.55], ganymede: [160, 0.4, 6, 0.4], phobos: [60, 1, 14, 0.6], deimos: [40, 1, 12, 0.5],
+  oberon: [120, 0.5, 8, 0.5], umbriel: [140, 0.5, 8, 0.5], titania: [90, 0.5, 8, 0.45], ariel: [60, 0.5, 7, 0.4], miranda: [50, 0.6, 9, 0.5], charon: [60, 0.5, 7, 0.4], iapetus: [100, 0.5, 9, 0.4] };
+function stampCraters(b, data, W, H) {
+  const cfg = CRATERS[b.id]; if (!cfg) return;
+  const [count, rmin, rmax, str] = cfg, r = rng(hashStr(b.id) + 77);
+  const list = [];
+  for (let k = 0; k < count; k++) { const u = r(), v = r(); list.push([Math.acos(2 * v - 1) - Math.PI / 2, u * TAU - Math.PI, (rmin + Math.pow(r(), 3) * (rmax - rmin)) * DEG]); }
+  if (b.id === 'mimas') list.push([0, 0, 22 * DEG]);
+  for (const [la0, lo0, rad] of list) {
+    const cx = Math.cos(la0) * Math.cos(lo0), cy = Math.cos(la0) * Math.sin(lo0), cz = Math.sin(la0);
+    const j0 = Math.max(0, Math.floor((Math.PI / 2 - la0 - rad * 1.3) / Math.PI * H)), j1 = Math.min(H - 1, Math.ceil((Math.PI / 2 - la0 + rad * 1.3) / Math.PI * H));
+    for (let j = j0; j <= j1; j++) {
+      const la = Math.PI / 2 - (j + 0.5) / H * Math.PI, cl = Math.cos(la), sl = Math.sin(la);
+      const span = Math.min(Math.PI, rad * 1.3 / Math.max(0.05, cl)), i0 = Math.floor((lo0 - span + Math.PI) / TAU * W), i1 = Math.ceil((lo0 + span + Math.PI) / TAU * W);
+      for (let ii = i0; ii <= i1; ii++) {
+        const i = (ii % W + W) % W, lo = (i + 0.5) / W * TAU - Math.PI;
+        const d = Math.acos(clamp(cl * Math.cos(lo) * cx + cl * Math.sin(lo) * cy + sl * cz, -1, 1)) / rad;
+        if (d > 1.3) continue;
+        const f = d < 0.82 ? 1 - str * 0.35 * (1 - d * d) : d < 1.05 ? 1 + str * 0.3 : 1 + str * 0.08 * (1.3 - d);
+        const p = (j * W + i) * 3; data[p] *= f; data[p + 1] *= f; data[p + 2] *= f;
+      }
+    }
+  }
+}
+const BIG_TEX = new Set(['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']);
+function getTex(b) {
+  if (b._tex) return b._tex;
+  const W = BIG_TEX.has(b.id) ? 512 : 256, H = W / 2, data = new Uint8ClampedArray(W * H * 3);
+  const c = b.color.match(/\w\w/g).map(h => parseInt(h, 16));
+  const gen = GEN[b.id] || rockGen(c, c.map(v => v * 0.55), 3, hashStr(b.id) % 50);
+  const ctx = { W, H, mask: b.id === 'earth' ? landMask(W, H) : null, night: b.id === 'earth' ? new Uint8Array(W * H) : null };
+  const o = { r: 0, g: 0, b: 0 };
+  for (let j = 0; j < H; j++) {
+    const la = Math.PI / 2 - (j + 0.5) / H * Math.PI, cl = Math.cos(la), z = Math.sin(la);
+    for (let i = 0; i < W; i++) {
+      const lo = (i + 0.5) / W * TAU - Math.PI;
+      gen(cl * Math.cos(lo), cl * Math.sin(lo), z, la, lo, o, ctx, i, j);
+      const p = (j * W + i) * 3; data[p] = o.r; data[p + 1] = o.g; data[p + 2] = o.b;
+    }
+  }
+  stampCraters(b, data, W, H);
+  return (b._tex = { W, H, data, night: ctx.night });
+}
+
+/* ---------- anneaux : profil radial (en rayons planétaires) ---------- */
+const RINGS = {
+  saturn: { inner: 1.11, outer: 2.34, f: r => {
+    let a = 0, c = [214, 196, 160];
+    if (r < 1.236) a = 0.04; else if (r < 1.527) { a = 0.16 + 0.1 * (r - 1.236) / 0.29; c = [170, 150, 125]; }
+    else if (r < 1.951) { a = 0.78 + 0.17 * Math.sin((r - 1.527) * 7.4); c = [236, 220, 186]; }
+    else if (r < 2.027) { a = 0.07; c = [150, 140, 120]; } else if (r < 2.269) { a = (Math.abs(r - 2.214) < 0.006) ? 0.05 : 0.55; c = [210, 194, 160]; }
+    else if (Math.abs(r - 2.326) < 0.006) a = 0.45;
+    return [a * (0.86 + 0.14 * Math.sin(r * 540) * Math.sin(r * 133)), c];
+  } },
+  uranus: { inner: 1.6, outer: 2.02, f: r => [(Math.abs(r - 2.0) < 0.012 ? 0.5 : [1.64, 1.66, 1.69, 1.73, 1.76, 1.79, 1.84, 1.9].some(q => Math.abs(r - q) < 0.004) ? 0.25 : 0), [190, 200, 205]] },
+  neptune: { inner: 1.65, outer: 2.58, f: r => [(Math.abs(r - 2.54) < 0.01 ? 0.3 : Math.abs(r - 2.15) < 0.008 ? 0.18 : Math.abs(r - 1.69) < 0.03 ? 0.08 : 0), [170, 180, 200]] },
+  jupiter: { inner: 1.4, outer: 1.81, f: r => [(r > 1.72 ? 0.12 : 0.035), [170, 150, 130]] }
+};
+for (const k in RINGS) { const R = RINGS[k], N = 600, lut = new Float32Array(N * 4);
+  for (let i = 0; i < N; i++) { const [a, c] = R.f(R.inner + (R.outer - R.inner) * (i + 0.5) / N); lut[i * 4] = a; lut[i * 4 + 1] = c[0]; lut[i * 4 + 2] = c[1]; lut[i * 4 + 3] = c[2]; }
+  R.lut = lut; R.N = N; }
+
+/* =====================================================================
+   RENDU 3D — canvas 2D + projection perspective maison
+   ===================================================================== */
+const cv = document.getElementById('scene'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR | 0; cv.height = H * DPR | 0; }
+addEventListener('resize', resize); resize();
+
+const SPEEDS = [
+  { d: 1 / 86400, l: 'temps réel' }, { d: 1 / 1440, l: '1 minute / s' }, { d: 1 / 24, l: '1 heure / s' }, { d: 0.25, l: '6 heures / s' },
+  { d: 1, l: '1 jour / s' }, { d: 7, l: '1 semaine / s' }, { d: 30.44, l: '1 mois / s' }, { d: 182.6, l: '6 mois / s' },
+  { d: 365.25, l: '1 an / s' }, { d: 3652.5, l: '10 ans / s' }];
+const JD_MIN = 2086308, JD_MAX = 2816788; // ≈ an 1000 → an 3000
+const S = {
+  jd: jdOf(Date.now()), playing: true, speed: 5, dir: 1, t: 0,
+  realDist: false, realDistT: 0, realSize: false, realSizeT: 0,
+  layers: { orbits: true, labels: true, moons: true, belts: true, comets: true, probes: false, hz: false },
+  sel: null, hover: null, follow: null, fly: null, kepler: null,
+  cam: { yaw: -1.25, pitch: 0.62, dist: 34, t: v3() }, goal: { yaw: -1.05, pitch: 0.5, dist: 13.5, t: v3() }
+};
+const FOV = 50 * DEG;
+const CAM = { pos: v3(), R: v3(), U: v3(), F: v3(), focal: 1, cx: 0, cy: 0 };
+function setupCam() {
+  const c = S.cam, cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+  const off = v3(c.dist * cp * Math.cos(c.yaw), c.dist * cp * Math.sin(c.yaw), c.dist * sp);
+  CAM.pos = vadd(c.t, off); CAM.F = vnorm(vsc(off, -1));
+  CAM.R = vnorm(vcross(CAM.F, v3(0, 0, 1))); CAM.U = vcross(CAM.R, CAM.F);
+  CAM.focal = (H / 2) / Math.tan(FOV / 2); CAM.cx = VC.x || W / 2; CAM.cy = VC.y || H / 2;
+}
+const PJ = { x: 0, y: 0, z: 0, ok: false };
+function proj(p, o = PJ) {
+  const dx = p.x - CAM.pos.x, dy = p.y - CAM.pos.y, dz = p.z - CAM.pos.z;
+  const z = dx * CAM.F.x + dy * CAM.F.y + dz * CAM.F.z;
+  if (z < S.cam.dist * 1e-4) { o.ok = false; return o; }
+  o.x = CAM.cx + (dx * CAM.R.x + dy * CAM.R.y + dz * CAM.R.z) / z * CAM.focal;
+  o.y = CAM.cy - (dx * CAM.U.x + dy * CAM.U.y + dz * CAM.U.z) / z * CAM.focal;
+  o.z = z; o.ok = true; return o;
+}
+
+/* ---------- échelles ---------- */
+const distExp = () => lerp(0.5, 1, smooth(S.realDistT));
+function mapAU(v) { const r = vlen(v); if (r < 1e-12) return v3(); const k = Math.pow(r, distExp()) / r; return v3(v.x * k, v.y * k, v.z * k); }
+function exagR(b) {
+  if (b.type === 'comet') return 0.006; if (b.type === 'probe') return 0.005;
+  return 0.02 * Math.sqrt(b.R / R_E) * (b.type === 'moon' ? 0.8 : 1);
+}
+function dispR(b) { const t = smooth(S.realSizeT); return Math.exp(lerp(Math.log(exagR(b)), Math.log(b.R / AU_KM), t)); }
+function moonDispDist(b) {
+  const P = BY[b.parent], x = (b.id === 'moon' ? 384400 : b.mo.a) / P.R;
+  const gx = x <= 2.5 ? x : 2.5 + 2.4 * Math.log(x / 2.5);
+  return dispR(P) * Math.exp(lerp(Math.log(gx), Math.log(x), smooth(S.realSizeT)));
+}
+/* ---------- positions de toutes les scènes (une fois par image) ---------- */
+function updatePositions() {
+  for (const b of BODIES) {
+    if (b.type === 'moon') continue;
+    b._au = helioPos(b, S.jd); b._sc = mapAU(b._au);
+  }
+  for (const b of BODIES) {
+    if (b.type !== 'moon') continue;
+    const P = BY[b.parent]; b._off = moonOffset(b, S.jd);
+    b._au = vadd(P._au, vsc(b._off, 1 / AU_KM));
+    b._sc = vadd(P._sc, vsc(vnorm(b._off), moonDispDist(b)));
+  }
+}
+function orbitPts(b) {
+  if (b._orb && Math.abs(b._orb.jd - S.jd) < 1826) return b._orb.pts;
+  const k = elementsAt(b, S.jd), pts = [], N = b.type === 'comet' ? 480 : 300, bb = k.a * Math.sqrt(1 - k.e * k.e);
+  for (let i = 0; i <= N; i++) { const E = i / N * TAU; pts.push(orbRot(k, k.a * (Math.cos(E) - k.e), bb * Math.sin(E))); }
+  b._orb = { jd: S.jd, pts }; return pts;
+}
+
+/* ---------- ciel étoilé + Voie lactée ---------- */
+const STARS = (() => {
+  const r = rng(7), out = [];
+  const gp = v3(Math.cos(29.81 * DEG) * Math.cos(180.02 * DEG), Math.cos(29.81 * DEG) * Math.sin(180.02 * DEG), Math.sin(29.81 * DEG));
+  const gc = v3(Math.cos(-5.54 * DEG) * Math.cos(266.84 * DEG), Math.cos(-5.54 * DEG) * Math.sin(266.84 * DEG), Math.sin(-5.54 * DEG));
+  const gy = vcross(gp, gc);
+  const gauss = () => (r() + r() + r() + r() - 2) * 0.9;
+  for (let i = 0; i < 2600; i++) {
+    let d;
+    if (i < 1300) { const u = r() * 2 - 1, t = r() * TAU, s = Math.sqrt(1 - u * u); d = v3(s * Math.cos(t), s * Math.sin(t), u); }
+    else { const l = (r() < 0.35 ? gauss() * 0.9 : r() * TAU), bl = gauss() * 0.12 * (1 + 0.6 * Math.cos(l)); d = vnorm(vadd(vadd(vsc(gc, Math.cos(l) * Math.cos(bl)), vsc(gy, Math.sin(l) * Math.cos(bl))), vsc(gp, Math.sin(bl)))); }
+    const m = Math.pow(r(), 3.2), tint = r();
+    out.push({ d, s: 0.45 + m * 1.7, a: 0.25 + m * 0.75, c: tint < 0.15 ? '#ffd7b0' : tint < 0.3 ? '#cfe0ff' : '#ffffff', tw: r() * TAU, mw: i >= 1300 });
+  }
+  const glow = [];
+  for (let i = 0; i < 260; i++) { const l = r() < 0.5 ? gauss() * 1.1 : r() * TAU, bl = gauss() * 0.07;
+    glow.push({ d: vnorm(vadd(vadd(vsc(gc, Math.cos(l) * Math.cos(bl)), vsc(gy, Math.sin(l) * Math.cos(bl))), vsc(gp, Math.sin(bl)))), s: 30 + r() * 70, a: 0.025 + 0.04 * Math.max(0, Math.cos(l)) + r() * 0.015, h: r() }); }
+  return { stars: out, glow };
+})();
+const GLOW_SPRITE = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })();
+function drawSky() {
+  const g = ctx, R = CAM.R, U = CAM.U, F = CAM.F, f = CAM.focal;
+  g.globalCompositeOperation = 'lighter';
+  for (const s of STARS.glow) { const z = vdot(s.d, F); if (z <= 0.05) continue;
+    const x = CAM.cx + vdot(s.d, R) / z * f, y = CAM.cy - vdot(s.d, U) / z * f, sz = s.s * (H / 900);
+    g.globalAlpha = s.a; g.drawImage(GLOW_SPRITE, x - sz, y - sz, sz * 2, sz * 2); }
+  g.globalCompositeOperation = 'source-over';
+  for (const s of STARS.stars) { const z = vdot(s.d, F); if (z <= 0.05) continue;
+    const x = CAM.cx + vdot(s.d, R) / z * f, y = CAM.cy - vdot(s.d, U) / z * f;
+    if (x < -2 || y < -2 || x > W + 2 || y > H + 2) continue;
+    g.globalAlpha = s.a * (0.82 + 0.18 * Math.sin(S.t * 1.7 + s.tw)); g.fillStyle = s.c; g.fillRect(x, y, s.s, s.s); }
+  g.globalAlpha = 1;
+}
+
+/* ---------- ceintures d'astéroïdes, Troyens, Kuiper ---------- */
+const BELT = (() => {
+  const r = rng(99), N = 3900, a = new Float32Array(N), th = new Float32Array(N), n = new Float32Array(N), inc = new Float32Array(N), nd = new Float32Array(N), ec = new Float32Array(N), kind = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    let k = i < 1900 ? 0 : i < 2400 ? 1 : 2, A;
+    if (k === 0) { do { A = 2.1 + r() * 1.2; } while ([2.5, 2.82, 2.95, 3.27].some(q => Math.abs(A - q) < 0.025 && r() < 0.9)); inc[i] = (r() + r() - 1) * 16 * DEG; ec[i] = r() * 0.15; }
+    else if (k === 1) { A = 5.2 + (r() + r() - 1) * 0.2; th[i] = (r() < 0.5 ? 60 : -60) * DEG + (r() + r() + r() - 1.5) * 26 * DEG; inc[i] = (r() + r() - 1) * 22 * DEG; ec[i] = r() * 0.08; }
+    else { A = r() < 0.2 ? 39.4 + (r() - 0.5) * 0.6 : 42 + (r() + r() - 1) * 5.5; if (r() < 0.12) A = 30 + r() * 18; inc[i] = (r() + r() - 1) * 20 * DEG; ec[i] = r() * 0.18; }
+    a[i] = A; kind[i] = k; if (k !== 1) th[i] = r() * TAU; nd[i] = r() * TAU; n[i] = TAU / (365.25 * Math.pow(A, 1.5));
+  }
+  return { N, a, th, n, inc, nd, ec, kind };
+})();
+function drawBelts() {
+  const B = BELT, d = S.jd - J2000, T = d / 36525, jupL = (34.39644051 + 3034.74612775 * T) * DEG, ex = distExp(), g = ctx;
+  const cols = ['rgba(200,180,150,', 'rgba(255,180,110,', 'rgba(150,180,230,'];
+  const p = { x: 0, y: 0, z: 0 }, o = { x: 0, y: 0, z: 0, ok: false };
+  for (let k = 0; k < 3; k++) {
+    g.fillStyle = cols[k] + (k === 2 ? 0.55 : 0.7) + ')';
+    for (let i = 0; i < B.N; i++) {
+      if (B.kind[i] !== k) continue;
+      const t = k === 1 ? jupL + B.th[i] : B.th[i] + B.n[i] * d, r0 = B.a[i] * (1 + B.ec[i] * Math.cos(t + B.nd[i]));
+      const ct = Math.cos(t), st = Math.sin(t), ci = Math.cos(B.inc[i]), si = Math.sin(B.inc[i]), cn = Math.cos(B.nd[i] * 0.3), sn = Math.sin(B.nd[i] * 0.3);
+      const xr = ct, yr = st * ci, rr = Math.pow(r0, ex);
+      p.x = (xr * cn - yr * sn) * rr; p.y = (xr * sn + yr * cn) * rr; p.z = st * si * rr;
+      proj(p, o); if (!o.ok || o.x < 0 || o.y < 0 || o.x > W || o.y > H) continue;
+      const sz = clamp(26 / o.z, 0.9, 2.2); g.fillRect(o.x, o.y, sz, sz);
+    }
+  }
+}
+
+/* ---------- sphères texturées (rendu pixel par pixel) ---------- */
+const ATMO = { earth: [90, 150, 255, 0.9], venus: [255, 220, 160, 0.6], mars: [255, 170, 120, 0.35], jupiter: [220, 200, 170, 0.3], saturn: [230, 210, 170, 0.3],
+  uranus: [170, 240, 250, 0.5], neptune: [110, 150, 255, 0.55], titan: [255, 170, 80, 0.8], pluto: [160, 190, 255, 0.25] };
+const BUFS = new Map();
+function getBuf(key, Sz) {
+  let b = BUFS.get(key);
+  if (!b || b.S !== Sz) { const c = document.createElement('canvas'); c.width = c.height = Sz; const g = c.getContext('2d'); b = { c, g, S: Sz, img: g.createImageData(Sz, Sz) }; BUFS.set(key, b); }
+  return b;
+}
+/* basis : R (droite), U (haut), B (vers l'observateur) ; L : direction du Soleil dans ce repère */
+function renderSphere(g, b, sx, sy, rpx, basis, L, spin, opt) {
+  opt = opt || {};
+  const tex = getTex(b), ring = (b.ring && RINGS[b.ring]) || null, ext = ring ? ring.outer : 1;
+  const cap = opt.cap || (ring ? 110 : 132), res = Math.max(1.5, Math.min(rpx, cap));
+  const Sz = Math.ceil(2 * res * ext) + 2, buf = getBuf(opt.key || b.id, Sz), d = buf.img.data; d.fill(0);
+  const f = frameOf(b), Rv = basis.R, Uv = basis.U, Bv = basis.B;
+  const a11 = vdot(Rv, f.E1), a12 = vdot(Uv, f.E1), a13 = vdot(Bv, f.E1), a21 = vdot(Rv, f.E2), a22 = vdot(Uv, f.E2), a23 = vdot(Bv, f.E2);
+  const a31 = vdot(Rv, f.P), a32 = vdot(Uv, f.P), a33 = vdot(Bv, f.P);
+  const Lx = L.x, Ly = L.y, Lz = L.z, LP = Lx * a31 + Ly * a32 + Lz * a33;
+  const half = Sz / 2, inv = 1 / res, TW = tex.W, TH = tex.H, td = tex.data, night = tex.night, star = b.type === 'star', atm = ATMO[b.id];
+  const ringOK = ring && Math.abs(a33) > 0.002, ext2 = ext * ext;
+  const rIn = ring ? ring.inner : 0, rSpan = ring ? ring.outer - ring.inner : 1, lut = ring ? ring.lut : null, RN = ring ? ring.N : 0;
+  const ringBr = 0.5 + 0.5 * Math.abs(LP), seeLit = LP * a33 > 0;
+  for (let py = 0; py < Sz; py++) {
+    const ny = (half - py - 0.5) * inv;
+    for (let px = 0; px < Sz; px++) {
+      const nx = (px + 0.5 - half) * inv, r2 = nx * nx + ny * ny;
+      if (r2 > ext2) continue;
+      let R_ = 0, G_ = 0, B_ = 0, A_ = 0, zs = -1e9;
+      if (r2 < 1) {
+        const nz = Math.sqrt(1 - r2); zs = nz;
+        const bx = a11 * nx + a12 * ny + a13 * nz, by = a21 * nx + a22 * ny + a23 * nz, bz = a31 * nx + a32 * ny + a33 * nz;
+        let lo = (Math.atan2(by, bx) - spin) / TAU + 0.5; lo -= Math.floor(lo);
+        const ti = Math.min(TH - 1, ((0.5 - Math.asin(bz > 1 ? 1 : bz < -1 ? -1 : bz) / Math.PI) * TH) | 0) * TW + ((lo * TW) | 0) % TW, p3 = ti * 3;
+        const cr = td[p3], cg = td[p3 + 1], cb = td[p3 + 2];
+        if (star) { const lm = 0.4 + 0.6 * Math.pow(nz, 0.5); R_ = cr * lm * 1.06; G_ = cg * lm; B_ = cb * lm * 0.92; }
+        else {
+          const dif = nx * Lx + ny * Ly + nz * Lz;
+          let lit = dif * 1.15 + 0.04; lit = lit < 0 ? 0 : lit > 1 ? 1 : lit;
+          if (ringOK && lit > 0) { const den = LP; if (Math.abs(den) > 1e-4) { const t = -(nx * a31 + ny * a32 + nz * a33) / den;
+            if (t > 0) { const qx = nx + t * Lx, qy = ny + t * Ly, qz = nz + t * Lz, rq = Math.sqrt(qx * qx + qy * qy + qz * qz);
+              if (rq > rIn && rq < rIn + rSpan) lit *= 1 - 0.85 * lut[(((rq - rIn) / rSpan * RN) | 0) * 4]; } } }
+          const k = 0.035 + lit * 0.965; R_ = cr * k; G_ = cg * k; B_ = cb * k;
+          if (night && dif < 0.12) { const nl = night[ti]; if (nl) { const s = Math.min(1, (0.12 - dif) * 4) * nl / 255 * 0.85; R_ += 255 * s; G_ += 190 * s; B_ += 100 * s; } }
+          if (atm) { const rim = Math.pow(1 - nz, 2.4) * atm[3] * Math.max(0, Math.min(1, dif * 1.5 + 0.3)); R_ += atm[0] * rim; G_ += atm[1] * rim; B_ += atm[2] * rim; }
+        }
+        const e = (1 - Math.sqrt(r2)) * res; A_ = e < 1 ? 255 * Math.max(0.25, e) : 255;
+      }
+      if (ringOK) {
+        const zr = -(nx * a31 + ny * a32) / a33;
+        if (zr > zs) {
+          const rr = Math.sqrt(r2 + zr * zr);
+          if (rr > rIn && rr < rIn + rSpan) {
+            const li = (((rr - rIn) / rSpan * RN) | 0) * 4, a = lut[li] * (seeLit ? 1 : 0.85);
+            if (a > 0.004) {
+              let br = ringBr * (seeLit ? 1 : 0.62);
+              const bq = nx * Lx + ny * Ly + zr * Lz; if (bq < 0 && bq * bq > rr * rr - 1) br *= 0.1;
+              const aa = A_ / 255, oa = a + aa * (1 - a);
+              R_ = (lut[li + 1] * br * a + R_ * aa * (1 - a)) / oa; G_ = (lut[li + 2] * br * a + G_ * aa * (1 - a)) / oa; B_ = (lut[li + 3] * br * a + B_ * aa * (1 - a)) / oa; A_ = oa * 255;
+            }
+          }
+        }
+      }
+      if (A_ > 0) { const q = (py * Sz + px) * 4; d[q] = R_; d[q + 1] = G_; d[q + 2] = B_; d[q + 3] = A_; }
+    }
+  }
+  buf.g.putImageData(buf.img, 0, 0);
+  const k = rpx / res; g.imageSmoothingEnabled = true; g.drawImage(buf.c, sx - half * k, sy - half * k, Sz * k, Sz * k);
+}
+
+/* ---------- comètes ---------- */
+function drawComet(b, o, rpx) {
+  const g = ctx, rs = vlen(b._au), act = clamp((5 - rs) / 4.2, 0, 1);
+  if (act > 0.01) {
+    const dir = vnorm(b._sc), len = act * (0.25 + 0.9 * Math.pow(S.cam.dist, 0.25)) * (S.realDist ? 1.4 : 0.55) * (1.2 - 0.2 * act);
+    const tip = proj(vadd(b._sc, vsc(dir, len)), { x: 0, y: 0, z: 0, ok: false });
+    const side = vnorm(vcross(dir, CAM.F)), dust = proj(vadd(b._sc, vadd(vsc(dir, len * 0.8), vsc(side, len * 0.25))), { x: 0, y: 0, z: 0, ok: false });
+    g.globalCompositeOperation = 'lighter';
+    const tail = (t, c1, w) => { if (!t.ok) return; const dx = t.x - o.x, dy = t.y - o.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, w0 = 2 + rpx, w1 = w0 + L * w;
+      const gr = g.createLinearGradient(o.x, o.y, t.x, t.y); gr.addColorStop(0, c1 + (0.55 * act) + ')'); gr.addColorStop(1, c1 + '0)'); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(o.x + nx * w0, o.y + ny * w0); g.quadraticCurveTo(o.x + dx * 0.5 + nx * w1 * 0.6, o.y + dy * 0.5 + ny * w1 * 0.6, t.x + nx * w1, t.y + ny * w1);
+      g.lineTo(t.x - nx * w1, t.y - ny * w1); g.quadraticCurveTo(o.x + dx * 0.5 - nx * w1 * 0.6, o.y + dy * 0.5 - ny * w1 * 0.6, o.x - nx * w0, o.y - ny * w0); g.fill(); };
+    tail(dust, 'rgba(255,236,200,', 0.12); tail(tip, 'rgba(120,190,255,', 0.05);
+    const cr = 4 + act * 10 + rpx * 3; g.globalAlpha = 0.25 + act * 0.6; g.drawImage(GLOW_SPRITE, o.x - cr, o.y - cr, cr * 2, cr * 2); g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+  }
+  g.fillStyle = '#e8f6ff'; g.beginPath(); g.arc(o.x, o.y, Math.max(1.6, rpx), 0, TAU); g.fill();
+}
+
+/* ---------- image complète ---------- */
+let PICK = [];
+function bodyVisible(b) {
+  if (b.type === 'comet') return S.layers.comets;
+  if (b.type === 'probe') return S.layers.probes && S.jd > b.probe.launch;
+  if (b.type === 'moon') return S.layers.moons || S.sel === b;
+  return true;
+}
+function moonAlpha(b, po) { // fondu selon la taille apparente de l'orbite
+  const P = BY[b.parent]; if (!po.ok) return 0;
+  const px = moonDispDist(b) / po.z * CAM.focal;
+  return S.sel === b ? 1 : clamp((px - 34) / 40, 0, 1);
+}
+function drawOrbitLine(pts, mapFn, color, width, alpha) {
+  const g = ctx, o = { x: 0, y: 0, z: 0, ok: false }; let pen = false;
+  g.strokeStyle = color; g.lineWidth = width; g.globalAlpha = alpha; g.beginPath();
+  for (const p of pts) { proj(mapFn(p), o); if (o.ok) { pen ? g.lineTo(o.x, o.y) : g.moveTo(o.x, o.y); pen = true; } else pen = false; }
+  g.stroke(); g.globalAlpha = 1;
+}
+function drawHZ() {
+  const g = ctx, o = { x: 0, y: 0, z: 0, ok: false }; g.beginPath();
+  for (const r of [0.95, 1.67]) { let first = true; for (let i = 0; i <= 160; i++) { const t = i / 160 * TAU * (r < 1 ? 1 : -1); proj(mapAU(v3(r * Math.cos(t), r * Math.sin(t), 0)), o);
+    if (!o.ok) continue; first ? g.moveTo(o.x, o.y) : g.lineTo(o.x, o.y); first = false; } g.closePath(); }
+  g.fillStyle = 'rgba(80,230,140,0.10)'; g.fill('evenodd'); g.strokeStyle = 'rgba(80,230,140,0.35)'; g.lineWidth = 1; g.stroke();
+  const lp = proj(mapAU(v3(0, -1.31, 0)), o); if (lp.ok && S.layers.labels) { g.fillStyle = 'rgba(120,240,170,.9)'; g.font = '600 11px Segoe UI,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Zone habitable', lp.x, lp.y); }
+}
+function drawKepler(b) {
+  if (!b || !(b.el || b.orb)) return;
+  const g = ctx, k0 = elementsAt(b, S.jd), bb = k0.a * Math.sqrt(1 - k0.e * k0.e), o = { x: 0, y: 0, z: 0, ok: false }, N = 12;
+  for (let s = 0; s < N; s++) {
+    g.beginPath(); proj(mapAU(v3()), o); g.moveTo(o.x, o.y);
+    for (let j = 0; j <= 16; j++) { const M = (s + j / 16) / N * TAU, E = kepler(M, k0.e);
+      proj(mapAU(orbRot(k0, k0.a * (Math.cos(E) - k0.e), bb * Math.sin(E))), o); if (o.ok) g.lineTo(o.x, o.y); }
+    g.closePath(); g.fillStyle = s % 2 ? 'rgba(111,183,255,0.22)' : 'rgba(255,181,71,0.24)'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.stroke();
+  }
+  const mark = (E, txt) => { proj(mapAU(orbRot(k0, k0.a * (Math.cos(E) - k0.e), bb * Math.sin(E))), o); if (!o.ok) return;
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(o.x, o.y, 3.5, 0, TAU); g.fill(); g.font = '600 12px Segoe UI,system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffd88a'; g.fillText(txt, o.x, o.y - 9); };
+  mark(0, 'Périhélie (plus rapide)'); mark(Math.PI, 'Aphélie (plus lent)');
+  proj(mapAU(orbRot(k0, -2 * k0.a * k0.e, 0)), o); if (o.ok) { g.strokeStyle = '#ffd88a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(o.x - 5, o.y - 5); g.lineTo(o.x + 5, o.y + 5); g.moveTo(o.x + 5, o.y - 5); g.lineTo(o.x - 5, o.y + 5); g.stroke(); g.fillStyle = '#cdd6ff'; g.font = '11px Segoe UI,system-ui'; g.fillText('2ᵉ foyer (vide)', o.x, o.y + 16); }
+}
+
+function draw() {
+  const g = ctx;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bg = g.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+  bg.addColorStop(0, '#070a1a'); bg.addColorStop(1, '#010208'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  setupCam(); drawSky();
+  if (S.layers.hz) drawHZ();
+  const sel = S.sel;
+  // orbites
+  if (S.layers.orbits) {
+    for (const b of BODIES) {
+      if (!(b.el || b.orb) || !bodyVisible(b)) continue;
+      const isSel = sel === b || (sel && sel.parent === b.id && false), hi = isSel || S.hover === b;
+      drawOrbitLine(orbitPts(b), mapAU, b.type === 'comet' ? '#9fd8ff' : b.color, hi ? 2 : 1.1, hi ? 0.95 : b.type === 'planet' ? 0.42 : 0.28);
+    }
+  }
+  if (S.layers.belts) drawBelts();
+  if (S.kepler) drawKepler(S.kepler);
+  // projection des astres
+  const list = [];
+  for (const b of BODIES) {
+    if (!bodyVisible(b)) continue;
+    const o = proj(b._sc, { x: 0, y: 0, z: 0, ok: false }); if (!o.ok) continue;
+    let alpha = 1;
+    if (b.type === 'moon') { const po = proj(BY[b.parent]._sc, { x: 0, y: 0, z: 0, ok: false }); alpha = moonAlpha(b, po); if (alpha <= 0) continue;
+      if (S.layers.orbits) { const f = frameOf(b), md = moonDispDist(b), P = BY[b.parent]._sc, pts = [];
+        for (let i = 0; i <= 72; i++) { const t = i / 72 * TAU; pts.push(vadd(P, vadd(vsc(f.E1, Math.cos(t) * md), vsc(f.E2, Math.sin(t) * md)))); }
+        if (b.id === 'moon') { const n = vnorm(vcross(b._off, moonOffset(b, S.jd + 0.1))), e1 = vnorm(b._off), e2 = vcross(n, e1); pts.length = 0;
+          for (let i = 0; i <= 72; i++) { const t = i / 72 * TAU; pts.push(vadd(P, vadd(vsc(e1, Math.cos(t) * md), vsc(e2, Math.sin(t) * md)))); } }
+        drawOrbitLine(pts, p => p, '#9aa6cf', sel === b ? 1.6 : 0.8, alpha * (sel === b ? 0.8 : 0.32)); } }
+    o.r = dispR(b) / o.z * CAM.focal; o.b = b; o.alpha = alpha; list.push(o);
+  }
+  list.sort((a, b) => b.z - a.z);
+  // halo du Soleil
+  const sun = list.find(o => o.b.type === 'star');
+  if (sun) { const rr = Math.max(sun.r, 3); g.globalCompositeOperation = 'lighter';
+    const gr = g.createRadialGradient(sun.x, sun.y, rr * 0.5, sun.x, sun.y, rr * 5 + 40);
+    gr.addColorStop(0, 'rgba(255,214,140,0.85)'); gr.addColorStop(0.18, 'rgba(255,170,70,0.32)'); gr.addColorStop(0.5, 'rgba(255,120,30,0.08)'); gr.addColorStop(1, 'rgba(255,100,20,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(sun.x, sun.y, rr * 5 + 40, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; }
+  PICK = [];
+  const basis = { R: CAM.R, U: CAM.U, B: vsc(CAM.F, -1) };
+  for (const o of list) {
+    const b = o.b; g.globalAlpha = o.alpha;
+    if (b.type === 'comet') drawComet(b, o, o.r);
+    else if (b.type === 'probe') { g.save(); g.translate(o.x, o.y); g.rotate(Math.PI / 4); g.fillStyle = '#ffe08a'; g.fillRect(-3.5, -3.5, 7, 7); g.restore();
+      const sp = proj(BY.sun._sc, { x: 0, y: 0, z: 0, ok: false }); if (sp.ok) { g.setLineDash([3, 5]); g.strokeStyle = 'rgba(255,224,138,.35)'; g.beginPath(); g.moveTo(sp.x, sp.y); g.lineTo(o.x, o.y); g.stroke(); g.setLineDash([]); } }
+    else if (o.r >= 2.2 && o.x > -o.r * 3 && o.x < W + o.r * 3 && o.y > -o.r * 3 && o.y < H + o.r * 3) {
+      const Ls = vnorm(vsub(BY.sun._sc, b._sc)), L = v3(vdot(Ls, basis.R), vdot(Ls, basis.U), vdot(Ls, basis.B));
+      renderSphere(g, b, o.x, o.y, o.r, basis, L, visSpin(b, b._off));
+    } else if (o.r < 2.2) {
+      const rr = b.type === 'star' ? 3 : b.type === 'planet' ? 2.6 : b.type === 'dwarf' ? 2 : 1.6;
+      g.fillStyle = b.color; g.beginPath(); g.arc(o.x, o.y, Math.max(rr, o.r), 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+    PICK.push({ b, x: o.x, y: o.y, r: Math.max(o.r * (b.ring === 'saturn' ? 1.6 : 1), 5), z: o.z, a: o.alpha });
+  }
+  // repère de sélection
+  const ps = PICK.find(p => p.b === sel);
+  if (ps) { const r = ps.r + 7 + Math.sin(S.t * 3) * 1.5; g.strokeStyle = '#ffb547'; g.lineWidth = 1.6; g.setLineDash([6, 5]); g.lineDashOffset = -S.t * 12;
+    g.beginPath(); g.arc(ps.x, ps.y, r, 0, TAU); g.stroke(); g.setLineDash([]); }
+  const ph = PICK.find(p => p.b === S.hover && p.b !== sel);
+  if (ph) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.beginPath(); g.arc(ph.x, ph.y, ph.r + 5, 0, TAU); g.stroke(); }
+  if (S.layers.labels) drawLabels();
+}
+const TYPE_RANK = { star: 0, planet: 1, dwarf: 2, comet: 3, probe: 3, moon: 4 };
+function drawLabels() {
+  const g = ctx, placed = [];
+  const items = PICK.filter(p => p.a > 0.35).sort((a, b) => (a.b === S.sel ? -1 : b.b === S.sel ? 1 : TYPE_RANK[a.b.type] - TYPE_RANK[b.b.type]));
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  for (const p of items) {
+    const b = p.b, big = b.type === 'planet' || b.type === 'star';
+    g.font = (big ? '600 12.5px' : '500 11px') + ' Segoe UI,system-ui,sans-serif';
+    const w = g.measureText(b.name).width + 8, x = p.x, y = p.y - p.r - 7, box = [x - w / 2, y - 12, x + w / 2, y + 3];
+    if (box[2] < 0 || box[0] > W || box[3] < 0 || box[1] > H) continue;
+    if (placed.some(q => !(box[2] < q[0] || box[0] > q[2] || box[3] < q[1] || box[1] > q[3]))) continue;
+    placed.push(box);
+    g.globalAlpha = Math.min(1, p.a);
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(b.name, x + 1, y + 1);
+    g.fillStyle = b === S.sel ? '#ffd88a' : big ? '#e7ecff' : b.type === 'moon' ? '#aeb8de' : '#c8d0f0';
+    g.fillText(b.name, x, y);
+  }
+  g.globalAlpha = 1;
+}
+function pickAt(x, y) {
+  let best = null, bs = 1e9;
+  for (const p of PICK) { const d = Math.hypot(p.x - x, p.y - y); if (d < p.r + 9) { const s = d / (p.r + 9) + (p.b.type === 'moon' ? 0.05 : 0); if (s < bs) { bs = s; best = p.b; } } }
+  return best;
+}
+
+/* ---------- caméra : vols, suivi, vues ---------- */
+function viewDistFor(b) { // calculé pour l'échelle visée (même pendant une transition)
+  const keep = S.realSizeT; S.realSizeT = S.realSize ? 1 : 0;
+  try {
+    const r = dispR(b);
+    if (b.type === 'star') return Math.max(r * 9, 0.002);
+    if (b.kids && b.kids.length && S.layers.moons) { const far = Math.max(...b.kids.map(m => m.id === 'iapetus' ? 0 : moonDispDist(m))); return Math.max(r * 7, far * 2.6); }
+    if (b.type === 'probe') return 6;
+    return Math.max(r * 7, 1e-6);
+  } finally { S.realSizeT = keep; }
+}
+function focusBody(b, dist) {
+  S.follow = b; const to = dist || viewDistFor(b);
+  S.fly = { from: { ...S.cam.t }, t0: S.t, dur: 1.6, d0: S.cam.dist, d1: to };
+  S.goal.dist = to;
+}
+function unfollow() { if (S.follow) { S.goal.t = { ...S.cam.t }; S.follow = null; S.fly = null; } }
+function viewReset() { S.follow = null; S.fly = null; S.goal.t = v3(); S.goal.dist = S.realDist ? 75 : 13.5; S.goal.pitch = 0.5; S.goal.yaw = -1.05; }
+function viewTop() { S.goal.pitch = 1.55; }
+function viewSide() { S.goal.pitch = 0.03; }
+/* centre de la zone visible (hors panneaux) : l'astre suivi y reste centré */
+const VC = { x: 0, y: 0 };
+function viewCenter() {
+  const open = !document.getElementById('info').classList.contains('hidden');
+  let l = 0, r = W, t = 0, b = H;
+  if (W > 820) { l = 256; t = 74; if (open) r = W - 396; } else { t = 110; if (open) b = H * 0.44 - 6; }
+  return [(l + r) / 2, (t + b) / 2];
+}
+function updateCam(dt) {
+  const c = S.cam, G = S.goal, k = 1 - Math.exp(-dt * 7);
+  const [vx, vy] = viewCenter(); if (!VC.x) { VC.x = vx; VC.y = vy; } VC.x += (vx - VC.x) * k; VC.y += (vy - VC.y) * k;
+  let dy = G.yaw - c.yaw; c.yaw += dy * k; c.pitch += (G.pitch - c.pitch) * k;
+  if (S.fly) {
+    const e = smooth(clamp((S.t - S.fly.t0) / S.fly.dur, 0, 1)), tgt = S.follow._sc;
+    c.t = v3(lerp(S.fly.from.x, tgt.x, e), lerp(S.fly.from.y, tgt.y, e), lerp(S.fly.from.z, tgt.z, e));
+    c.dist = Math.exp(lerp(Math.log(S.fly.d0), Math.log(S.fly.d1), e));
+    if (e >= 1) { S.fly = null; G.dist = c.dist; }
+  } else {
+    if (S.follow) c.t = { ...S.follow._sc };
+    else { c.t = v3(lerp(c.t.x, G.t.x, k), lerp(c.t.y, G.t.y, k), lerp(c.t.z, G.t.z, k)); }
+    c.dist = Math.exp(lerp(Math.log(c.dist), Math.log(G.dist), k));
+  }
+}
+
+/* ---------- interactions souris / tactile ---------- */
+const ptrs = new Map(); let drag = null, lastTap = { t: 0, b: null }, pinch = null;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), dist: S.goal.dist, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; return; }
+  drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 2 || e.button === 1 || e.shiftKey };
+  cv.classList.add('dragging');
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId);
+  if (p) { p.x = e.clientX; p.y = e.clientY; }
+  if (pinch && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    S.goal.dist = clamp(pinch.dist * pinch.d / Math.max(10, d), minDist(), maxDist());
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; panBy(mx - pinch.mx, my - pinch.my); pinch.mx = mx; pinch.my = my; return;
+  }
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.pan) panBy(dx, dy);
+    else { S.goal.yaw -= dx * 0.0055; S.goal.pitch = clamp(S.goal.pitch + dy * 0.0055, -1.55, 1.55); }
+    hideTip(); return;
+  }
+  const b = pickAt(e.clientX, e.clientY);
+  if (b !== S.hover) { S.hover = b; cv.classList.toggle('hovering', !!b); }
+  b ? showTip(b, e.clientX, e.clientY) : hideTip();
+});
+function endPtr(e) {
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+  if (drag && drag.moved < 6 && e.type === 'pointerup') {
+    const b = pickAt(e.clientX, e.clientY), now = performance.now();
+    if (b) { if (lastTap.b === b && now - lastTap.t < 380) focusBody(b); selectBody(b); }
+    else if (now - lastTap.t < 380 && !lastTap.b) { /* double-clic dans le vide */ }
+    lastTap = { t: now, b };
+  }
+  drag = null; cv.classList.remove('dragging');
+}
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('pointerleave', () => { if (!drag) { S.hover = null; hideTip(); } });
+function panBy(dx, dy) {
+  if (Math.abs(dx) + Math.abs(dy) < 0.5) return;
+  if (S.follow) unfollow();
+  const k = S.cam.dist * 2 * Math.tan(FOV / 2) / H;
+  S.goal.t = vadd(S.goal.t, vadd(vsc(CAM.R, -dx * k), vsc(CAM.U, dy * k)));
+}
+const minDist = () => S.follow ? Math.max(Math.min(dispR(S.follow), S.realSize ? BY[S.follow.id].R / AU_KM : 1) * 1.8, 2e-7) : 0.02;
+const maxDist = () => S.realDist ? 900 : 120;
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(clamp(e.deltaY, -200, 200) * 0.0014)); }, { passive: false });
+function zoomBy(f) { S.goal.dist = clamp(S.goal.dist * f, minDist(), maxDist()); if (S.fly) { S.fly.d1 = clamp(S.fly.d1 * f, minDist(), maxDist()); } }
+
+/* ---------- infobulle ---------- */
+const tipEl = document.getElementById('tooltip');
+function showTip(b, x, y) {
+  let s = '<b>' + b.name + '</b> · ' + b.cls;
+  if (b.type !== 'star') { const d = b.type === 'moon' ? vlen(b._off) : vlen(b._au) * AU_KM; s += '<br><span style="color:#9aa6cf">' + (b.type === 'moon' ? 'à ' + fmtKm(d) + ' ' + deN(BY[b.parent]) : 'à ' + fmtAU(vlen(b._au)) + ' du Soleil') + '</span>'; }
+  tipEl.innerHTML = s; tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px'; tipEl.classList.add('show');
+}
+function hideTip() { tipEl.classList.remove('show'); }
+
+/* =====================================================================
+   INTERFACE : formats, liste, fiche détaillée, temps, progression
+   ===================================================================== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const nf = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('fr-FR', { maximumFractionDigits: Math.max(0, d) });
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = n => String(n).split('').map(c => c === '-' ? '⁻' : SUP[+c]).join('');
+function fmtKm(km) { if (km >= 1e9) return nf(km / 1e9, 2) + ' milliards de km'; if (km >= 1e6) return nf(km / 1e6, km >= 1e8 ? 0 : 1) + ' millions de km'; return nf(km, km < 100 ? 1 : 0) + ' km'; }
+const fmtAU = au => nf(au, au < 10 ? 2 : 1) + ' UA';
+function fmtSci(x, unit) { const e = Math.floor(Math.log10(x)), m = x / 10 ** e; return nf(m, 2) + ' × 10' + sup(e) + ' ' + unit; }
+function fmtHours(h) { h = Math.abs(h); if (h < 48) { let H = Math.floor(h), M = Math.round((h - H) * 60); if (M === 60) { H++; M = 0; } return H + ' h ' + String(M).padStart(2, '0') + ' min'; } const d = h / 24; return d < 800 ? nf(d, d < 10 ? 1 : 0) + ' jours' : nf(d / 365.25, 1) + ' ans'; }
+function fmtDays(d) { if (d < 2) return nf(d * 24, 1) + ' heures'; if (d < 800) return nf(d, d < 10 ? 2 : d < 100 ? 1 : 0) + ' jours'; return nf(d / 365.25, d < 36525 ? 1 : 0) + ' ans'; }
+function fmtLight(s) { if (s < 60) return nf(s, 1) + ' s'; if (s < 3600) { const m = Math.floor(s / 60), r = Math.round(s % 60); return m + ' min ' + String(r).padStart(2, '0') + ' s'; } const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h + ' h ' + String(m).padStart(2, '0') + ' min'; }
+function fmtTrip(hours) { const d = hours / 24; if (hours < 48) return nf(hours, 1) + ' heures'; if (d < 365) return nf(d, 0) + ' jours'; const y = d / 365.25; return y < 1e6 ? nf(y, y < 10 ? 1 : 0) + ' ans' : nf(y / 1e6, 1) + ' millions d\'années'; }
+function fmtTemp(b) { if (b.tNote) return b.tNote; if (b.tMin != null && b.tMax != null) return 'de ' + nf(b.tMin) + ' à ' + nf(b.tMax) + ' °C'; if (b.tMin != null) return '≈ ' + nf(b.tMean) + ' °C (min. ' + nf(b.tMin) + ' °C)'; if (b.tMean != null) return '≈ ' + nf(b.tMean) + ' °C'; return '—'; }
+const ART = { sun: 'le Soleil', earth: 'la Terre', moon: 'la Lune', halley: 'la comète de Halley' };
+const nm = b => ART[b.id] || b.name;
+const deN = b => { const n = nm(b); return n.startsWith('le ') ? 'du ' + n.slice(3) : /^[AEIOUÉÈaeiou]/.test(n) ? 'd\'' + n : 'de ' + n; };
+const aN = b => { const n = nm(b); return n.startsWith('le ') ? 'au ' + n.slice(3) : 'à ' + n; };
+const TYPE_LBL = { star: '☀️ Étoile', planet: '🪐 Planète', dwarf: '❄️ Planète naine', moon: '🌙 Lune', comet: '☄️ Comète', probe: '🛰️ Sonde' };
+const fmtDate = (jd, withTime) => { const d = new Date(msOf(jd)); let s = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (withTime) s += ' · ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); return s; };
+const yearOf = jd => new Date(msOf(jd)).getFullYear();
+
+/* ---------- progression (carnet de bord) ---------- */
+const PKEY = 'odyssee-solaire-v1';
+let PROG = { seen: {}, badges: {}, quizBest: 0, tour: false, timeTravel: false, kepler: false, real: false, weigh: false, w: 40, age: 12 };
+try { const s = JSON.parse(localStorage.getItem(PKEY)); if (s && typeof s === 'object') PROG = Object.assign(PROG, s); } catch (e) { }
+function saveProg() { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) { } }
+const PLANETS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+const BADGES = [
+  { id: 'first', e: '🔭', n: 'Premier regard', d: 'Ouvrir la fiche d\'un astre', ok: () => Object.keys(PROG.seen).length >= 1 },
+  { id: 'planets', e: '🪐', n: 'Tour des planètes', d: 'Explorer les 8 planètes', ok: () => PLANETS.every(i => PROG.seen[i]) },
+  { id: 'moons', e: '🌙', n: 'Chasseur de lunes', d: 'Explorer 8 lunes', ok: () => BODIES.filter(b => b.type === 'moon' && PROG.seen[b.id]).length >= 8 },
+  { id: 'dwarfs', e: '❄️', n: 'Petites mais costaudes', d: 'Explorer les 3 planètes naines', ok: () => ['ceres', 'pluto', 'eris'].every(i => PROG.seen[i]) },
+  { id: 'comet', e: '☄️', n: 'Chasseur de comètes', d: 'Explorer les 2 comètes', ok: () => PROG.seen.halley && PROG.seen.chury },
+  { id: 'voyager', e: '🛰️', n: 'Messager interstellaire', d: 'Trouver une sonde Voyager', ok: () => PROG.seen.voyager1 || PROG.seen.voyager2 },
+  { id: 'real', e: '📏', n: 'Le vertige du vide', d: 'Passer les distances à l\'échelle réelle', ok: () => PROG.real },
+  { id: 'weigh', e: '⚖️', n: 'Pesée cosmique', d: 'Calculer ton poids sur un autre astre', ok: () => PROG.weigh },
+  { id: 'time', e: '🕰️', n: 'Voyageur du temps', d: 'Voyager d\'au moins 100 ans', ok: () => PROG.timeTravel },
+  { id: 'kepler', e: '📐', n: 'Disciple de Kepler', d: 'Visualiser la 2ᵉ loi de Kepler', ok: () => PROG.kepler },
+  { id: 'tour', e: '🎬', n: 'Guide spatial', d: 'Terminer la visite guidée', ok: () => PROG.tour },
+  { id: 'quiz5', e: '🎓', n: 'Apprenti astronome', d: 'Obtenir au moins 5/10 au quiz', ok: () => PROG.quizBest >= 5 },
+  { id: 'quiz10', e: '🏆', n: 'Astronome émérite', d: 'Obtenir 10/10 au quiz', ok: () => PROG.quizBest >= 10 },
+  { id: 'all', e: '🌌', n: 'Encyclopédiste', d: 'Explorer tous les astres', ok: () => BODIES.every(b => PROG.seen[b.id]) }];
+function checkBadges() {
+  for (const b of BADGES) if (!PROG.badges[b.id] && b.ok()) { PROG.badges[b.id] = Date.now(); saveProg(); toast(b.e, 'Badge débloqué : <b>' + b.n + '</b><br><span style="color:#9aa6cf;font-size:12px">' + b.d + '</span>'); }
+}
+function toast(e, html, ms = 3800) {
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = '<span class="e">' + e + '</span><div>' + html + '</div>';
+  $('#toasts').appendChild(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = 0; setTimeout(() => t.remove(), 400); }, ms);
+}
+
+/* ---------- liste des astres ---------- */
+const GROUPS = [['Étoile', ['sun']], ['Planètes telluriques', ['mercury', 'venus', 'earth', 'mars']], ['Géantes gazeuses', ['jupiter', 'saturn']],
+  ['Géantes de glace', ['uranus', 'neptune']], ['Planètes naines', ['ceres', 'pluto', 'eris']], ['Comètes', ['halley', 'chury']], ['Sondes', ['voyager1', 'voyager2']]];
+function dotStyle(b) { return 'background:radial-gradient(circle at 35% 35%,#fff8 0,' + b.color + ' 45%,#0008 100%)'; }
+function renderList() {
+  const q = $('#search').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  let h = '';
+  for (const [g, ids] of GROUPS) {
+    let rows = '';
+    for (const id of ids) {
+      const b = BY[id], fam = [b, ...b.kids], open = q || (S.sel && (S.sel === b || S.sel.parent === b.id));
+      const row = (x, sub) => '<div class="item' + (sub ? ' sub' : '') + (S.sel === x ? ' sel' : '') + '" data-id="' + x.id + '"><span class="dot" style="' + dotStyle(x) + (sub ? ';width:10px;height:10px' : '') + '"></span><span class="nm">' + x.name + '</span>' + (PROG.seen[x.id] ? '<span class="seen" title="Déjà exploré">✓</span>' : '') + '</div>';
+      if (q) { for (const x of fam) if (norm(x.name).includes(q) || norm(x.cls).includes(q)) rows += row(x, x !== b); }
+      else { rows += row(b, false); if (open) for (const k of b.kids) rows += row(k, true); else if (b.kids.length) rows = rows.replace(/(<span class="nm">[^<]*)<\/span>(?![\s\S]*<span class="nm">)/, '$1 <small style="color:#6b77a3">· ' + b.kids.length + ' lune' + (b.kids.length > 1 ? 's' : '') + '</small></span>'); }
+    }
+    if (rows) h += '<div class="grp"><h4>' + g + '</h4>' + rows + '</div>';
+  }
+  $('#bodyList').innerHTML = h || '<p class="note" style="padding:8px">Aucun astre ne correspond.</p>';
+}
+$('#bodyList').addEventListener('click', e => {
+  const it = e.target.closest('.item'); if (!it) return; const b = BY[it.dataset.id];
+  if (b.type === 'moon') S.layers.moons = $('#lyMoons').checked = true;
+  if (b.type === 'comet') S.layers.comets = $('#lyComets').checked = true;
+  if (b.type === 'probe') { S.layers.probes = $('#lyProbes').checked = true; if (S.jd < b.probe.launch) setJD(jdOf(Date.now())); }
+  selectBody(b); focusBody(b); if (innerWidth <= 820) $('#sidebar').classList.remove('open');
+});
+$('#search').addEventListener('input', renderList);
+
+/* ---------- sélection & fiche ---------- */
+let curTab = 'fiche', panelYaw = 0, panelPitch = 0;
+function selectBody(b) {
+  if (!b) return closeInfo();
+  const changed = S.sel !== b; S.sel = b;
+  if (!PROG.seen[b.id]) { PROG.seen[b.id] = 1; saveProg(); checkBadges(); }
+  if (S.kepler && S.kepler !== b) S.kepler = null;
+  if (changed) { panelYaw = 0; panelPitch = 0; }
+  $('#info').classList.remove('hidden'); document.body.classList.add('infoOpen');
+  $('#iName').textContent = b.name; $('#iSub').textContent = b.cls; $('#iBadge').textContent = TYPE_LBL[b.type] + (b.parent ? ' ' + deN(BY[b.parent]) : '');
+  $('#iKepler').style.display = (b.el || b.orb) ? '' : 'none';
+  if (b.type === 'probe' && (curTab === 'toi' || curTab === 'cmp')) curTab = 'fiche';
+  $$('#iTabs .tabBtn').forEach(t => { t.classList.toggle('active', t.dataset.tab === curTab); t.style.display = (b.type === 'probe' && (t.dataset.tab === 'toi' || t.dataset.tab === 'cmp')) ? 'none' : ''; });
+  renderTab(); renderList();
+}
+function closeInfo() { S.sel = null; S.kepler = null; $('#info').classList.add('hidden'); document.body.classList.remove('infoOpen'); renderList(); }
+$('#iClose').onclick = closeInfo;
+$('#iFocus').onclick = () => S.sel && focusBody(S.sel);
+$('#iKepler').onclick = () => S.sel && startKepler(S.sel);
+$('#iTabs').addEventListener('click', e => { const t = e.target.closest('.tabBtn'); if (!t) return; curTab = t.dataset.tab; $$('#iTabs .tabBtn').forEach(x => x.classList.toggle('active', x === t)); renderTab(); });
+function renderTab() { const b = S.sel; if (!b) return; const P = $('#iPane'); P.scrollTop = 0;
+  P.innerHTML = curTab === 'fiche' ? tabFiche(b) : curTab === 'toi' ? tabToi(b) : curTab === 'cmp' ? tabCmp(b) : tabFacts(b);
+  if (curTab === 'toi') bindToi(b); if (curTab === 'cmp') bindCmp(b); refreshLive(); }
+const st = (ic, k, v, h, extra) => '<div class="stat' + (extra || '') + '"><div class="k">' + ic + ' ' + k + '</div><div class="v">' + v + '</div>' + (h ? '<div class="h">' + h + '</div>' : '') + '</div>';
+const live = (ic, k, key, h) => '<div class="stat live"><div class="k">' + ic + ' ' + k + ' <span title="Valeur en direct" style="color:#5ee6ff">●</span></div><div class="v" data-live="' + key + '">…</div>' + (h ? '<div class="h" data-live="' + key + 'H">' + h + '</div>' : '') + '</div>';
+function atmoHTML(b) {
+  if (!b.atmo) return '';
+  return '<div class="secT">🌫️ ' + (b.atmoT || 'Atmosphère') + '</div><div class="atmo">' + b.atmo.map(a => '<div style="width:' + Math.max(a[1], 0.8) + '%;background:' + a[2] + '" title="' + a[0] + ' ' + nf(a[1], 2) + ' %"></div>').join('') + '</div>' +
+    '<div class="legend">' + b.atmo.map(a => '<span><i style="background:' + a[2] + '"></i>' + a[0] + ' ' + nf(a[1], a[1] < 1 ? 2 : 1) + ' %</span>').join('') + '</div>';
+}
+function tabFiche(b) {
+  let h = '<p class="desc">' + b.desc + '</p><div class="stats">';
+  if (b.type === 'probe') {
+    h += live('🚀', 'Distance au Soleil', 'dsun') + live('🌍', 'Distance à la Terre', 'dearth') + live('📡', 'Délai d\'un signal radio', 'lightE', 'temps pour un message Terre → sonde') +
+      st('💨', 'Vitesse', nf(b.probe.kms, 1) + ' km/s', '≈ ' + nf(b.probe.kms * 3600, -3) + ' km/h') + st('⚖️', 'Masse au lancement', nf(b.mass) + ' kg') + live('⏳', 'Âge de la mission', 'mage');
+    return h + '</div><p class="note" style="margin-top:12px">Position simplifiée : la trajectoire est représentée comme une ligne droite depuis le Soleil.</p>';
+  }
+  const D = b.R * 2;
+  h += st('📏', 'Diamètre', nf(D, D < 100 ? 1 : 0) + ' km', b.type === 'star' ? '109 fois la Terre' : '× ' + nf(b.R / R_E, b.R / R_E < 0.1 ? 3 : 2) + ' Terre');
+  h += st('⚖️', 'Masse', fmtSci(b.mass, 'kg'), b.type === 'star' ? '333 000 Terres' : '× ' + (b.mass / M_E < 0.001 ? fmtSci(b.mass / M_E, '') : nf(b.mass / M_E, b.mass / M_E < 1 ? 3 : 1)) + ' Terre');
+  h += st('🪂', 'Gravité', nf(b.g, b.g < 0.1 ? 4 : 2) + ' m/s²', nf(b.g / G_E * 100, b.g / G_E < 0.05 ? 2 : 0) + ' % de la Terre');
+  if (b.dens) h += st('🧱', 'Densité', nf(b.dens, 2) + ' g/cm³', b.dens < 1 ? 'moins dense que l\'eau !' : 'eau = 1');
+  if (b.dayH) h += st('🔄', 'Rotation (jour sidéral)', fmtHours(b.dayH), b.dayH < 0 ? '↺ rotation rétrograde' : b.lock ? 'rotation synchrone' : '');
+  if (b.solDay) h += st('🌅', 'Journée solaire', b.solDay, 'd\'un midi au suivant');
+  if (b.type === 'moon') { h += st('🔁', 'Tour ' + deN(BY[b.parent]), fmtDays(b.mo ? b.mo.P : 27.32)); h += live('📍', 'Distance ' + aN(BY[b.parent]), 'pdist', 'centre à centre'); }
+  else if (b.type !== 'star') { h += st('🗓️', 'Année (tour du Soleil)', fmtDays(orbitPeriodDays(b)));
+    const k = elementsAt(b, S.jd); h += st('🧭', 'Distance moyenne au Soleil', fmtAU(k.a), fmtKm(k.a * AU_KM)); h += st('🥚', 'Excentricité de l\'orbite', nf(k.e, 3), k.e < 0.02 ? 'presque un cercle' : k.e > 0.5 ? 'orbite très allongée' : 'ellipse'); }
+  if (b.type !== 'star') { h += live('☀️', 'Distance au Soleil aujourd\'hui', 'dsun'); h += live('💡', 'La lumière du Soleil met', 'light'); }
+  if (b.id !== 'earth') h += live('🌍', 'Distance à la Terre', 'dearth', '');
+  if (b.type !== 'star') h += live('💨', b.type === 'moon' ? 'Vitesse autour ' + deN(BY[b.parent]) : 'Vitesse orbitale', 'speed');
+  if (b.tilt != null) h += st('📐', 'Inclinaison de l\'axe', nf(b.tilt, 1) + '°', b.tilt > 90 ? 'tourne « à l\'envers »' : b.tilt > 60 ? 'couchée sur le côté' : '');
+  h += st('🌡️', 'Température', fmtTemp(b), '', ' wide');
+  if (b.moons != null) h += st('🌙', 'Lunes connues', nf(b.moons), b.moons > 20 ? 'en 2025 — le compte augmente encore !' : '');
+  if (b.esc) h += st('🚀', 'Vitesse de libération', nf(b.esc, b.esc < 1 ? 3 : 1) + ' km/s', '≈ ' + nf(b.esc * 3600, b.esc < 1 ? 0 : -2) + ' km/h');
+  if (b.age) h += st('⌛', 'Âge', b.age);
+  h += '</div>' + atmoHTML(b);
+  h += '<div class="secT">🔭 Découverte</div><p style="margin:0">' + b.disc + '</p>';
+  return h;
+}
+function refreshLive() {
+  const b = S.sel; if (!b) return; const P = $('#iPane'), set = (k, v) => { const el = P.querySelector('[data-live="' + k + '"]'); if (el) el.textContent = v; };
+  const E = BY.earth, rs = vlen(b._au || v3()), de = vlen(vsub(b._au || v3(), E._au || v3()));
+  set('dsun', fmtAU(rs) + ' · ' + fmtKm(rs * AU_KM));
+  set('dearth', b.type === 'moon' && b.parent === 'earth' ? fmtKm(vlen(b._off)) : fmtAU(de) + ' · ' + fmtKm(de * AU_KM));
+  set('light', fmtLight(rs * AU_KM / C_KMS)); set('lightE', fmtLight(de * AU_KM / C_KMS));
+  set('speed', nf(orbitalSpeed(b, S.jd), 2) + ' km/s · ' + nf(orbitalSpeed(b, S.jd) * 3600, -2) + ' km/h');
+  if (b._off) set('pdist', fmtKm(vlen(b._off)));
+  if (b.type === 'probe') { const y = (S.jd - b.probe.launch) / 365.25; set('mage', nf(Math.floor(y)) + ' ans et ' + nf(Math.floor((y % 1) * 12)) + ' mois'); }
+}
+
+/* ---------- onglet « Toi là-bas » ---------- */
+function tabToi(b) {
+  return '<p class="desc">Entre ton poids et ton âge : découvre ce que tu vivrais sur <b>' + nm(b) + '</b>.</p>' +
+    '<div class="calcRow"><label>Ton poids sur Terre</label><input id="inW" type="number" min="1" max="500" value="' + PROG.w + '"> kg</div>' +
+    '<div class="calcRow"><label>Ton âge</label><input id="inA" type="number" min="1" max="120" value="' + PROG.age + '"> ans</div><div id="toiRes"></div>';
+}
+function bindToi(b) {
+  const upd = () => {
+    const w = clamp(+$('#inW').value || 0, 0, 500), a = clamp(+$('#inA').value || 0, 0, 120);
+    if (w !== PROG.w || a !== PROG.age) { PROG.w = w; PROG.age = a; if (b.id !== 'earth') PROG.weigh = true; saveProg(); checkBadges(); }
+    const r = (ic, t, n, sub) => '<div class="res"><div class="ic">' + ic + '</div><div><div class="t">' + t + '</div><div class="n">' + n + (sub ? ' <small>' + sub + '</small>' : '') + '</div></div></div>';
+    let h = '';
+    const wk = w * b.g / G_E;
+    h += r('⚖️', 'Sur ' + nm(b) + ', la balance afficherait', nf(wk, wk < 1 ? 3 : 1) + ' kg', b.g > G_E ? '(tu te sentirais écrasé·e !)' : b.g < 2 ? '(tu te sentirais léger·ère comme une plume !)' : '');
+    const jump = 0.5 * G_E / b.g;
+    h += r('🦘', 'Un saut de 50 cm sur Terre t\'enverrait à', jump < 1000 ? nf(jump, jump < 2 ? 2 : 1) + ' m' : nf(jump / 1000, 1) + ' km', b.esc && b.esc < 0.02 ? '(attention, tu risques de t\'envoler dans l\'espace !)' : '');
+    if (b.type === 'star') h += r('🔥', 'Mais en vrai…', 'impossible d\'y poser le pied', 'pas de sol, et 5 500 °C en surface');
+    else if (b.type === 'moon') { const P = b.mo ? b.mo.P : 27.32, n = a * 365.25 / P; h += r('🎂', 'Depuis ta naissance, ' + nm(b) + ' a fait le tour ' + deN(BY[b.parent]), nf(n, 0) + ' fois'); }
+    else { const yrs = a * 365.25 / orbitPeriodDays(b); h += r('🎂', 'Ton âge en années ' + deN(b), nf(yrs, yrs < 10 ? 2 : 1) + ' ans', yrs < 1 ? '(tu n\'aurais même pas fêté ton 1er anniversaire !)' : '');
+      const ny = orbitPeriodDays(b) * (Math.ceil(yrs + 1e-9) - yrs); h += r('🎉', 'Prochain anniversaire là-bas dans', fmtDays(ny)); }
+    if (['jupiter', 'saturn', 'uranus', 'neptune'].includes(b.id)) h += r('☁️', 'Où te poser ?', 'Nulle part !', 'pas de sol : tu t\'enfoncerais dans des nuages de plus en plus denses');
+    const de = b.id === 'earth' ? AU_KM * vlen(b._au) : vlen(vsub(b._au, BY.earth._au)) * AU_KM, to = b.id === 'earth' ? BY.sun : b;
+    h += '<div class="secT">🧭 Aller jusqu\'' + aN(to) + ' depuis ' + (b.id === 'earth' ? 'la Terre' : 'chez toi') + ' (distance actuelle : ' + fmtKm(de) + ')</div>';
+    h += r('🚗', 'En voiture à 130 km/h, sans pause', fmtTrip(de / 130)) + r('✈️', 'En avion de ligne à 900 km/h', fmtTrip(de / 900)) +
+      r('🚀', 'À la vitesse de New Horizons (58 000 km/h)', fmtTrip(de / 58000)) + r('💡', 'À la vitesse de la lumière (300 000 km/s)', fmtLight(de / C_KMS));
+    $('#toiRes').innerHTML = h;
+  };
+  $('#inW').oninput = upd; $('#inA').oninput = upd; upd();
+}
+
+/* ---------- onglet « Comparer » ---------- */
+let cmpWith = 'earth';
+function tabCmp(b) {
+  if (cmpWith === b.id) cmpWith = b.id === 'earth' ? 'moon' : 'earth';
+  const opts = BODIES.filter(x => x.type !== 'probe' && x !== b).map(x => '<option value="' + x.id + '"' + (x.id === cmpWith ? ' selected' : '') + '>' + x.name + '</option>').join('');
+  return '<div class="calcRow"><label>Comparer <b>' + b.name + '</b> avec</label><select id="cmpSel" class="inp wide">' + opts + '</select></div><canvas class="cmpCanvas" id="cmpCv"></canvas><div id="cmpBars"></div>';
+}
+function bindCmp(b) {
+  const draw = () => {
+    const o = BY[cmpWith], cvs = $('#cmpCv'), w = cvs.clientWidth, h = cvs.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    cvs.width = w * dpr; cvs.height = h * dpr; const g = cvs.getContext('2d'); g.scale(dpr, dpr);
+    const big = Math.max(b.R, o.R), k = Math.min(h * 0.36, w * 0.18) / big;
+    const disc = (x, body) => { const r = Math.max(1.2, body.R * k), cy = h * 0.46;
+      if (body.ring === 'saturn') { g.strokeStyle = 'rgba(230,214,170,.55)'; g.lineWidth = Math.max(1, r * 0.35); g.beginPath(); g.ellipse(x, cy, r * 1.9, r * 0.45, -0.25, 0, TAU); g.stroke(); }
+      const gr = g.createRadialGradient(x - r * 0.35, cy - r * 0.35, r * 0.1, x, cy, r); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, body.color); gr.addColorStop(1, '#000');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, cy, r, 0, TAU); g.fill();
+      g.fillStyle = '#e7ecff'; g.font = '600 13px Segoe UI,system-ui'; g.textAlign = 'center'; g.fillText(body.name, x, h - 18);
+      g.fillStyle = '#9aa6cf'; g.font = '11.5px Segoe UI,system-ui'; g.fillText(nf(body.R * 2, body.R < 50 ? 1 : 0) + ' km', x, h - 5); };
+    disc(w * 0.3, b); disc(w * 0.72, o);
+    const rows = [['Diamètre', b.R * 2, o.R * 2, v => nf(v, v < 100 ? 1 : 0) + ' km'], ['Masse', b.mass / M_E, o.mass / M_E, v => nf(v, v < 0.01 ? 5 : v < 1 ? 3 : 1) + ' Terre'],
+      ['Gravité', b.g, o.g, v => nf(v, v < 0.1 ? 4 : 2) + ' m/s²'], ['Densité', b.dens || 0, o.dens || 0, v => nf(v, 2) + ' g/cm³'],
+      ['Jour sidéral', Math.abs(b.dayH || 0), Math.abs(o.dayH || 0), v => v ? fmtHours(v) : '—'],
+      ['Année', b.type === 'moon' || b.type === 'star' ? 0 : orbitPeriodDays(b), o.type === 'moon' || o.type === 'star' ? 0 : orbitPeriodDays(o), v => v ? fmtDays(v) : '—']];
+    let hh = '';
+    for (const [l, va, vb, f] of rows) { const m = Math.max(va, vb) || 1;
+      hh += '<div class="barRow"><div class="lb">' + l + '</div><div class="bars"><div class="wrap"><div class="bar a" style="width:' + Math.max(1, va / m * 100) + '%"><span>' + f(va) + '</span></div></div><div class="wrap"><div class="bar b" style="width:' + Math.max(1, vb / m * 100) + '%"><span>' + f(vb) + '</span></div></div></div></div>'; }
+    const rr = b.R / o.R, mr = b.mass / o.mass, vr = rr ** 3;
+    let s = rr >= 1 ? 'Le diamètre ' + deN(b) + ' vaut <b>' + nf(rr, rr < 10 ? 2 : 0) + ' fois</b> celui ' + deN(o) + ' : on pourrait y loger environ <b>' + (vr > 1e5 ? fmtSci(vr, '') : nf(vr, vr < 10 ? 1 : 0)) + ' fois</b> ' + nm(o) + '.'
+      : 'Le diamètre ' + deN(b) + ' est <b>' + nf(1 / rr, 1 / rr < 10 ? 2 : 0) + ' fois plus petit</b> que celui ' + deN(o) + '.';
+    s += ' Sa masse est ' + (mr >= 1 ? '<b>' + (mr > 1e7 ? fmtSci(mr, '') : nf(mr, mr < 10 ? 2 : 0)) + ' fois plus grande</b>' : '<b>' + (1 / mr > 1e7 ? fmtSci(1 / mr, '') : nf(1 / mr, 1 / mr < 10 ? 2 : 0)) + ' fois plus faible</b>') + ' que celle ' + deN(o) + '.';
+    $('#cmpBars').innerHTML = '<p class="desc">' + s + '</p><div class="legend" style="margin-bottom:8px"><span><i style="background:#ffb547"></i>' + b.name + '</span><span><i style="background:#4a8dff"></i>' + o.name + '</span></div>' + hh;
+  };
+  $('#cmpSel').onchange = e => { cmpWith = e.target.value; draw(); }; draw();
+}
+function tabFacts(b) {
+  let h = '<ul class="facts">' + b.facts.map(f => '<li>' + f + '</li>').join('') + '</ul>';
+  if (b.missions && b.missions.length) h += '<div class="secT">🚀 Exploration</div><ul class="facts">' + b.missions.map(m => '<li class="mission">' + m + '</li>').join('') + '</ul>';
+  return h;
+}
+
+/* ---------- globe de la fiche ---------- */
+const gcv = $('#globe'), gctx = gcv.getContext('2d');
+let gDrag = null;
+gcv.addEventListener('pointerdown', e => { gDrag = { x: e.clientX, y: e.clientY }; gcv.setPointerCapture(e.pointerId); });
+gcv.addEventListener('pointermove', e => { if (!gDrag) return; panelYaw -= (e.clientX - gDrag.x) * 0.012; panelPitch = clamp(panelPitch + (e.clientY - gDrag.y) * 0.01, -1.2, 1.2); gDrag = { x: e.clientX, y: e.clientY }; });
+gcv.addEventListener('pointerup', () => gDrag = null);
+function drawGlobe() {
+  const b = S.sel; if (!b) return; const Wg = gcv.width; gctx.clearRect(0, 0, Wg, Wg);
+  if (b.type === 'probe') { gctx.font = (Wg * 0.5) + 'px Segoe UI Emoji,Apple Color Emoji,sans-serif'; gctx.textAlign = 'center'; gctx.textBaseline = 'middle'; gctx.fillText('🛰️', Wg / 2, Wg / 2); return; }
+  let Ls = b.type === 'star' ? v3(1, 0, 0) : vnorm(vsc(b._au, -1));
+  const az = Math.atan2(Ls.y, Ls.x) + 0.75 + panelYaw, el = 0.3 + panelPitch;
+  const B = v3(Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)), R = vnorm(vcross(v3(0, 0, 1), B)), U = vcross(B, R);
+  const ring = b.ring && RINGS[b.ring], rpx = Wg / 2 * 0.86 / (ring ? ring.outer : 1);
+  if (b.type === 'star') { const gr = gctx.createRadialGradient(Wg / 2, Wg / 2, rpx * 0.9, Wg / 2, Wg / 2, Wg / 2); gr.addColorStop(0, 'rgba(255,190,90,.5)'); gr.addColorStop(1, 'rgba(255,150,40,0)'); gctx.fillStyle = gr; gctx.fillRect(0, 0, Wg, Wg); }
+  renderSphere(gctx, b, Wg / 2, Wg / 2, rpx, { R, U, B }, v3(vdot(Ls, R), vdot(Ls, U), vdot(Ls, B)), visSpin(b, b._off), { key: '_panel', cap: 130 });
+}
+
+/* ---------- rotation visible (évite l'effet stroboscopique en accéléré) ---------- */
+function visSpin(b, off) {
+  if (b.lock && b.type === 'moon') return spinAngle(b, S.jd, off);
+  const rate = S.playing ? SPEEDS[S.speed].d * 24 / Math.abs(b.dayH || 1e9) : 0;
+  if (rate < 0.3) { b._vs = spinAngle(b, S.jd); return b._vs; }
+  return b._vs || 0;
+}
+function advanceVisSpin(dt) {
+  for (const b of BODIES) { if (!b.dayH || (b.lock && b.type === 'moon')) continue; const rate = SPEEDS[S.speed].d * 24 / Math.abs(b.dayH);
+    if (S.playing && rate >= 0.3) b._vs = ((b._vs || 0) + Math.sign(b.dayH) * S.dir * dt * TAU * 0.15) % TAU; }
+}
+
+/* ---------- temps ---------- */
+function setJD(jd) { S.jd = clamp(jd, JD_MIN, JD_MAX); if (Math.abs(S.jd - jdOf(Date.now())) > 36525 && !PROG.timeTravel) { PROG.timeTravel = true; saveProg(); checkBadges(); } updateTimeUI(); }
+function updateTimeUI() {
+  $('#tPlay').textContent = S.playing ? '⏸' : '▶';
+  const sp = $('#speedLbl'); sp.textContent = (S.dir < 0 ? '◀ ' : '') + SPEEDS[S.speed].l + (S.playing ? '' : ' · en pause'); sp.classList.toggle('rev', S.dir < 0);
+}
+$('#tPlay').onclick = () => { S.playing = !S.playing; updateTimeUI(); };
+$('#tFaster').onclick = () => { S.speed = Math.min(SPEEDS.length - 1, S.speed + 1); S.playing = true; updateTimeUI(); };
+$('#tSlower').onclick = () => { S.speed = Math.max(0, S.speed - 1); updateTimeUI(); };
+$('#tRev').onclick = () => { S.dir *= -1; updateTimeUI(); toast(S.dir < 0 ? '⏪' : '⏩', S.dir < 0 ? 'Le temps s\'écoule <b>à l\'envers</b> !' : 'Le temps reprend son cours normal.', 2000); };
+$('#tNow').onclick = () => { setJD(jdOf(Date.now())); S.speed = Math.min(S.speed, 5); updateTimeUI(); };
+$('#dateWrap').onclick = () => openTimeMachine();
+
+/* ---------- calques & échelles ---------- */
+const LAYER_IDS = { lyOrbits: 'orbits', lyLabels: 'labels', lyMoons: 'moons', lyBelts: 'belts', lyComets: 'comets', lyProbes: 'probes', lyHZ: 'hz' };
+for (const id in LAYER_IDS) $('#' + id).addEventListener('change', e => { S.layers[LAYER_IDS[id]] = e.target.checked;
+  if (id === 'lyProbes' && e.target.checked) { toast('🛰️', 'Les sondes Voyager sont très loin : passe en vue d\'ensemble et dézoome !', 3500); if (S.jd < BY.voyager1.probe.launch) setJD(jdOf(Date.now())); } });
+$('#lyRealSize').addEventListener('change', e => { S.realSize = e.target.checked; if (S.realSize) toast('🔬', 'Tailles réelles : les planètes deviennent minuscules ! Zoome très fort sur une planète pour la voir.', 4500); if (S.follow) focusBody(S.follow); });
+function setDistMode(real) {
+  if (real === S.realDist) return; S.realDist = real; $('#scReal').classList.toggle('on', real); $('#scComp').classList.toggle('on', !real);
+  if (!S.follow) { S.goal.dist = clamp(S.goal.dist * (real ? 5.5 : 1 / 5.5), 0.02, maxDist()); S.goal.t = vsc(S.goal.t, real ? 2 : 0.5); }
+  if (real && !PROG.real) { PROG.real = true; saveProg(); checkBadges(); }
+  if (real) toast('📏', 'Distances <b>réelles</b> : remarque comme les planètes extérieures sont isolées dans le vide !', 4200);
+}
+$('#scComp').onclick = () => setDistMode(false); $('#scReal').onclick = () => setDistMode(true);
+$('#zIn').onclick = () => zoomBy(0.6); $('#zOut').onclick = () => zoomBy(1 / 0.6);
+$('#vTop').onclick = viewTop; $('#vSide').onclick = viewSide; $('#vReset').onclick = viewReset;
+$('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
+
+/* ---------- indicateur d'échelle ---------- */
+function updateScaleInfo() {
+  const y = yearOf(S.jd);
+  $('#warnDate').textContent = (y < 1800 || y > 2050) ? '⚠️ Hors de 1800–2050 : positions approximatives.' : '';
+  if (S.realDistT < 0.98) { $('#scaleTxt').innerHTML = '<b>Distances compressées</b> pour tout voir d\'un coup d\'œil.' + (S.realSize ? '' : '<br>Tailles des astres très agrandies.'); return; }
+  const pxPerAU = CAM.focal / S.cam.dist; let best = null;
+  for (let e = -7; e <= 3 && !best; e++) for (const m of [1, 2, 5]) { const u = m * 10 ** e, px = u * pxPerAU; if (px >= 50 && px <= 150) { best = [u, px]; break; } }
+  if (!best) { $('#scaleTxt').innerHTML = '<b>Distances réelles</b>'; return; }
+  const km = best[0] * AU_KM, lab = best[0] >= 0.01 ? nf(best[0], 2) + ' UA (' + fmtKm(km) + ')' : fmtKm(km);
+  $('#scaleTxt').innerHTML = '<b>Distances réelles</b>' + (S.realSize ? ' · tailles réelles' : ' · tailles agrandies') + '<div class="sb" style="width:' + best[1] + 'px"></div>' + lab;
+}
+
+/* =====================================================================
+   MODES : machine à remonter le temps, labo, quiz, carnet, visite guidée
+   ===================================================================== */
+let modalClose = null, labRAF = 0;
+function openModal(title, html, onClose) { $('#modalTitle').innerHTML = title; $('#modalBody').innerHTML = html; $('#modal').classList.remove('hidden'); $('#modalBody').scrollTop = 0; modalClose = onClose || null; }
+function closeModal() { $('#modal').classList.add('hidden'); cancelAnimationFrame(labRAF); if (modalClose) modalClose(); modalClose = null; }
+$('#modalClose').onclick = closeModal;
+$('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') closeModal(); });
+$$('.topActions .btn').forEach(b => b.addEventListener('click', () => ({ time: openTimeMachine, tour: startTour, lab: openLab, quiz: openQuiz, log: openLog, help: openHelp })[b.dataset.act]()));
+
+/* ---------- machine à remonter le temps ---------- */
+const EVENTS = [
+  ['🌕', 'Premier pas sur la Lune', '1969-07-21T02:56Z', 'moon', 'Neil Armstrong pose le pied sur la Lune (Apollo 11) : « un petit pas pour l\'homme, un bond de géant pour l\'humanité ».'],
+  ['🛰️', 'Lancement de Spoutnik 1', '1957-10-04T19:28Z', 'earth', 'Le premier satellite artificiel de l\'histoire est mis en orbite par l\'URSS.'],
+  ['☄️', 'Passage de la comète de Halley', '1986-02-09T00:00Z', 'halley', 'La comète passe au plus près du Soleil. Un mois plus tard, la sonde Giotto frôle son noyau.'],
+  ['🔮', 'Prochain retour de Halley', '2061-07-28T00:00Z', 'halley', 'La comète reviendra au plus près du Soleil… Quel âge auras-tu ?'],
+  ['🔴', 'Mars au plus près de la Terre', '2003-08-27T10:00Z', 'mars', 'Mars n\'était qu\'à 55,8 millions de km : son approche la plus proche depuis près de 60 000 ans.'],
+  ['🪐', 'Grande conjonction Jupiter–Saturne', '2020-12-21T18:00Z', 'jupiter', 'Vues depuis la Terre, Jupiter et Saturne semblaient presque se toucher : du jamais vu depuis 1623 ! (Regarde depuis la Terre : elles sont dans la même direction.)'],
+  ['🌑', 'Éclipse totale de Soleil en Espagne', '2026-08-12T18:30Z', 'moon', 'La Lune passe exactement entre le Soleil et la Terre : la nuit tombe en plein jour en Espagne et en Islande.'],
+  ['💙', 'Découverte de Neptune', '1846-09-23T22:00Z', 'neptune', 'Johann Galle trouve Neptune à moins de 1° de la position calculée par le Français Urbain Le Verrier.'],
+  ['❤️', 'New Horizons survole Pluton', '2015-07-14T11:49Z', 'pluto', 'Après 9 ans et demi de voyage, la sonde découvre le célèbre « cœur » de Pluton.'],
+  ['📸', 'Voyager 2 survole Neptune', '1989-08-25T03:56Z', 'neptune', 'Dernière planète visitée par Voyager 2, qui y découvre la Grande Tache sombre et les geysers de Triton.'],
+  ['🦆', 'Philae se pose sur Tchouri', '2014-11-12T16:03Z', 'chury', 'Le petit robot européen réussit le premier atterrissage sur une comète… en rebondissant trois fois !'],
+  ['❄️', 'Pluton au plus près du Soleil', '1989-09-05T00:00Z', 'pluto', 'Pluton passe à son périhélie, plus près du Soleil que Neptune (jusqu\'en 1999).']];
+function openTimeMachine() {
+  const d = new Date(msOf(S.jd)), iso = d.toISOString().slice(0, 10);
+  let h = '<p class="desc">Choisis une date (par exemple ta date de naissance !) ou un événement historique : les astres se replacent exactement où ils étaient… ou seront.</p>' +
+    '<div class="calcRow"><label>Date</label><input type="date" id="tmDate" class="inp wide" value="' + iso + '" min="1000-01-01" max="2999-12-31"><button class="btn prim" id="tmGo">Y aller 🚀</button><button class="btn" id="tmNow">Aujourd\'hui</button></div>' +
+    '<div class="secT">📜 Événements célèbres</div><div class="evList">' + EVENTS.map((e, i) => '<button class="btn" data-ev="' + i + '">' + e[0] + ' ' + e[1] + '<small>' + fmtDate(jdOf(Date.parse(e[2]))) + '</small></button>').join('') + '</div>' +
+    '<p class="note" style="margin-top:12px">Astuce : le bouton ⇆ fait couler le temps à l\'envers, et ⏩ l\'accélère jusqu\'à 10 ans par seconde.</p>';
+  openModal('🕰️ Machine à voyager dans le temps', h);
+  $('#tmGo').onclick = () => { const v = $('#tmDate').value; if (!v) return; const ms = Date.parse(v + 'T12:00:00Z'); if (isNaN(ms)) return; setJD(jdOf(ms)); S.playing = false; updateTimeUI(); closeModal(); toast('🕰️', 'Bienvenue le <b>' + fmtDate(S.jd) + '</b> !', 3000); };
+  $('#tmNow').onclick = () => { setJD(jdOf(Date.now())); closeModal(); };
+  $$('[data-ev]').forEach(b => b.onclick = () => { const e = EVENTS[+b.dataset.ev], B = BY[e[3]];
+    setJD(jdOf(Date.parse(e[2]))); S.playing = false; S.speed = Math.min(S.speed, 4); updateTimeUI();
+    if (B.type === 'comet') S.layers.comets = $('#lyComets').checked = true; if (B.type === 'moon') S.layers.moons = $('#lyMoons').checked = true;
+    closeModal(); selectBody(B); focusBody(B, B.type === 'comet' ? 3 : undefined); toast(e[0], '<b>' + e[1] + '</b> — ' + fmtDate(S.jd) + '<br><span style="font-size:12.5px;color:#cdd6ff">' + e[4] + '</span>', 7000); });
+}
+
+/* ---------- Kepler ---------- */
+function startKepler(b) {
+  if (!(b.el || b.orb)) return;
+  S.kepler = b; setDistMode(true); S.follow = null; S.fly = null; S.goal.t = v3();
+  const k = elementsAt(b, S.jd); S.goal.t = orbRot(k, -k.a * k.e, 0); S.goal.dist = clamp(k.a * 2.7, 1, 800); S.goal.pitch = 1.5;
+  const P = orbitPeriodDays(b); let best = 0; SPEEDS.forEach((s, i) => { if (P / s.d <= 45) best = best || i; }); S.speed = best || SPEEDS.length - 1; S.playing = true; updateTimeUI();
+  if (!PROG.kepler) { PROG.kepler = true; saveProg(); checkBadges(); }
+  toast('📐', '<b>2ᵉ loi de Kepler</b> : chaque secteur coloré est balayé <b>dans le même temps</b>. Près du Soleil, l\'astre doit aller plus vite pour couvrir la même aire !', 8000);
+}
+
+/* ---------- laboratoire ---------- */
+function openLab(tab) {
+  tab = typeof tab === 'string' ? tab : 'kepler';
+  const h = '<div class="subTabs">' + [['kepler', '📐 Lois de Kepler'], ['sizes', '📏 Tailles & distances'], ['light', '💡 Voyage de la lumière']].map(([k, l]) => '<button class="btn' + (k === tab ? ' on' : '') + '" data-lab="' + k + '">' + l + '</button>').join('') + '</div><div id="labBody"></div>';
+  openModal('🧪 Laboratoire', h);
+  $$('[data-lab]').forEach(b => b.onclick = () => openLab(b.dataset.lab));
+  cancelAnimationFrame(labRAF);
+  ({ kepler: labKepler, sizes: labSizes, light: labLight })[tab]();
+}
+function labKepler() {
+  $('#labBody').innerHTML = '<div class="cols2"><div><div class="card"><h3>1ʳᵉ loi — les ellipses</h3><p>Les planètes tournent autour du Soleil sur des <b>ellipses</b>, et le Soleil occupe l\'un des deux foyers.</p></div>' +
+    '<div class="card" style="margin-top:10px"><h3>2ᵉ loi — les aires</h3><p>La ligne Soleil-planète balaie des <b>aires égales en des temps égaux</b> : une planète accélère près du Soleil et ralentit loin de lui.</p>' +
+    '<div class="infoActions"><button class="btn prim" data-kp="halley">☄️ Voir sur la comète de Halley</button><button class="btn" data-kp="mercury">Mercure</button><button class="btn" data-kp="mars">Mars</button><button class="btn" data-kp="pluto">Pluton</button></div></div>' +
+    '<div class="card" style="margin-top:10px"><h3>3ᵉ loi — les périodes</h3><p>Le carré de la période (T², en années) est égal au cube de la distance moyenne (a³, en UA). Sur le graphique, <b>tous les astres tombent sur la même droite</b> !</p></div>' +
+    '<p class="note">Johannes Kepler a découvert ces lois entre 1609 et 1619 en étudiant les observations de Mars de Tycho Brahe. Newton les a expliquées par la gravitation en 1687.</p></div>' +
+    '<div><canvas class="labCanvas" id="kpCv" style="height:360px"></canvas><p class="note">Échelles logarithmiques. Survole un point pour voir les valeurs.</p></div></div>';
+  $$('[data-kp]').forEach(b => b.onclick = () => { const B = BY[b.dataset.kp]; if (B.type === 'comet') S.layers.comets = $('#lyComets').checked = true; closeModal(); selectBody(B); startKepler(B); });
+  const cvs = $('#kpCv'), w = cvs.clientWidth, hh = cvs.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); cvs.width = w * dpr; cvs.height = hh * dpr;
+  const g = cvs.getContext('2d'); g.scale(dpr, dpr);
+  const pts = BODIES.filter(b => b.el || b.orb).map(b => { const a = elementsAt(b, J2000).a, T = orbitPeriodDays(b) / 365.25; return { b, x: Math.log10(a ** 3), y: Math.log10(T * T) }; });
+  const mx = { a: -2, b: 6 }, pad = 40, X = v => pad + (v - mx.a) / (mx.b - mx.a) * (w - pad - 14), Y = v => hh - pad - (v - mx.a) / (mx.b - mx.a) * (hh - pad - 14);
+  const drawK = hov => { g.clearRect(0, 0, w, hh); g.strokeStyle = 'rgba(140,170,255,.15)'; g.fillStyle = '#6b77a3'; g.font = '11px Segoe UI,system-ui'; g.textAlign = 'center';
+    for (let v = mx.a; v <= mx.b; v += 2) { g.beginPath(); g.moveTo(X(v), Y(mx.a)); g.lineTo(X(v), 14); g.moveTo(pad, Y(v)); g.lineTo(w - 14, Y(v)); g.stroke(); g.fillText('10' + sup(v), X(v), hh - pad + 16); g.fillText('10' + sup(v), pad - 18, Y(v) + 4); }
+    g.fillStyle = '#9aa6cf'; g.fillText('a³ (UA³)', w / 2, hh - 6); g.save(); g.translate(12, hh / 2); g.rotate(-Math.PI / 2); g.fillText('T² (années²)', 0, 0); g.restore();
+    g.strokeStyle = 'rgba(255,181,71,.7)'; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(X(mx.a), Y(mx.a)); g.lineTo(X(mx.b), Y(mx.b)); g.stroke(); g.setLineDash([]);
+    for (const p of pts) { g.fillStyle = p.b.color; g.beginPath(); g.arc(X(p.x), Y(p.y), p === hov ? 7 : 5, 0, TAU); g.fill(); g.fillStyle = '#e7ecff'; g.textAlign = 'left'; g.font = (p === hov ? '600 ' : '') + '11px Segoe UI,system-ui';
+      g.fillText(p === hov ? p.b.name + ' : a = ' + nf(Math.cbrt(10 ** p.x), 2) + ' UA, T = ' + nf(Math.sqrt(10 ** p.y), 2) + ' ans' : p.b.name, X(p.x) + 8, Y(p.y) + (p.b.id === 'venus' || p.b.id === 'chury' ? 12 : -6)); } };
+  drawK(null);
+  cvs.onpointermove = e => { const r = cvs.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 14; for (const p of pts) { const d = Math.hypot(X(p.x) - x, Y(p.y) - y); if (d < bd) { bd = d; best = p; } } drawK(best); };
+}
+function labSizes() {
+  const ord = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'].map(i => BY[i]), k = 1 / 1392700; // Soleil = ballon de 1 m
+  let rows = ord.map(b => { const a = elementsAt(b, J2000).a; const dmm = b.R * 2 * k * 1000, dist = a * AU_KM * k;
+    return '<tr><td><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;' + dotStyle(b) + '"></span> ' + b.name + '</td><td>' + (dmm < 1 ? nf(dmm, 2) : nf(dmm, 1)) + ' mm</td><td>' + (dist < 1000 ? nf(dist, 0) + ' m' : nf(dist / 1000, 1) + ' km') + '</td><td>' + (dmm < 2.5 ? 'tête d\'épingle' : dmm < 5.5 ? 'grain de poivre' : dmm < 12 ? 'petit pois' : dmm < 45 ? 'balle de ping-pong' : dmm < 90 ? 'orange' : 'pamplemousse') + '</td></tr>'; }).join('');
+  $('#labBody').innerHTML = '<canvas class="labCanvas" id="szCv" style="height:230px"></canvas><p class="note">Les planètes à la même échelle, à côté du bord du Soleil.</p>' +
+    '<div class="secT">🎈 Le système solaire en modèle réduit</div><p class="desc">Si le Soleil était un <b>ballon de 1 mètre</b> posé au milieu d\'un stade… voici la taille des planètes et à quelle distance il faudrait les placer :</p>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:13.5px" class="szT"><tr style="color:#9aa6cf;text-align:left"><th>Planète</th><th>Diamètre</th><th>Distance au ballon</th><th>Comme…</th></tr>' + rows + '</table>' +
+    '<p class="note" style="margin-top:10px">À cette échelle, l\'étoile la plus proche (Proxima du Centaure) serait à environ <b>29 000 km</b> : plus de deux fois le diamètre de la Terre ! L\'espace est surtout… <b>vide</b>.</p>';
+  $$('.szT td,.szT th').forEach(td => { td.style.padding = '6px 8px'; td.style.borderBottom = '1px solid rgba(140,170,255,.12)'; });
+  const cvs = $('#szCv'), w = cvs.clientWidth, hh = cvs.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); cvs.width = w * dpr; cvs.height = hh * dpr;
+  const g = cvs.getContext('2d'); g.scale(dpr, dpr);
+  const sc = (hh * 0.36) / BY.jupiter.R, sunR = BY.sun.R * sc, cy = hh * 0.48;
+  const gr = g.createRadialGradient(-sunR + 60, cy, sunR * 0.9, -sunR + 60, cy, sunR * 1.05); gr.addColorStop(0, '#ffcf6a'); gr.addColorStop(0.95, '#ff9a2a'); gr.addColorStop(1, 'rgba(255,140,40,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(-sunR + 60, cy, sunR * 1.05, 0, TAU); g.fill(); g.fillStyle = '#3a2000'; g.font = '600 13px Segoe UI,system-ui'; g.save(); g.translate(30, cy); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('SOLEIL', 0, 0); g.restore();
+  let x = 96; const gap = (w - 82 - ord.reduce((s, b) => s + b.R * 2 * sc, 0) - BY.saturn.R * 1.3 * sc) / (ord.length + 0.5);
+  for (const b of ord) { const r = Math.max(1, b.R * sc); x += gap * 0.6 + r + (b.id === 'saturn' ? r * 0.65 : 0);
+    if (b.id === 'saturn') { g.strokeStyle = 'rgba(230,214,170,.6)'; g.lineWidth = r * 0.3; g.beginPath(); g.ellipse(x, cy, r * 1.9, r * 0.42, -0.2, 0, TAU); g.stroke(); }
+    const pg = g.createRadialGradient(x - r * 0.35, cy - r * 0.35, r * 0.1, x, cy, r); pg.addColorStop(0, '#fff'); pg.addColorStop(0.3, b.color); pg.addColorStop(1, '#000');
+    g.fillStyle = pg; g.beginPath(); g.arc(x, cy, r, 0, TAU); g.fill(); g.fillStyle = '#cdd6ff'; g.font = '11.5px Segoe UI,system-ui'; g.textAlign = 'center'; g.fillText(b.name, x, cy + Math.max(r, 8) + 16 + (b.id === 'saturn' ? 6 : 0) + (r < 12 ? (ord.indexOf(b) % 2) * 14 : 0));
+    x += r + gap * 0.4 + (b.id === 'saturn' ? r * 0.65 : 0); }
+}
+function labLight() {
+  const ord = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'].map(i => BY[i]);
+  $('#labBody').innerHTML = '<p class="desc">La lumière file à <b>299 792 km/s</b> : elle ferait 7,5 fois le tour de la Terre en une seconde. Pourtant, à l\'échelle du système solaire, elle paraît lente ! Lance un photon depuis le Soleil :</p>' +
+    '<div class="calcRow"><button class="btn prim" id="lgGo">☀️ Lancer le photon</button><label>Vitesse</label><select id="lgSp" class="inp wide"><option value="1">× 1 (temps réel)</option><option value="10">× 10</option><option value="60" selected>× 60</option><option value="600">× 600</option></select><span id="lgT" style="font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto">0 s</span></div>' +
+    '<canvas class="labCanvas" id="lgCv" style="height:200px"></canvas><p class="note">Positions des planètes compressées (racine carrée des distances) ; les temps affichés sont réels.</p><div id="lgLog" class="facts" style="margin-top:8px"></div>';
+  const cvs = $('#lgCv'), w = cvs.clientWidth, hh = cvs.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); cvs.width = w * dpr; cvs.height = hh * dpr;
+  const g = cvs.getContext('2d'); g.scale(dpr, dpr);
+  const A = ord.map(b => elementsAt(b, J2000).a), maxA = Math.sqrt(A[A.length - 1]), X = a => 40 + Math.sqrt(a) / maxA * (w - 80);
+  let t = 0, run = false, reached = 0, lastF = 0;
+  const frame = now => {
+    const dt = lastF ? Math.min(0.1, (now - lastF) / 1000) : 0; lastF = now;
+    if (run) t += dt * +$('#lgSp').value;
+    const dAU = t * C_KMS / AU_KM; g.clearRect(0, 0, w, hh); const cy = hh / 2;
+    const sg = g.createRadialGradient(10, cy, 2, 10, cy, 40); sg.addColorStop(0, '#fff3c4'); sg.addColorStop(0.4, '#ffb547'); sg.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = sg; g.fillRect(0, 0, 60, hh);
+    g.strokeStyle = 'rgba(140,170,255,.25)'; g.beginPath(); g.moveTo(20, cy); g.lineTo(w - 20, cy); g.stroke();
+    ord.forEach((b, i) => { const x = X(A[i]), hit = dAU >= A[i]; g.fillStyle = b.color; g.beginPath(); g.arc(x, cy, hit ? 7 : 5, 0, TAU); g.fill();
+      g.fillStyle = hit ? '#ffd88a' : '#9aa6cf'; g.font = (hit ? '600 ' : '') + '11.5px Segoe UI,system-ui'; g.textAlign = 'center'; g.fillText(b.name, x, cy + (i % 2 ? 26 : -16));
+      g.fillStyle = '#6b77a3'; g.font = '10.5px Segoe UI,system-ui'; g.fillText(fmtLight(A[i] * AU_KM / C_KMS), x, cy + (i % 2 ? 40 : -30)); });
+    if (run || t > 0) { const x = dAU >= A[A.length - 1] ? X(A[A.length - 1]) : X(Math.max(dAU, 1e-6)); g.globalCompositeOperation = 'lighter'; g.drawImage(GLOW_SPRITE, x - 14, cy - 14, 28, 28); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, cy, 3, 0, TAU); g.fill(); }
+    while (reached < ord.length && dAU >= A[reached]) { const li = document.createElement('li'); li.innerHTML = '💡 Le photon atteint <b>' + ord[reached].name + '</b> après <b>' + fmtLight(A[reached] * AU_KM / C_KMS) + '</b>.'; $('#lgLog').prepend(li); reached++; }
+    if (reached >= ord.length && run) { run = false; $('#lgGo').textContent = '🔁 Relancer'; }
+    $('#lgT').textContent = fmtLight(t);
+    labRAF = requestAnimationFrame(frame);
+  };
+  $('#lgGo').onclick = () => { t = 0; reached = 0; run = true; $('#lgLog').innerHTML = ''; $('#lgGo').textContent = '☀️ En route…'; };
+  labRAF = requestAnimationFrame(frame);
+}
+
+/* ---------- quiz ---------- */
+const QUESTIONS = [
+  ['Quelle est la planète la plus proche du Soleil ?', ['Mercure', 'Vénus', 'Mars', 'La Terre'], 'Mercure tourne à environ 58 millions de km du Soleil, en seulement 88 jours.', 'mercury'],
+  ['Quelle est la planète la plus chaude du système solaire ?', ['Vénus', 'Mercure', 'Mars', 'Jupiter'], 'Son atmosphère de CO₂ crée un effet de serre extrême : environ 464 °C partout, plus que sur Mercure !', 'venus'],
+  ['Combien de temps la lumière du Soleil met-elle pour atteindre la Terre ?', ['Environ 8 minutes', 'Moins d\'une seconde', 'Environ 1 heure', 'Environ 1 jour'], 'Elle parcourt 150 millions de km en 8 min 20 s environ.', 'sun'],
+  ['Sur quelle planète se trouve Olympus Mons, le plus grand volcan du système solaire ?', ['Mars', 'Vénus', 'La Terre', 'Mercure'], 'Olympus Mons culmine à environ 22 km, soit 2,5 fois l\'Everest.', 'mars'],
+  ['Pourquoi Pluton n\'est-elle plus une planète depuis 2006 ?', ['Elle n\'a pas « fait le ménage » sur son orbite', 'Elle est trop froide', 'Elle n\'a pas de lune', 'Elle tourne à l\'envers'], 'Une planète doit dominer son orbite. Pluton partage la sienne avec des milliers d\'objets de la ceinture de Kuiper.', 'pluto'],
+  ['Quelle planète est couchée sur le côté, avec un axe incliné de 98° ?', ['Uranus', 'Neptune', 'Saturne', 'Vénus'], 'Uranus « roule » autour du Soleil : chaque pôle vit 42 ans de jour puis 42 ans de nuit.', 'uranus'],
+  ['Quel astronome français a prédit par le calcul l\'existence de Neptune ?', ['Urbain Le Verrier', 'Galilée', 'Isaac Newton', 'Johannes Kepler'], 'En 1846, Le Verrier calcule sa position d\'après les perturbations d\'Uranus ; Galle la trouve le soir même où il reçoit sa lettre.', 'neptune'],
+  ['Quelle est la plus grande lune du système solaire ?', ['Ganymède', 'Titan', 'La Lune', 'Callisto'], 'Ganymède, une lune de Jupiter, est même plus large que la planète Mercure !', 'ganymede'],
+  ['Qu\'est-ce qui provoque les saisons sur Terre ?', ['L\'inclinaison de l\'axe de la Terre', 'La distance entre la Terre et le Soleil', 'Les phases de la Lune', 'Les nuages'], 'L\'axe incliné de 23,4° fait que chaque hémisphère reçoit plus ou moins de lumière selon la période de l\'année.', 'earth'],
+  ['Saturne pourrait flotter dans une baignoire géante… pourquoi ?', ['Elle est moins dense que l\'eau', 'Elle est creuse', 'Ses anneaux la soutiennent', 'Elle est faite de glace'], 'Sa densité moyenne est de 0,69 g/cm³, contre 1 pour l\'eau.', 'saturn'],
+  ['Sur quelle planète une rotation sur elle-même dure-t-elle plus longtemps qu\'une année ?', ['Vénus', 'Mercure', 'Mars', 'Uranus'], 'Vénus tourne sur elle-même en 243 jours, mais fait le tour du Soleil en 225 jours.', 'venus'],
+  ['Quel est l\'objet fabriqué par l\'humanité le plus éloigné de la Terre ?', ['Voyager 1', 'Voyager 2', 'New Horizons', 'La station ISS'], 'Lancée en 1977, Voyager 1 se trouve à plus de 170 UA, dans l\'espace interstellaire.', 'voyager1'],
+  ['De quoi les anneaux de Saturne sont-ils surtout faits ?', ['De blocs de glace d\'eau', 'De gaz', 'De lave refroidie', 'De sable'], 'Des milliards de morceaux de glace, de la taille d\'un grain de poussière à celle d\'une maison.', 'saturn'],
+  ['Quelle lune possède une atmosphère épaisse et des lacs de méthane ?', ['Titan', 'Europe', 'Encelade', 'Phobos'], 'Titan, lune de Saturne, est le seul autre monde connu avec des liquides en surface.', 'titan'],
+  ['Combien de planètes compte le système solaire ?', ['8', '9', '7', '10'], 'Mercure, Vénus, la Terre, Mars, Jupiter, Saturne, Uranus et Neptune.', null],
+  ['Qu\'est-ce que la Grande Tache rouge de Jupiter ?', ['Une tempête géante', 'Un volcan', 'Un océan', 'Une ombre de lune'], 'Cet anticyclone plus large que la Terre est observé depuis plus de 350 ans.', 'jupiter'],
+  ['Dans quel ordre trouve-t-on ces planètes en s\'éloignant du Soleil ?', ['Mercure, Vénus, Terre, Mars', 'Vénus, Mercure, Terre, Mars', 'Mercure, Terre, Vénus, Mars', 'Mars, Vénus, Terre, Mercure'], 'Moyen mnémotechnique : « Me Voici Toute Mignonne, Je Suis Une Nébuleuse ».', null],
+  ['Vers où pointe la queue d\'une comète ?', ['Toujours à l\'opposé du Soleil', 'Toujours derrière la comète', 'Vers la Terre', 'Vers Jupiter'], 'Le vent et la lumière du Soleil repoussent gaz et poussières : la queue peut donc précéder la comète !', 'halley'],
+  ['Que dit la 2ᵉ loi de Kepler ?', ['Une planète va plus vite près du Soleil', 'Les orbites sont des cercles parfaits', 'Toutes les planètes vont à la même vitesse', 'Les planètes ralentissent près du Soleil'], 'La ligne Soleil-planète balaie des aires égales en des temps égaux : la planète accélère près du Soleil.', 'halley'],
+  ['Où se trouve la ceinture d\'astéroïdes principale ?', ['Entre Mars et Jupiter', 'Entre la Terre et Mars', 'Après Neptune', 'Autour de Saturne'], 'Elle contient des millions de rochers, dont la planète naine Cérès.', 'ceres'],
+  ['Qu\'est-ce qu\'une unité astronomique (UA) ?', ['La distance moyenne Terre-Soleil', 'La distance Terre-Lune', 'Une année-lumière', 'Le diamètre du Soleil'], '1 UA ≈ 149,6 millions de km.', 'earth'],
+  ['Quelle part de la masse du système solaire le Soleil contient-il ?', ['99,86 %', '50 %', '75 %', '90 %'], 'Jupiter possède l\'essentiel du reste.', 'sun'],
+  ['Quelle mission européenne a déposé le robot Philae sur une comète ?', ['Rosetta', 'Giotto', 'Cassini', 'Apollo'], 'Philae s\'est posé sur Tchouri (67P) le 12 novembre 2014.', 'chury'],
+  ['Sur quelle lune des geysers projettent-ils de l\'eau dans l\'espace ?', ['Encelade', 'Mimas', 'Callisto', 'Phobos'], 'Découverts par Cassini en 2005, ces geysers viennent d\'un océan caché sous la glace.', 'enceladus'],
+  ['Quelle planète a les vents les plus rapides ?', ['Neptune', 'Jupiter', 'La Terre', 'Mars'], 'Jusqu\'à 2 100 km/h, alors qu\'elle reçoit très peu d\'énergie du Soleil.', 'neptune'],
+  ['Combien d\'astronautes ont marché sur la Lune ?', ['12', '2', '24', '6'], 'Entre 1969 et 1972, lors de six missions Apollo.', 'moon'],
+  ['Pourquoi voit-on toujours la même face de la Lune ?', ['Elle tourne sur elle-même en autant de temps qu\'autour de la Terre', 'Elle ne tourne pas sur elle-même', 'La Terre cache l\'autre face', 'C\'est une illusion d\'optique'], 'C\'est la rotation synchrone, due aux effets de marée de la Terre.', 'moon'],
+  ['Quelle planète surnomme-t-on « l\'étoile du Berger » ?', ['Vénus', 'Mars', 'Jupiter', 'Saturne'], 'Très brillante à l\'aube ou au crépuscule, elle guidait les bergers.', 'venus'],
+  ['Combien de Terres pourrait-on aligner sur le diamètre du Soleil ?', ['Environ 109', 'Environ 10', 'Environ 1 000', 'Environ 1 million'], 'Et on pourrait en loger 1,3 million à l\'intérieur !', 'sun'],
+  ['Quelle est la plus grande planète du système solaire ?', ['Jupiter', 'Saturne', 'Neptune', 'Uranus'], 'Son diamètre vaut 11 fois celui de la Terre.', 'jupiter'],
+  ['Quelle est la planète la plus dense ?', ['La Terre', 'Jupiter', 'Mercure', 'Saturne'], 'Avec 5,51 g/cm³, la Terre devance de peu Mercure (5,43).', 'earth'],
+  ['Quel astre de la ceinture d\'astéroïdes est une planète naine ?', ['Cérès', 'Vesta', 'Éris', 'Phobos'], 'Cérès, 940 km de diamètre, a été découverte le 1er janvier 1801.', 'ceres']];
+function genQuestions() {
+  const out = [], r = Math.random, pick = a => a[Math.floor(r() * a.length)];
+  const pl = PLANETS.map(i => BY[i]), p = pick(pl), others = pl.filter(x => x !== p).sort(() => r() - 0.5).slice(0, 3);
+  out.push(['Combien de temps dure une année (un tour du Soleil) sur ' + p.name + ' ?', [fmtDays(orbitPeriodDays(p)), ...others.map(o => fmtDays(orbitPeriodDays(o)))], 'Plus une planète est loin du Soleil, plus son année est longue (3ᵉ loi de Kepler).', p.id]);
+  const pool = BODIES.filter(b => b.type !== 'probe' && b.type !== 'star' && b.R > 400).sort(() => r() - 0.5).slice(0, 4).sort((a, b) => b.R - a.R);
+  out.push(['Lequel de ces astres est le plus grand ?', pool.map(b => b.name), pool[0].name + ' mesure ' + nf(pool[0].R * 2) + ' km de diamètre, contre ' + nf(pool[1].R * 2) + ' km pour ' + pool[1].name + '.', pool[0].id]);
+  const g = pick(BODIES.filter(b => b.type === 'planet' || b.id === 'moon')), wr = BODIES.filter(b => (b.type === 'planet' || b.id === 'moon') && Math.abs(b.g - g.g) > 0.6).sort(() => r() - 0.5).slice(0, 3);
+  out.push(['Sur quel astre la balance afficherait-elle ' + nf(40 * g.g / G_E, 1) + ' kg pour un enfant de 40 kg sur Terre ?', [g.name, ...wr.map(b => b.name)], 'La gravité de ' + g.name + ' vaut ' + nf(g.g / G_E * 100, 0) + ' % de celle de la Terre.', g.id]);
+  return out;
+}
+let QZ = null;
+function openQuiz() {
+  const qs = QUESTIONS.slice().sort(() => Math.random() - 0.5).slice(0, 7).concat(genQuestions()).sort(() => Math.random() - 0.5);
+  QZ = { qs: qs.map(q => { const opts = q[1].map((t, i) => ({ t, ok: i === 0 })).sort(() => Math.random() - 0.5); return { q: q[0], opts, ex: q[2], b: q[3] }; }), i: 0, score: 0, streak: 0 };
+  openModal('🎓 Quiz du système solaire', '<div id="qz"></div>'); showQ();
+}
+function showQ() {
+  const Q = QZ.qs[QZ.i];
+  $('#qz').innerHTML = '<div class="qHead"><span>Question ' + (QZ.i + 1) + ' / ' + QZ.qs.length + '</span><span>Score : <b style="color:#ffd88a">' + QZ.score + '</b>' + (QZ.streak >= 2 ? ' · 🔥 série de ' + QZ.streak : '') + '</span></div>' +
+    '<div class="qBar"><div style="width:' + (QZ.i / QZ.qs.length * 100) + '%"></div></div><p class="qText">' + Q.q + '</p><div class="qOpts">' +
+    Q.opts.map((o, i) => '<button class="qopt" data-o="' + i + '">' + 'ABCD'[i] + '. ' + o.t + '</button>').join('') + '</div><div id="qEx"></div>';
+  $$('.qopt').forEach(b => b.onclick = () => answer(+b.dataset.o));
+}
+function answer(i) {
+  const Q = QZ.qs[QZ.i], ok = Q.opts[i].ok;
+  $$('.qopt').forEach((b, j) => { b.disabled = true; if (Q.opts[j].ok) b.classList.add('good'); else if (j === i) b.classList.add('bad'); });
+  if (ok) { QZ.score++; QZ.streak++; } else QZ.streak = 0;
+  const last = QZ.i === QZ.qs.length - 1;
+  $('#qEx').innerHTML = '<div class="qExpl">' + (ok ? '✅ <b>Bravo !</b> ' : '❌ <b>Raté…</b> ') + Q.ex + '</div><div class="infoActions" style="margin-top:12px">' +
+    (Q.b ? '<button class="btn" id="qSee">🔭 Voir ' + BY[Q.b].name + '</button>' : '') + '<button class="btn prim" id="qNext">' + (last ? 'Voir mon score 🏁' : 'Question suivante ▶') + '</button></div>';
+  if (Q.b) $('#qSee').onclick = () => { const B = BY[Q.b]; if (B.type === 'probe') { S.layers.probes = $('#lyProbes').checked = true; } if (B.type === 'comet') S.layers.comets = $('#lyComets').checked = true; closeModal(); selectBody(B); focusBody(B); };
+  $('#qNext').onclick = () => { if (last) endQuiz(); else { QZ.i++; showQ(); } };
+}
+function endQuiz() {
+  const s = QZ.score, n = QZ.qs.length, best = Math.max(PROG.quizBest, s); PROG.quizBest = best; saveProg(); checkBadges();
+  const msg = s === n ? 'Parfait ! Tu es un·e véritable astronome 🏆' : s >= 8 ? 'Excellent ! Les étoiles n\'ont presque plus de secrets pour toi ✨' : s >= 5 ? 'Bien joué ! Encore un peu d\'exploration et ce sera parfait 🚀' : 'Continue d\'explorer les fiches des astres, puis retente ta chance 🔭';
+  $('#qz').innerHTML = '<p class="bigScore">' + s + ' / ' + n + '</p><p style="text-align:center;font-size:17px;margin:6px 0 4px">' + msg + '</p><p class="note" style="text-align:center">Meilleur score : ' + best + ' / ' + n + '</p>' +
+    '<div class="infoActions" style="justify-content:center;margin-top:16px"><button class="btn prim" id="qAgain">🔁 Nouveau quiz</button><button class="btn" id="qClose">Retour à l\'exploration</button></div>';
+  $('#qAgain').onclick = openQuiz; $('#qClose').onclick = closeModal;
+}
+
+/* ---------- carnet de bord ---------- */
+function openLog() {
+  const n = BODIES.filter(b => PROG.seen[b.id]).length, tot = BODIES.length, nb = BADGES.filter(b => PROG.badges[b.id]).length;
+  let h = '<div class="cols2"><div class="card"><h3>🔭 Astres explorés : ' + n + ' / ' + tot + '</h3><div class="progress"><div style="width:' + (n / tot * 100) + '%"></div></div>' +
+    '<p class="note">Il te reste à découvrir : ' + (BODIES.filter(b => !PROG.seen[b.id]).map(b => b.name).join(', ') || 'rien, bravo !') + '</p></div>' +
+    '<div class="card"><h3>🏅 Badges : ' + nb + ' / ' + BADGES.length + '</h3><div class="progress"><div style="width:' + (nb / BADGES.length * 100) + '%"></div></div><p class="note">Meilleur score au quiz : ' + PROG.quizBest + ' / 10</p></div></div>' +
+    '<div class="secT">Badges</div><div class="badges">' + BADGES.map(b => '<div class="bdg' + (PROG.badges[b.id] ? ' got' : '') + '"><span class="e">' + b.e + '</span><div><b>' + b.n + '</b><span>' + b.d + '</span></div></div>').join('') + '</div>' +
+    '<p style="text-align:right;margin-top:14px"><button class="btn" id="logReset">🗑️ Remettre à zéro</button></p>';
+  openModal('🏆 Carnet de bord', h);
+  $('#logReset').onclick = () => { if (!confirm('Effacer toute ta progression (astres explorés, badges, score) ?')) return; PROG.seen = {}; PROG.badges = {}; PROG.quizBest = 0; PROG.tour = PROG.timeTravel = PROG.kepler = PROG.real = PROG.weigh = false; saveProg(); renderList(); openLog(); };
+}
+function openHelp() {
+  openModal('❓ Comment explorer ?', '<div class="cols2"><div class="card"><h3>🖱️ À la souris</h3><p><b>Glisser</b> : tourner autour de la scène<br><b>Molette</b> : zoomer<br><b>Clic droit + glisser</b> (ou Maj) : se déplacer<br><b>Clic</b> sur un astre : sa fiche<br><b>Double-clic</b> : voler jusqu\'à lui</p></div>' +
+    '<div class="card"><h3>👆 Au doigt</h3><p><b>Un doigt</b> : tourner<br><b>Deux doigts</b> : zoomer et se déplacer<br><b>Toucher</b> un astre : sa fiche<br><b>Double toucher</b> : voler jusqu\'à lui</p></div>' +
+    '<div class="card"><h3>⌨️ Raccourcis</h3><p><span class="kbd">Espace</span> pause · <span class="kbd">+</span> <span class="kbd">−</span> vitesse · <span class="kbd">R</span> inverser le temps · <span class="kbd">N</span> aujourd\'hui<br><span class="kbd">0</span> Soleil · <span class="kbd">1</span>…<span class="kbd">8</span> planètes · <span class="kbd">9</span> Pluton<br><span class="kbd">O</span> vue d\'ensemble · <span class="kbd">T</span> dessus · <span class="kbd">P</span> profil<br><span class="kbd">V</span> visite · <span class="kbd">Q</span> quiz · <span class="kbd">L</span> labo · <span class="kbd">K</span> Kepler · <span class="kbd">Échap</span> fermer</p></div>' +
+    '<div class="card"><h3>🔬 Ce qui est réel</h3><p>Les positions des planètes sont <b>calculées pour la date affichée</b> à partir de leurs éléments orbitaux (précis de 1800 à 2050). La Lune suit ses vraies phases et la Terre tourne au bon rythme : le côté éclairé correspond au jour réel. Les tailles et distances sont agrandies ou compressées, sauf si tu choisis l\'échelle réelle.</p></div></div>');
+}
+
+/* ---------- visite guidée ---------- */
+const TOUR = [
+  { t: 'Bienvenue à bord ! 🚀', p: 'Voici notre système solaire : une étoile, 8 planètes, des planètes naines, des centaines de lunes et des millions de petits corps. Les positions sont calculées pour la vraie date. Clique sur « Suivant » pour partir en voyage !', go: () => { closeInfo(); viewReset(); } },
+  { b: 'sun', t: 'Le Soleil ☀️', p: 'Une boule de gaz si chaude qu\'en son cœur l\'hydrogène fusionne en hélium. Il concentre 99,86 % de la masse du système solaire : c\'est sa gravité qui retient tout le monde en orbite.' },
+  { b: 'mercury', t: 'Mercure, la plus rapide', p: 'La plus petite planète file autour du Soleil en 88 jours. Sans atmosphère, elle grille le jour (427 °C) et gèle la nuit (−173 °C).' },
+  { b: 'venus', t: 'Vénus, l\'enfer voilé', p: 'Presque aussi grande que la Terre, mais étouffée sous une atmosphère de CO₂ : 464 °C et une pression 92 fois plus forte que chez nous. Et elle tourne à l\'envers !' },
+  { b: 'earth', t: 'La Terre, notre oasis 🌍', p: 'Ni trop près, ni trop loin du Soleil : l\'eau y reste liquide. Observe le côté nuit : les lumières des villes ! Son axe incliné de 23,4° nous offre les saisons.' },
+  { b: 'moon', t: 'La Lune 🌙', p: 'Notre satellite nous montre toujours la même face. Sa phase dans la simulation est la phase réelle d\'aujourd\'hui. Elle s\'éloigne de nous de 3,8 cm par an.' },
+  { b: 'mars', t: 'Mars, la planète rouge', p: 'Sa poussière rouillée, ses calottes polaires, le canyon Valles Marineris et le volcan Olympus Mons… Des robots y roulent en ce moment même !' },
+  { t: 'La ceinture d\'astéroïdes', p: 'Entre Mars et Jupiter circulent des millions de rochers, restes de la formation des planètes. Les points orange près de Jupiter sont les astéroïdes Troyens, qui partagent son orbite.', go: () => { S.layers.belts = $('#lyBelts').checked = true; closeInfo(); S.follow = null; S.fly = null; S.goal.t = v3(); S.goal.dist = S.realDist ? 14 : 5.2; S.goal.pitch = 0.95; } },
+  { b: 'jupiter', t: 'Jupiter, le roi 👑', p: 'Plus massive que toutes les autres planètes réunies ! Repère la Grande Tache rouge et ses 4 grandes lunes découvertes par Galilée en 1610 : Io, Europe, Ganymède et Callisto.' },
+  { b: 'saturn', t: 'Saturne et ses anneaux 💍', p: 'Ses anneaux de glace font 280 000 km de large mais seulement quelques dizaines de mètres d\'épaisseur. Regarde l\'ombre de la planète sur ses anneaux !' },
+  { b: 'uranus', t: 'Uranus, couchée sur le côté', p: 'Une collision géante l\'a sans doute renversée : son axe est incliné de 98°. Ses anneaux et ses lunes tournent donc « à la verticale ».' },
+  { b: 'neptune', t: 'Neptune, trouvée par le calcul', p: 'Le Français Urbain Le Verrier a calculé sa position en 1846 avant même qu\'on la voie. Ses vents soufflent à 2 100 km/h et sa lune Triton tourne à l\'envers.' },
+  { b: 'pluto', t: 'Pluton et la ceinture de Kuiper ❄️', p: 'Au-delà de Neptune s\'étend la ceinture de Kuiper, peuplée de mondes glacés. Pluton, avec son cœur de glace d\'azote, en est la plus célèbre habitante.' },
+  { b: 'halley', t: 'Les comètes ☄️', p: 'Ces boules de neige sale viennent des confins du système solaire. En approchant du Soleil, elles s\'entourent d\'une chevelure et de queues toujours opposées au Soleil.', go: () => { S.layers.comets = $('#lyComets').checked = true; } },
+  { t: 'L\'immensité du vide 📏', p: 'Jusqu\'ici, les distances étaient compressées. Voici l\'échelle réelle des distances : les planètes extérieures sont perdues dans un océan de vide !', go: () => { closeInfo(); setDistMode(true); S.follow = null; S.fly = null; S.goal.t = v3(); S.goal.dist = 80; S.goal.pitch = 0.75; } },
+  { t: 'À toi de jouer ! 🎓', p: 'Clique sur les astres pour lire leurs fiches, calcule ton poids sur Mars, voyage dans le temps, visite le labo… et teste tes connaissances avec le quiz !', go: () => { setDistMode(false); viewReset(); } }];
+let tourI = -1;
+function startTour() { closeModal(); tourI = 0; $('#tourBox').classList.remove('hidden'); document.body.classList.add('touring'); showTour(); }
+function showTour() {
+  const s = TOUR[tourI]; $('#tourT').textContent = s.t; $('#tourP').textContent = s.p; $('#tourStep').textContent = (tourI + 1) + ' / ' + TOUR.length;
+  $('#tourProg').style.width = ((tourI + 1) / TOUR.length * 100) + '%'; $('#tourPrev').disabled = tourI === 0; $('#tourNext').textContent = tourI === TOUR.length - 1 ? 'Terminer ✔' : 'Suivant ▶';
+  if (s.b) { const B = BY[s.b]; if (B.type === 'moon') S.layers.moons = $('#lyMoons').checked = true; if (S.realDist) setDistMode(false); if (innerWidth <= 820) { closeInfo(); S.sel = B; renderList(); } else selectBody(B); focusBody(B); }
+  if (s.go) s.go();
+  S.playing = true; S.speed = s.b === 'moon' || s.b === 'earth' ? 3 : 4; S.dir = 1; updateTimeUI();
+}
+function endTour(done) { $('#tourBox').classList.add('hidden'); document.body.classList.remove('touring'); tourI = -1; if (done && !PROG.tour) { PROG.tour = true; saveProg(); checkBadges(); } }
+$('#tourNext').onclick = () => { if (tourI >= TOUR.length - 1) return endTour(true); tourI++; showTour(); };
+$('#tourPrev').onclick = () => { if (tourI > 0) { tourI--; showTour(); } };
+$('#tourExit').onclick = () => endTour(false);
+
+/* ---------- clavier ---------- */
+addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'escape') { if (!$('#modal').classList.contains('hidden')) closeModal(); else if (S.kepler) S.kepler = null; else if (tourI >= 0) endTour(false); else closeInfo(); return; }
+  if (!$('#modal').classList.contains('hidden')) return;
+  const order = ['sun', ...PLANETS, 'pluto'];
+  if (/^[0-9]$/.test(k)) { const B = BY[order[+k]]; selectBody(B); focusBody(B); return; }
+  const act = { ' ': () => $('#tPlay').click(), '+': () => $('#tFaster').click(), '=': () => $('#tFaster').click(), '-': () => $('#tSlower').click(), 'r': () => $('#tRev').click(), 'n': () => $('#tNow').click(),
+    'o': viewReset, 't': viewTop, 'p': viewSide, 'v': startTour, 'q': openQuiz, 'l': openLab, 'h': openHelp, 'k': () => S.sel && startKepler(S.sel) }[k];
+  if (act) { e.preventDefault(); act(); }
+});
+
+/* =====================================================================
+   BOUCLE PRINCIPALE
+   ===================================================================== */
+let lastT = performance.now(), liveAcc = 0, first = true, gFrame = 0;
+const TEX_QUEUE = ['sun', 'earth', 'venus', 'mars', 'mercury', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon', 'pluto', 'io', 'europa', 'ganymede', 'callisto', 'titan', 'charon', 'triton', 'ceres', 'enceladus', 'mimas', 'tethys', 'dione', 'rhea', 'iapetus', 'phobos', 'deimos', 'miranda', 'ariel', 'umbriel', 'titania', 'oberon', 'eris', 'halley', 'chury'];
+function pumpTextures() { const id = TEX_QUEUE.shift(); if (!id) return; getTex(BY[id]); setTimeout(pumpTextures, 40); }
+function loop(now) {
+  const dt = clamp((now - lastT) / 1000, 0, 0.1); lastT = Math.max(lastT, now); S.t += dt;
+  if (S.playing) { S.jd += S.dir * SPEEDS[S.speed].d * dt;
+    if (S.jd > JD_MAX || S.jd < JD_MIN) { S.jd = clamp(S.jd, JD_MIN, JD_MAX); S.playing = false; updateTimeUI(); toast('⛔', 'Limite de la machine à voyager dans le temps atteinte (an 1000 – an 3000).'); } }
+  const ap = (v, t, s) => v < t ? Math.min(t, v + s) : Math.max(t, v - s);
+  S.realDistT = ap(S.realDistT, S.realDist ? 1 : 0, dt * 0.6); S.realSizeT = ap(S.realSizeT, S.realSize ? 1 : 0, dt * 0.6);
+  advanceVisSpin(dt); updatePositions(); updateCam(dt); draw();
+  $('#dateLbl').textContent = fmtDate(S.jd, S.speed <= 3);
+  if (S.sel && (++gFrame & 1)) drawGlobe();
+  liveAcc += dt; if (liveAcc > 0.25) { liveAcc = 0; refreshLive(); updateScaleInfo(); if (!PROG.timeTravel && Math.abs(S.jd - jdOf(Date.now())) > 36525) { PROG.timeTravel = true; saveProg(); checkBadges(); } }
+  if (first) { first = false; const L = $('#loading'); if (L) { L.style.opacity = 0; setTimeout(() => L.remove(), 700); } setTimeout(pumpTextures, 300);
+    setTimeout(() => toast('👋', '<b>Bienvenue !</b> Clique sur un astre pour l\'explorer, fais glisser pour tourner et utilise la molette pour zoomer. Envie d\'un guide ? Lance la <b>🎬 Visite</b> !', 7500), 900); }
+  requestAnimationFrame(loop);
+}
+updatePositions(); renderList(); updateTimeUI();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

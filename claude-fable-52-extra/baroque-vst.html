@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonata a tre — instruments baroques virtuels</title>
+<style>
+:root{
+  --bg:#150e08; --panel:#231810; --panel2:#2d2014; --ink:#eedcb4; --dim:#a8936a;
+  --gold:#d0a750; --line:#4b3823; --clav:#e3b94f; --viol:#d2683f; --flut:#8fc0d0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%,#3a2715 0%,var(--bg) 60%) fixed,var(--bg);
+  color:var(--ink); font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 48px}
+header{text-align:center;margin-bottom:22px}
+.orn{color:var(--gold);font-size:26px;letter-spacing:14px;opacity:.85}
+h1{font-weight:400;font-size:clamp(28px,5vw,46px);margin:4px 0 2px;letter-spacing:.04em;font-variant:small-caps}
+h1 em{color:var(--gold);font-variant:normal}
+.sub{margin:0;font-style:italic;color:var(--dim);font-size:17px}
+.note{max-width:720px;margin:12px auto 0;color:var(--dim);font-size:14px;line-height:1.5}
+
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:linear-gradient(#2c1f13,#21160e);
+  border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+button{font:inherit;color:var(--ink);background:linear-gradient(#3b2a19,#2a1d11);border:1px solid #5d4629;border-radius:8px;
+  padding:8px 14px;cursor:pointer;transition:filter .15s,transform .05s}
+button:hover:not(:disabled){filter:brightness(1.25)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:linear-gradient(#e0b963,#b98a34);color:#24170a;border-color:#f0d590;font-weight:700;min-width:118px}
+.time{font-variant-numeric:tabular-nums;color:var(--gold);min-width:92px;text-align:center}
+.mvt{font-style:italic;color:var(--dim);min-width:86px}
+#seek{flex:1 1 180px;min-width:120px;accent-color:var(--gold)}
+select{font:inherit;color:var(--ink);background:#2a1d11;border:1px solid #5d4629;border-radius:8px;padding:7px 8px}
+label.inline{color:var(--dim);font-size:14px;display:flex;align-items:center;gap:6px}
+
+.frame{margin:14px 0;border:1px solid var(--line);border-radius:10px;padding:6px;background:#0f0a06;
+  box-shadow:inset 0 0 0 1px #000,0 10px 30px #0008}
+#roll{display:block;width:100%;height:300px;border-radius:6px}
+
+.rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.unit{position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-top:3px solid var(--c);border-radius:10px;padding:12px 12px 14px;box-shadow:0 8px 22px #0007}
+.unit::before,.unit::after{content:"";position:absolute;top:8px;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#c9b07a,#5a4526)}
+.unit::before{left:8px}.unit::after{right:8px}
+.unit-head{display:flex;align-items:baseline;gap:8px;padding:0 14px}
+.unit h2{margin:0;font-weight:400;font-size:22px;color:var(--c);font-variant:small-caps;letter-spacing:.05em}
+.model{font-size:12px;color:var(--dim);font-style:italic;line-height:1.3}
+.unit .busy{position:absolute;right:22px;top:10px;font-size:11px;color:var(--gold);opacity:0;transition:opacity .2s}
+.unit.rendering .busy{opacity:1}
+.scope{display:block;width:100%;height:74px;margin:10px 0 8px;border-radius:6px;background:#0d0906;border:1px solid #3a2b1a}
+.knobs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.knob{display:flex;flex-direction:column;align-items:center;gap:3px;user-select:none;touch-action:none}
+.dial{--a:0deg;width:40px;height:40px;border-radius:50%;cursor:ns-resize;position:relative;
+  background:radial-gradient(circle at 35% 30%,#6a5234,#2a1d10 70%);border:1px solid #7a6038;
+  box-shadow:0 2px 5px #000a,inset 0 1px 0 #ffffff22}
+.dial i{position:absolute;left:50%;top:50%;width:2px;height:16px;margin:-17px 0 0 -1px;background:var(--c);
+  border-radius:2px;transform-origin:50% 17px;transform:rotate(var(--a));box-shadow:0 0 5px var(--c)}
+.dial:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.knob span{font-size:11px;color:var(--dim);text-align:center;line-height:1.1;min-height:24px}
+.knob output{font-size:11px;color:var(--ink);font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
+.strip button{padding:3px 10px;font-size:12px;border-radius:6px}
+.strip button.on.m{background:#8d2f22;border-color:#d0553f}
+.strip button.on.s{background:#a8862f;border-color:#f0d590;color:#201505}
+
+.kbd{margin-top:16px;background:linear-gradient(#2c1f13,#21160e);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kbd-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px;color:var(--dim);font-size:14px}
+.kbd-top button.sel{border-color:var(--c);color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+#keys{position:relative;display:flex;height:110px;user-select:none;touch-action:none}
+.wk{flex:1;background:linear-gradient(#2a1c10,#150d07);border:1px solid #000;border-radius:0 0 4px 4px;cursor:pointer}
+.bk{position:absolute;top:0;height:62%;background:linear-gradient(#f3e6c6,#cdb98d);border:1px solid #000;border-radius:0 0 3px 3px;cursor:pointer;z-index:2}
+.wk.on{background:var(--gold)}.bk.on{background:var(--gold)}
+footer{margin-top:22px;text-align:center;color:var(--dim);font-size:13px;font-style:italic}
+
+#overlay{position:fixed;inset:0;background:#0d0805e6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;z-index:10;transition:opacity .4s;text-align:center;padding:20px}
+#overlay.hide{opacity:0;pointer-events:none}
+#overlay p{margin:0;font-style:italic;font-size:18px}
+.bar{width:min(360px,80vw);height:8px;border-radius:5px;background:#33261a;overflow:hidden;border:1px solid var(--line)}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#b98a34,#f0d590)}
+@media (max-width:560px){ .knobs{grid-template-columns:repeat(5,1fr)} .dial{width:34px;height:34px} .dial i{height:13px;margin-top:-14px;transform-origin:50% 14px} #roll{height:230px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="orn">&#10086;</div>
+    <h1>Sonata a tre <em>en ré mineur</em></h1>
+    <p class="sub">pour flûte traversière, violon &amp; basse continue</p>
+    <p class="note">Une pièce originale en deux mouvements, jouée par trois instruments virtuels entièrement codés à la main :
+      aucun échantillon, aucune bibliothèque — chaque note est calculée par synthèse dans votre navigateur.</p>
+  </header>
+
+  <section class="transport">
+    <button id="play" class="primary" disabled>&#9654; Lecture</button>
+    <button id="stop" disabled>&#9632; Début</button>
+    <span class="time" id="time">0:00 / 0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+    <span class="mvt" id="mvt">I. Adagio</span>
+    <label class="inline">Diapason
+      <select id="pitch"><option value="415">La 415 Hz (baroque)</option><option value="440">La 440 Hz (moderne)</option><option value="392">La 392 Hz (français)</option></select>
+    </label>
+    <button id="wav" disabled>Exporter en WAV</button>
+  </section>
+
+  <div class="frame"><canvas id="roll"></canvas></div>
+
+  <section class="rack" id="rack"></section>
+
+  <section class="kbd">
+    <div class="kbd-top"><span>Essayer un instrument :</span><span id="kbdSel"></span>
+      <span style="margin-left:auto">clavier d'ordinateur : rangée Q S D F… (noires sur la rangée du dessus)</span></div>
+    <div id="keys"></div>
+  </section>
+
+  <footer>Glissez un potentiomètre verticalement pour sculpter le timbre — double-clic pour le réinitialiser. La partition est recalculée à la volée.</footer>
+</div>
+
+<div id="overlay"><div class="orn">&#10086;</div><p id="ovText">Les luthiers accordent les instruments…</p><div class="bar"><b id="ovBar"></b></div></div>
+
+<script>
+'use strict';
+/* ================================================================
+   1. LUTHERIE NUMÉRIQUE — les trois instruments
+   Chaque fonction synth*() écrit une note directement dans la piste
+   (Float32Array) de l'instrument, échantillon par échantillon.
+   ================================================================ */
+const SR = 44100;
+let A4 = 415;                                   // diapason baroque
+const mtof = m => A4 * Math.pow(2, (m - 69) / 12);
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+
+// Générateur pseudo-aléatoire déterministe (xorshift) → [-1, 1)
+function rng(seed) {
+  let s = (seed | 0) || 1;
+  return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 2147483648 - 1; };
+}
+
+// Filtre biquad (formules RBJ), forme directe II transposée
+function biquad(type, f, Q, dB) {
+  const w = 2 * Math.PI * Math.min(f, SR * 0.45) / SR, c = Math.cos(w), al = Math.sin(w) / (2 * Q);
+  let b0, b1, b2, a0 = 1 + al, a1 = -2 * c, a2 = 1 - al;
+  if (type === 'bp') { b0 = al; b1 = 0; b2 = -al; }
+  else if (type === 'lp') { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; }
+  else if (type === 'hp') { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = b0; }
+  else { const A = Math.pow(10, dB / 40); b0 = 1 + al * A; b1 = -2 * c; b2 = 1 - al * A; a0 = 1 + al / A; a2 = 1 - al / A; }
+  return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0, z1: 0, z2: 0 };
+}
+function runBiquad(q, x, y, gain, add) {        // y (+)= gain · filtre(x)
+  let { b0, b1, b2, a1, a2 } = q, z1 = 0, z2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const v = x[i], o = b0 * v + z1;
+    z1 = b1 * v - a1 * o + z2; z2 = b2 * v - a2 * o;
+    y[i] = add ? y[i] + gain * o : gain * o;
+  }
+}
+// Caisse de résonance : somme de résonateurs en parallèle + signal direct, puis filtres en série
+function body(x, peaks, dry, series) {
+  let y = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) y[i] = dry * x[i];
+  for (const [f, Q, g] of peaks) runBiquad(biquad('bp', f, Q), x, y, g, true);
+  for (const [type, f, Q, dB] of series) runBiquad(biquad(type, f, Q, dB), y, y, 1, false);
+  x.set(y);
+}
+
+/* ---------------- CLAVECIN : cordes pincées (Karplus-Strong étendu) ----------------
+   Une ligne à retard = une corde. On y inscrit la forme triangulaire que le plectre
+   donne à la corde, puis l'onde circule : filtre de pertes + passe-tout d'accord fin.
+   La sortie est la dérivée (force transmise au chevalet). Deux jeux de 8′ + un 4′. */
+function pluckString(out, at, n, nOff, f, T60, a, beta, amp, rnd) {
+  if (f > SR * 0.42) return;
+  const L = SR / f;
+  let N = Math.floor(L - a - 0.1);
+  if (N < 3) return;
+  const d = L - a - N, c = (1 - d) / (1 + d);
+  const g = Math.pow(10, -3 / (f * T60));
+  const buf = new Float32Array(N);
+  const pk = Math.max(1, Math.round(beta * N));
+  for (let i = 0; i < N; i++) buf[i] = (i < pk ? i / pk : (N - i) / (N - pk)) + rnd() * 0.05 / pk;
+  for (let pass = 0; pass < 2; pass++) {        // largeur du plectre : on adoucit l'arête
+    let p0 = buf[N - 1];
+    for (let i = 0; i < N; i++) { const cur = buf[i], nx = buf[(i + 1) % N]; buf[i] = 0.25 * p0 + 0.5 * cur + 0.25 * nx; p0 = cur; }
+  }
+  let mean = 0; for (let i = 0; i < N; i++) mean += buf[i];
+  mean /= N; for (let i = 0; i < N; i++) buf[i] -= mean;
+  let prev = buf[N - 1], p = 0, x1 = prev, apx = prev, apy = prev, relG = 1;   // filtres déjà « en régime » : pas de clic au bouclage
+  const scale = amp * pk, rel = Math.exp(-1 / (0.04 * SR));
+  for (let i = 0; i < n; i++) {
+    const x = buf[p];
+    const lp = (1 - a) * x + a * x1; x1 = x;
+    const y = c * lp + apx - c * apy; apx = lp; apy = y;
+    buf[p] = g * y; if (++p >= N) p = 0;
+    if (i >= nOff) { relG *= rel; if (relG < 2e-4) break; }   // l'étouffoir retombe
+    out[at + i] += (x - prev) * scale * relG; prev = x;
+  }
+}
+function synthClavecin(out, at, midi, dur, vel, P, seed) {
+  const rnd = rng(seed), f0 = mtof(midi);
+  const n = Math.min(out.length - at, Math.floor((dur + 0.4) * SR)), nOff = Math.floor(dur * SR);
+  if (n <= 0) return;
+  const hi = clamp((midi - 36) / 60, 0, 1);
+  const T60 = 7.5 * Math.pow(2, -(midi - 36) / 20) * (0.35 + 1.3 * P.sustain);
+  const a = (0.03 + 0.42 * (1 - P.bright)) * (1 - 0.65 * hi);
+  const amp = 0.2 * (0.9 + 0.1 * vel) * (0.75 + 0.5 * hi);
+  pluckString(out, at, n, nOff, f0 * 1.0005, T60, a, 0.07 + 0.2 * P.pluck, amp, rnd);
+  pluckString(out, at + 40, n - 40, nOff - 40, f0 * 0.9993, T60 * 0.9, a, 0.04 + 0.12 * P.pluck, amp * 0.8, rnd);
+  if (P.four > 0.02) pluckString(out, at + 90, n - 90, nOff - 90, f0 * 2.0008, T60 * 0.6, a * 0.7, 0.1 + 0.1 * P.pluck, amp * 0.75 * P.four, rnd);
+  // bruit du bec qui lâche la corde, puis du sautereau qui retombe
+  const ck = Math.min(n, 180);
+  for (let i = 0; i < ck; i++) { const e = 1 - i / ck; out[at + i] += rnd() * 0.16 * e * e * amp; }
+  for (let i = 0; i < 260 && nOff + i < n; i++) { const e = 1 - i / 260; out[at + nOff + i] += rnd() * 0.035 * e * e; }
+}
+function postClavecin(x) {                       // table d'harmonie
+  body(x, [[118, 5, .85], [235, 6, .8], [410, 5, .5], [880, 4, .45], [1750, 3, .55], [3300, 2.5, .6]], 0.75,
+    [['hp', 45, 0.7], ['pk', 5200, 0.9, 4], ['lp', 13000, 0.7]]);
+}
+
+/* ---------------- VIOLON : corde frottée ----------------
+   Mouvement de Helmholtz : la force au chevalet est une dent de scie (anti-repliée
+   par polyBLEP), « peignée » par la position de l'archet. Vibrato retardé, dérive
+   de justesse, bruit de crin, filtre lié à la pression d'archet. Les formants de la
+   caisse (air, table, colline du chevalet) sont ajoutés ensuite sur toute la piste :
+   le vibrato balaie ces résonances fixes, comme sur un vrai violon. */
+function blep(t, dt) {
+  if (t < dt) { t /= dt; return t + t - t * t - 1; }
+  if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
+  return 0;
+}
+function synthViolon(out, at, midi, dur, vel, P, seed, legato) {
+  const rnd = rng(seed), f0 = mtof(midi), relT = 0.03;
+  const n = Math.min(out.length - at, Math.floor((dur + 0.2) * SR)), nOff = Math.floor(dur * SR);
+  if (n <= 0) return;
+  const long = dur > 0.55;
+  const attT = legato ? 0.012 : Math.min(0.016 + 0.07 * P.attack + (long ? 0.03 : 0), dur * 0.5);
+  const vibHz = 5.5 + rnd() * 0.3, vibPh = rnd() * 3, vibDepth = dur > 0.32 ? P.vibrato * 24 : 0;
+  const relK = Math.exp(-1 / (relT * SR)), scoop = legato ? 0 : 14;
+  let ph = (rnd() + 1) * 0.5, lp = 0, lp2 = 0, drift = 0, relG = 1;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    let env = t < attT ? t / attT : 1; env = env * env * (3 - 2 * env);
+    env *= long ? 0.7 + 0.3 * Math.sin(Math.PI * Math.min(1, t / dur)) : 1 - 0.22 * Math.min(1, t / dur);
+    if (i >= nOff) { relG *= relK; env *= relG; if (relG < 2e-4) break; }
+    const vOn = clamp((t - 0.15) / 0.28, 0, 1);
+    drift += (rnd() * 5 - drift) * 0.0005;
+    const cents = vibDepth * vOn * Math.sin(6.2832 * vibHz * t + vibPh) + drift - scoop * Math.exp(-t / 0.018);
+    const dt = f0 * (1 + cents * 0.00057779) / SR;
+    ph += dt; if (ph >= 1) ph -= 1;
+    let s = 2 * ph - 1 - blep(ph, dt);
+    let ph2 = ph + 0.115; if (ph2 >= 1) ph2 -= 1;
+    s -= 0.42 * (2 * ph2 - 1 - blep(ph2, dt));
+    const nz = rnd();
+    s = s * (1 + 0.09 * nz) + nz * (0.025 + 0.05 * P.bow + (legato ? 0 : 0.3 * Math.exp(-t / 0.022)));
+    const x = 6.2832 * (700 + (2200 + 7000 * P.bow) * env * vel) / SR, k = x / (1 + 0.5 * x);
+    lp += k * (s - lp); lp2 += k * (lp - lp2);
+    out[at + i] += lp2 * env * vel * 0.42;
+  }
+}
+function postViolon(x, P) {
+  const b = P.body;
+  body(x, [[272, 11, 1.1 * b], [455, 14, 1.3 * b], [545, 13, 1.4 * b], [720, 8, .6 * b], [1050, 6, .8 * b],
+    [1650, 5, .7 * b], [2550, 3.2, 1.5 * b], [3500, 4, .8 * b]], 0.55 - 0.3 * b,
+    [['hp', 170, 0.8], ['pk', 1250, 1.2, -3 * b], ['lp', 7500, 0.7]]);
+}
+
+/* ---------------- FLÛTE TRAVERSIÈRE : colonne d'air ----------------
+   Partiels harmoniques dont la richesse suit la pression du souffle, bruit d'air
+   filtré par les résonances du tube (fondamentale et octave), attaque « chiff »
+   du coup de langue, flattement (vibrato de doigt) lent et discret. */
+function synthFlute(out, at, midi, dur, vel, P, seed, legato) {
+  const rnd = rng(seed), f0 = mtof(midi);
+  const n = Math.min(out.length - at, Math.floor((dur + 0.25) * SR)), nOff = Math.floor(dur * SR);
+  if (n <= 0) return;
+  const long = dur > 0.55, reg = clamp((midi - 62) / 26, 0, 1);
+  const attT = legato ? 0.014 : Math.min(0.028 + (long ? 0.03 : 0), dur * 0.5);
+  const tb = 0.45 + 1.1 * P.timbre;
+  const h2 = 0.5 * (1 - 0.55 * reg) * tb, h3 = 0.27 * (1 - 0.7 * reg) * tb * tb, h4 = 0.11 * (1 - 0.8 * reg) * tb * tb * tb,
+        h5 = 0.05 * (1 - 0.85 * reg) * tb * tb * tb * tb, h6 = 0.022 * (1 - 0.9 * reg) * tb * tb * tb * tb * tb;
+  const q1 = biquad('bp', f0, 8), q2 = biquad('bp', f0 * 2, 6), q3 = biquad('hp', 4200, 0.7);
+  const vibHz = 4.7 + rnd() * 0.3, vibPh = rnd() * 3, vibDepth = dur > 0.4 ? P.vibrato * 13 : 0;
+  const relK = Math.exp(-1 / (0.028 * SR)), chiff = legato ? 0 : P.chiff, W = 6.2832 * f0 / SR;
+  let ph = 0, drift = 0, shim = 0, relG = 1;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    let env = t < attT ? t / attT : 1; env = env * env * (3 - 2 * env);
+    env *= long ? 0.68 + 0.32 * Math.sin(Math.PI * Math.min(1, t / dur)) : 1 - 0.15 * Math.min(1, t / dur);
+    if (i >= nOff) { relG *= relK; env *= relG; if (relG < 2e-4) break; }
+    const vOn = clamp((t - 0.2) / 0.3, 0, 1), vib = Math.sin(6.2832 * vibHz * t + vibPh);
+    drift += (rnd() * 4 - drift) * 0.0004; shim += (rnd() * 0.05 - shim) * 0.002;
+    const tr = Math.exp(-t / 0.022);
+    const cents = vibDepth * vOn * vib + drift + 16 * chiff * tr;
+    ph += W * (1 + cents * 0.00057779); if (ph > 6.2832) ph -= 6.2832;
+    const b = 0.5 + 0.5 * env * vel, b2 = b * b;
+    let s = Math.sin(ph) + h2 * b * Math.sin(2 * ph) + h3 * b2 * Math.sin(3 * ph) + h4 * b2 * b * Math.sin(4 * ph)
+          + h5 * b2 * b2 * Math.sin(5 * ph) + h6 * b2 * b2 * b * Math.sin(6 * ph);
+    s += chiff * tr * (0.5 * Math.sin(2 * ph) + 0.35 * Math.sin(3 * ph));
+    const nz = rnd();
+    let o = q1.b0 * nz + q1.z1; q1.z1 = q1.b1 * nz - q1.a1 * o + q1.z2; q1.z2 = q1.b2 * nz - q1.a2 * o;
+    let o2 = q2.b0 * nz + q2.z1; q2.z1 = q2.b1 * nz - q2.a1 * o2 + q2.z2; q2.z2 = q2.b2 * nz - q2.a2 * o2;
+    let o3 = q3.b0 * nz + q3.z1; q3.z1 = q3.b1 * nz - q3.a1 * o3 + q3.z2; q3.z2 = q3.b2 * nz - q3.a2 * o3;
+    const air = (o * 4 + o2 * 2.2 + o3 * 0.02) * P.breath * (1 + 2.5 * chiff * tr);
+    out[at + i] += (s * (1 + 0.07 * vOn * P.vibrato * vib + shim) + air) * env * vel * 0.2;
+  }
+}
+function postFlute(x) {
+  body(x, [], 1, [['hp', 190, 0.7], ['pk', 1500, 1, 2], ['lp', 8500, 0.7]]);
+}
+/* ================================================================
+   2. LA PARTITION — « Sonata a tre en ré mineur »
+   Notation : un nombre fixe la durée (en doubles croches) des notes qui suivent ;
+   r = silence ; ~ = trille ; | = barre de mesure (vérifiée) ;
+   @n transpose de n demi-tons ; @dn transpose de n degrés dans la gamme (marches).
+   ================================================================ */
+const SUBJ = '2 r d5 a5 f5 e5 d5 c#5 a4 | 1 d5 e5 f5 g5 a5 g5 f5 e5 2 f5 d5 e5 c#5 |';   // sujet de la fugue
+const CSA  = '1 f5 a5 g5 f5 a5 g5 a5 d6 c#6 b5 a5 g5 e5 g5 f5 e5 |';                      // contre-sujet
+const CSB  = '2 f5 d5 f5 a5 1 d6 c6 bb5 a5 g5 f5 g5 e5 |';
+const BA1  = '4 d3 2 d4 d3 4 a2 2 a3 a2 |', BA2 = '4 d3 2 d4 c4 4 bb3 2 g3 a3 |';
+const seq = (model, n) => Array.from({ length: n }, (_, i) => (i ? `@d${-i} ` : '@0 ') + model).join(' ') + ' @0';
+
+const MOVEMENTS = [
+  { title: 'I. Adagio', bpm: 50, rit: 10, ritAmt: 1.3, roll: 0.05, gap: 1.7,
+    flute: `8 a5 4 bb5 2 a5 g5 | 4 g5 2 e5 g5 8 f5 | 4 r 2 g5 a5 4 bb5 2 a5 g5 | 6 a5 2 c6 4 d6 2 c6 bb5 |
+            4 bb5 2 a5 g5 4 a5 2 g5 e5 | 4 f5 2 a5 d6 4 d6 2 c6 bb5 | 4 a5 g5 6 f5 2 a5 | 4 bb5 2 a5 g5 8 a5 |`,
+    violon: `4 r f5 8 d5 | 8 c#5~ 4 d5 a4 | 8 bb4 4 e5 2 d5 c5 | 4 f5 2 e5 c5 8 f5 |
+            4 d5 2 e5 d5 8 c#5~ | 4 d5 2 f5 a5 4 g5 2 a5 g5 | 4 d5 c#5 4 d5 2 f5 e5 | 4 d5 2 e5 d5 8 c#5 |`,
+    basse: `4 d3 2 d4 c4 4 bb3 2 a3 g3 | 4 a2 2 a3 g3 4 f3 d3 | 4 g3 2 g2 bb2 4 c3 2 c4 bb3 | 4 f3 2 f2 a2 4 bb2 2 bb3 a3 |
+            4 g3 2 g2 g3 4 a3 a2 | 4 d3 2 d4 c4 4 bb3 g3 | 4 a3 a2 4 d3 2 d4 c4 | 8 bb2 a2 |`,
+    accords: `8 Dm Gm | 8 A7 Dm | 8 Gm C7 | 8 F Bb | 8 Gm A7 | 8 Dm Gm | 4 Asus A7 8 Dm | 8 Gm A |` },
+
+  { title: 'II. Allegro', bpm: 96, rit: 22, ritAmt: 1.5, roll: 0.014, gap: 3.6,
+    flute: `16 r | 16 r |
+            @7 2 r d5 g5 f5 e5 d5 c#5 a4 | 1 d5 e5 f5 g5 a5 g5 f5 e5 2 f5 d5 e5 c#5 | @0
+            2 a5 1 e5 a5 2 g5 1 e5 g5 2 f5 1 d5 f5 2 e5 1 c#5 e5 |
+            ${CSA} ${CSB}
+            1 f5 e5 d5 f5 g5 f5 g5 bb5 e5 d5 e5 g5 4 f5 |
+            ${seq('1 a5 bb5 c6 a5 f5 g5 a5 f5 4 d6 2 c6 bb5 |', 4)}
+            @d2 2 r d5 a5 f5 e5 d5 c5 a4 | @0 1 f5 g5 a5 bb5 c6 bb5 a5 g5 2 a5 f5 a5 f#5 |
+            @-7 ${CSA} ${CSB} @0
+            ${seq('4 r 8 d6 4 c6 |', 4)}
+            1 a5 g5 f5 e5 f5 g5 a5 f5 bb5 a5 g5 f5 g5 a5 bb5 g5 |
+            1 c#6 a5 e5 a5 c#6 a5 g5 a5 4 f5 3 e5~ 1 d5 |
+            ${CSA} ${CSB}
+            1 f5 a5 d6 a5 f5 a5 d6 a5 g5 bb5 d6 bb5 g5 bb5 d6 bb5 |
+            1 e5 g5 bb5 g5 e5 g5 bb5 g5 4 a5 3 g5~ 1 f5 |
+            2 f5 bb5 d6 bb5 4 a5 2 g5 e5 | 16 f#5 |`,
+    violon: `${SUBJ}
+            1 d5 f5 e5 d5 f5 e5 f5 a5 g#5 f#5 e5 d5 b4 d5 c5 b4 |
+            2 c5 a4 c5 e5 1 a5 g5 f5 e5 d5 c5 d5 b4 |
+            2 c5 e5 c#5 e5 d5 a4 a4 g4 |
+            4 a4 2 r d5 4 e5 2 a4 g4 | 4 f4 2 r a4 4 f5 2 bb4 a4 |
+            2 a4 d5 d5 bb4 bb4 g4 4 a4 |
+            ${seq('4 c5 2 c5 a4 1 d5 e5 f5 d5 bb4 c5 d5 bb4 |', 4)}
+            @d-5 ${CSA} @0 2 a4 f4 a4 c5 1 f5 e5 d5 c5 d5 c5 d5 a4 |
+            @5 ${SUBJ} @0
+            ${seq('1 g4 bb4 d5 g5 d5 bb4 d5 bb4 g4 c5 e5 g5 e5 c5 e5 c5 |', 4)}
+            1 f5 e5 d5 c#5 d5 e5 f5 d5 g5 f5 e5 d5 e5 f5 g5 e5 |
+            1 e5 c#5 a4 c#5 e5 c#5 e5 c#5 4 d5 c#5 |
+            ${SUBJ}
+            1 d5 f5 a5 f5 d5 f5 a5 f5 d5 g5 bb5 g5 d5 g5 bb5 g5 |
+            1 bb4 e5 g5 e5 bb4 e5 g5 e5 4 e5 c#5 |
+            2 d5 f5 bb5 g5 4 d5 3 c#5~ 1 d5 | 16 d5 |`,
+    basse: `4 d3 d4 2 f3 g3 a3 a2 | ${BA2}
+            4 d3 2 f3 a3 4 e3 2 e4 d4 | 4 c4 a3 2 f3 d3 e3 e2 |
+            4 a3 g3 f3 2 a3 a2 |
+            @-24 ${SUBJ} @0
+            4 d3 g3 c3 2 f3 f2 |
+            ${seq('4 f3 2 a3 f3 4 bb3 2 d4 bb3 |', 4)}
+            @d2 ${BA1} @0 4 f3 2 f4 e4 4 d4 2 d4 d3 |
+            @-7 ${BA1} ${BA2} @0
+            ${seq('4 g3 2 d3 g2 4 c3 2 e3 c3 |', 4)}
+            2 a2 a3 a2 a3 a2 a3 a2 a3 | 2 a2 a3 a2 a3 4 a2 a2 |
+            ${BA1} ${BA2}
+            4 d3 2 d4 c4 4 bb3 2 g3 g2 | 4 g3 2 g2 g3 4 a3 a2 |
+            4 bb2 2 g2 g3 4 a3 a2 | 16 d2 |`,
+    accords: `8 Dm 4 Dm A | 8 Dm 4 Bb A7 | 4 Dm F 8 E | 8 Am 4 Dm E | 4 Am A7 Dm A |
+            8 Dm A | 8 Dm 4 Bb 2 Eo A | 4 Dm Gm C7 F |
+            8 F Bb | 8 Eo Am | 8 Dm Gm | 8 C F |
+            8 F C | 8 F 4 Dm D7 | 8 Gm D | 8 Gm 4 Eb D7 |
+            8 Gm C | 8 F Bb | 8 Eo Am | 8 Dm Gm |
+            8 Dm Eo | 8 A7 4 Dm A7 | 8 Dm A | 8 Dm 4 Bb A7 |
+            8 Dm Gm | 8 Eo A7 | 4 Bb Gm Asus A | 16 D |` }
+];
+
+const LET = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+const QUAL = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], o: [0, 3, 6], sus: [0, 5, 7] };
+const SCORE_WARNINGS = [];
+
+function parseVoice(src, label) {
+  const ev = []; let d = 4, pos = 0, tr = 0, dia = 0, bar = 1;
+  for (const tk of src.trim().split(/\s+/)) {
+    if (tk === '|') { if (pos % 16) SCORE_WARNINGS.push(`${label}, mesure ${bar} : ${pos % 16}/16`); bar++; continue; }
+    if (/^\d+$/.test(tk)) { d = +tk; continue; }
+    if (tk[0] === '@') { if (tk[1] === 'd') { dia = +tk.slice(2); tr = 0; } else { tr = +tk.slice(1); dia = 0; } continue; }
+    if (tk === 'r') { pos += d; continue; }
+    const c = /^([A-G])(#|b)?(m7|m|7|o|sus)?$/.exec(tk);
+    if (c) { const root = LET[c[1].toLowerCase()] + (c[2] === '#' ? 1 : c[2] === 'b' ? -1 : 0);
+      ev.push({ p: pos, d, pcs: QUAL[c[3] || ''].map(i => (root + i + 12) % 12) }); pos += d; continue; }
+    const m = /^([a-g])(#|b)?(\d)(~)?$/.exec(tk);
+    if (!m) { SCORE_WARNINGS.push(`${label} : symbole inconnu « ${tk} »`); continue; }
+    let midi;
+    if (dia) {
+      const idx = 'cdefgab'.indexOf(m[1]) + 7 * +m[3] + dia, l = 'cdefgab'[((idx % 7) + 7) % 7];
+      midi = 12 * (Math.floor(idx / 7) + 1) + LET[l] - (l === 'b' ? 1 : 0);
+    } else midi = 12 * (+m[3] + 1) + LET[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + tr;
+    ev.push({ p: pos, d, m: midi, trill: !!m[4] }); pos += d;
+  }
+  return { ev, len: pos };
+}
+
+/* L'interprétation : tempo, ritardando, articulation, trilles, réalisation du continuo */
+const SCALE_PC = [2, 4, 5, 7, 9, 10, 0];        // ré mineur
+function buildPerformance() {
+  SCORE_WARNINGS.length = 0;
+  const notes = { clavecin: [], violon: [], flute: [] }, marks = [], bars = [];
+  const jit = rng(4242);
+  let t0 = 0.35, top = 69;
+  for (const mv of MOVEMENTS) {
+    const V = { flute: parseVoice(mv.flute, mv.title + ' flûte'), violon: parseVoice(mv.violon, mv.title + ' violon'),
+                basse: parseVoice(mv.basse, mv.title + ' basse'), accords: parseVoice(mv.accords, mv.title + ' accords') };
+    const len = V.basse.len;
+    for (const k in V) if (V[k].len !== len) SCORE_WARNINGS.push(`${mv.title} : ${k} dure ${V[k].len} au lieu de ${len}`);
+    const s16 = 60 / mv.bpm / 4, T = new Float64Array(len + 1);
+    for (let i = 0; i < len; i++) {              // carte de tempo avec ritardando final
+      const r = i < len - mv.rit ? 0 : (i - (len - mv.rit)) / mv.rit;
+      T[i + 1] = T[i] + s16 * (1 + mv.ritAmt * r * r);
+    }
+    const at = p => t0 + T[Math.min(len, p)];
+    marks.push({ t: t0, title: mv.title });
+    for (let b = 0; b <= len; b += 16) bars.push(at(b));
+    const accent = p => p % 16 === 0 ? 1 : p % 8 === 0 ? 0.94 : p % 4 === 0 ? 0.9 : 0.84;
+
+    for (const id of ['flute', 'violon']) for (const e of V[id].ev) {
+      const t = at(e.p) + jit() * 0.004, full = at(e.p + e.d) - at(e.p);
+      const gate = full < 0.19 ? 0.92 : full < 0.4 ? 0.8 : 0.97, v = accent(e.p) * (0.93 + 0.07 * jit());
+      if (e.trill) {                              // trille baroque : part de la note supérieure, puis se pose
+        let up = e.m + 1; while (!SCALE_PC.includes(up % 12)) up++;
+        const k = Math.max(3, 2 * Math.floor(full * 0.62 / 0.19) + 1), step = full * 0.62 / k;
+        for (let i = 0; i < k; i++) notes[id].push({ t: t + i * step, d: step * 1.02, m: i % 2 ? e.m : up, v: v * 0.95, lg: i > 0 });
+        notes[id].push({ t: t + k * step, d: full * 0.38 * 0.95, m: e.m, v, lg: true });
+      } else notes[id].push({ t, d: full * gate, m: e.m, v, lg: false });
+    }
+    for (const e of V.basse.ev) {
+      const full = at(e.p + e.d) - at(e.p);
+      notes.clavecin.push({ t: at(e.p) + jit() * 0.003, d: full * (full < 0.4 ? 0.9 : 0.97), m: e.m, v: accent(e.p), kind: 'basse' });
+    }
+    // main droite : accords à trois sons, enchaînés au plus près, légèrement arpégés
+    V.accords.ev.forEach((e, ci, all) => {
+      const cand = []; for (let m = 58; m <= 77; m++) if (e.pcs.includes(m % 12)) cand.push(m);
+      cand.sort((a, b) => Math.abs(a - top) - Math.abs(b - top)); top = cand[0];
+      const chord = [top]; for (let m = top - 1; m > top - 12 && chord.length < 3; m--) if (e.pcs.includes(m % 12)) chord.push(m);
+      chord.reverse();
+      const last = ci === all.length - 1, roll = last ? 0.075 : mv.roll;
+      const hits = e.d >= 8 && !last && mv.bpm > 70 ? [0, 4] : [0];
+      for (const h of hits) {
+        const tt = at(e.p + h), full = at(e.p + (hits.length > 1 ? h + 4 : e.d)) - tt;
+        chord.forEach((m, i) => { if (h && i === 1) return;
+          notes.clavecin.push({ t: tt + i * roll + jit() * 0.003, d: full * 0.9 - i * roll, m, v: h ? 0.8 : 0.9, kind: 'accord' }); });
+      }
+    });
+    t0 = at(len) + mv.gap;
+  }
+  for (const k in notes) notes[k].sort((a, b) => a.t - b.t);
+  return { notes, marks, bars, total: t0, samples: Math.ceil(t0 * SR) };
+}
+/* ================================================================
+   3. LE MOTEUR — rendu des pistes, console de mixage, transport, export
+   ================================================================ */
+const INST = {
+  flute: { name: 'Flûte traversière', short: 'Flûte', color: '#8fc0d0', model: 'colonne d’air · partiels + souffle filtré', synth: synthFlute, post: postFlute,
+    vol: 0.8, pan: 0.3, send: 0.34, test: 74,
+    knobs: [['breath', 'Souffle', 0.45], ['vibrato', 'Flattement', 0.45], ['timbre', 'Timbre', 0.5], ['chiff', 'Attaque', 0.5]] },
+  violon: { name: 'Violon', short: 'Violon', color: '#d2683f', model: 'corde frottée · Helmholtz + formants de caisse', synth: synthViolon, post: postViolon,
+    vol: 0.8, pan: -0.3, send: 0.3, test: 69,
+    knobs: [['vibrato', 'Vibrato', 0.4], ['bow', 'Archet', 0.5], ['body', 'Caisse', 0.6], ['attack', 'Douceur', 0.35]] },
+  clavecin: { name: 'Clavecin', short: 'Clavecin', color: '#e3b94f', model: 'cordes pincées · guide d’onde, 8′ + 8′ + 4′', synth: synthClavecin, post: postClavecin,
+    vol: 0.8, pan: 0, send: 0.24, test: 57,
+    knobs: [['bright', 'Brillance', 0.6], ['pluck', 'Pincement', 0.4], ['four', 'Jeu de 4′', 0.3], ['sustain', 'Résonance', 0.5]] }
+};
+const IDS = Object.keys(INST);
+for (const id of IDS) { const I = INST[id]; I.params = {}; for (const [k, , v] of I.knobs) I.params[k] = v; I.mute = I.solo = false; I.job = 0; }
+const MASTER = { reverb: 0.55, volume: 0.8 };
+
+let PERF = null, ctx = null, G = null;
+const tick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+
+async function renderStem(id, onProg) {
+  const I = INST[id], job = ++I.job, notes = PERF.notes[id], out = new Float32Array(PERF.samples + SR);
+  for (let i = 0; i < notes.length; i++) {
+    const n = notes[i];
+    I.synth(out, Math.floor(n.t * SR), n.m, n.d, n.v, I.params, 977 + i * 7919, n.lg);
+    if (i % 40 === 39) { if (onProg) onProg(i / notes.length); await tick(); if (job !== I.job) return false; }
+  }
+  I.post(out, I.params);
+  const ab = new AudioBuffer({ length: out.length, sampleRate: SR, numberOfChannels: 1 });
+  ab.copyToChannel(out, 0); I.buffer = ab; I.data = out;
+  return true;
+}
+function renderNote(id, midi, dur) {             // une note isolée (essai au clavier, afficheur)
+  const I = INST[id], out = new Float32Array(Math.floor((dur + 1.2) * SR));
+  I.synth(out, 0, midi, dur, 0.95, I.params, 31 + midi, false); I.post(out, I.params);
+  return out;
+}
+
+// Réponse impulsionnelle d'une chapelle : réflexions précoces + queue qui s'assombrit
+function makeIR(c) {
+  const len = Math.floor(2.7 * c.sampleRate), ir = c.createBuffer(2, len, c.sampleRate), pre = Math.floor(0.016 * c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch), rnd = rng(77 + ch * 991); let lp = 0, e = 0;
+    for (let i = pre; i < len; i++) {
+      const t = (i - pre) / c.sampleRate, k = 0.12 + 0.75 * Math.exp(-t / 0.55);
+      lp += k * (rnd() - lp);
+      d[i] = lp * Math.exp(-t / 0.42) * Math.min(1, t / 0.012 + 0.25);
+    }
+    for (let r = 0; r < 9; r++) { const i = pre + Math.floor((0.004 + 0.011 * r + 0.004 * rnd()) * c.sampleRate); d[i] += (r % 2 ? -1 : 1) * 0.5 * Math.pow(0.8, r); }
+    for (let i = 0; i < len; i++) e += d[i] * d[i];
+    const g = 1 / Math.sqrt(e); for (let i = 0; i < len; i++) d[i] *= g;
+  }
+  return ir;
+}
+function buildGraph(c) {
+  const master = c.createGain(), conv = c.createConvolver(), wet = c.createGain(), ch = {};
+  conv.buffer = makeIR(c); conv.connect(wet); wet.connect(master); master.connect(c.destination);
+  let analyser = null;
+  if (c.createAnalyser) { analyser = c.createAnalyser(); analyser.fftSize = 2048; master.connect(analyser); }
+  for (const id of IDS) {
+    const gain = c.createGain(), pan = c.createStereoPanner(), send = c.createGain();
+    pan.pan.value = INST[id].pan; send.gain.value = INST[id].send;
+    gain.connect(pan); pan.connect(master); pan.connect(send); send.connect(conv);
+    ch[id] = { gain };
+  }
+  const g = { master, wet, ch, analyser };
+  applyMix(g, 0);
+  return g;
+}
+function applyMix(g, when) {
+  if (!g) return;
+  const anySolo = IDS.some(id => INST[id].solo), set = (p, v) => when ? p.setTargetAtTime(v, when, 0.03) : (p.value = v);
+  for (const id of IDS) { const I = INST[id]; set(g.ch[id].gain.gain, I.mute || (anySolo && !I.solo) ? 0 : I.vol * I.vol * 1.5); }
+  set(g.wet.gain, MASTER.reverb * 2.4); set(g.master.gain, MASTER.volume * MASTER.volume * 1.3);
+}
+function ensureCtx() {
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); G = buildGraph(ctx); }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+/* ---- transport ---- */
+const TP = { playing: false, offset: 0, t0: 0, src: [] };
+const position = () => TP.playing ? Math.min(PERF.total, TP.offset + ctx.currentTime - TP.t0) : TP.offset;
+function startSources() {
+  stopSources();
+  TP.t0 = ctx.currentTime + 0.03;
+  for (const id of IDS) {
+    if (!INST[id].buffer) continue;
+    const s = ctx.createBufferSource(); s.buffer = INST[id].buffer; s.connect(G.ch[id].gain);
+    s.start(TP.t0, TP.offset); TP.src.push(s);
+  }
+}
+function stopSources() { for (const s of TP.src) { try { s.stop(); } catch (e) {} s.disconnect(); } TP.src = []; }
+function play() { ensureCtx(); if (TP.offset >= PERF.total - 0.05) TP.offset = 0; TP.playing = true; startSources(); }
+function pause() { if (!TP.playing) return; TP.offset = position(); TP.playing = false; stopSources(); }
+function seek(t) { TP.offset = clamp(t, 0, PERF.total); if (TP.playing) startSources(); }
+
+function audition(id, midi) {
+  ensureCtx();
+  const data = renderNote(id, midi, id === 'clavecin' ? 0.9 : 0.7);
+  const ab = ctx.createBuffer(1, data.length, SR); ab.copyToChannel(data, 0);
+  const s = ctx.createBufferSource(); s.buffer = ab; s.connect(G.ch[id].gain); s.start();
+}
+
+/* ---- export WAV (même console de mixage, rendue hors ligne) ---- */
+async function exportWav() {
+  const off = new OfflineAudioContext(2, PERF.samples + SR, SR), g = buildGraph(off);
+  for (const id of IDS) { const s = off.createBufferSource(); s.buffer = INST[id].buffer; s.connect(g.ch[id].gain); s.start(0); }
+  const buf = await off.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), n = L.length;
+  const dv = new DataView(new ArrayBuffer(44 + n * 4)), str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); str(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+  dv.setUint16(22, 2, true); dv.setUint32(24, SR, true); dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true);
+  str(36, 'data'); dv.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { dv.setInt16(44 + i * 4, clamp(L[i], -1, 1) * 32767, true); dv.setInt16(46 + i * 4, clamp(R[i], -1, 1) * 32767, true); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dv.buffer], { type: 'audio/wav' }));
+  a.download = 'sonata-a-tre-re-mineur.wav'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return { L, R };
+}
+/* ================================================================
+   4. L'INTERFACE — rack d'instruments, partition défilante, clavier d'essai
+   ================================================================ */
+const $ = id => document.getElementById(id);
+const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function sizeCanvas(c) {
+  const r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(50, Math.round(r.width * dpr)), h = Math.max(20, Math.round(r.height * dpr));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return dpr;
+}
+
+function makeKnob(parent, label, value, def, onChange) {
+  const el = document.createElement('div'); el.className = 'knob';
+  el.innerHTML = `<div class="dial" tabindex="0" role="slider" aria-label="${label}" aria-valuemin="0" aria-valuemax="100"><i></i></div><span>${label}</span><output></output>`;
+  const dial = el.firstChild, out = el.lastChild; let v = value;
+  const show = () => { dial.style.setProperty('--a', (-135 + 270 * v) + 'deg'); out.textContent = Math.round(v * 100); dial.setAttribute('aria-valuenow', Math.round(v * 100)); };
+  const set = nv => { nv = clamp(nv, 0, 1); if (nv === v) return; v = nv; show(); onChange(v); };
+  dial.addEventListener('pointerdown', e => {
+    dial.setPointerCapture(e.pointerId); let y = e.clientY;
+    const mv = ev => { set(v + (y - ev.clientY) / 150); y = ev.clientY; };
+    const up = () => { dial.removeEventListener('pointermove', mv); dial.removeEventListener('pointerup', up); dial.removeEventListener('pointercancel', up); };
+    dial.addEventListener('pointermove', mv); dial.addEventListener('pointerup', up); dial.addEventListener('pointercancel', up);
+  });
+  dial.addEventListener('dblclick', () => set(def));
+  dial.addEventListener('wheel', e => { e.preventDefault(); set(v - Math.sign(e.deltaY) * 0.03); }, { passive: false });
+  dial.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') set(v + 0.02); else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') set(v - 0.02); else return;
+    e.preventDefault();
+  });
+  show(); parent.appendChild(el);
+}
+
+/* ---- rack ---- */
+const UNITS = {}, timers = {};
+function scheduleRender(id) {
+  drawScope(id); clearTimeout(timers[id]);
+  UNITS[id].el.classList.add('rendering');
+  timers[id] = setTimeout(async () => {
+    if (!(await renderStem(id))) return;
+    UNITS[id].el.classList.remove('rendering');
+    if (TP.playing) { TP.offset = position(); startSources(); }
+  }, 280);
+}
+function drawScope(id) {                         // spectre harmonique + forme d'onde d'une note témoin
+  const I = INST[id], c = UNITS[id].scope, dpr = sizeCanvas(c), g = c.getContext('2d'), W = c.width, H = c.height;
+  const x = renderNote(id, I.test, 0.45), f0 = mtof(I.test), st = Math.floor(0.13 * SR), N = 4096, NH = 22, mags = [];
+  for (let h = 1; h <= NH; h++) {
+    let re = 0, im = 0; const w = 6.2832 * f0 * h / SR;
+    for (let i = 0; i < N; i++) { const win = 0.5 - 0.5 * Math.cos(6.2832 * i / N), s = x[st + i] * win; re += s * Math.cos(w * i); im += s * Math.sin(w * i); }
+    mags.push(Math.hypot(re, im));
+  }
+  const mx = Math.max(...mags, 1e-9);
+  g.clearRect(0, 0, W, H);
+  const bw = W / NH;
+  for (let h = 0; h < NH; h++) {
+    const db = 20 * Math.log10(mags[h] / mx + 1e-6), v = clamp(1 + db / 60, 0.02, 1);
+    g.fillStyle = I.color; g.globalAlpha = 0.25 + 0.6 * v; g.fillRect(h * bw + bw * 0.18, H - v * (H - 6 * dpr), bw * 0.64, v * (H - 6 * dpr));
+  }
+  g.globalAlpha = 1; g.strokeStyle = '#fff6dc'; g.lineWidth = 1.2 * dpr; g.beginPath();
+  const per = SR / f0 * 3; let pk = 1e-9; for (let i = 0; i < per; i++) pk = Math.max(pk, Math.abs(x[st + i]));
+  for (let px = 0; px < W; px += 2) { const s = x[st + Math.floor(px / W * per)] / pk, y = H * 0.36 - s * H * 0.28; px ? g.lineTo(px, y) : g.moveTo(px, y); }
+  g.stroke();
+}
+function buildRack() {
+  const rack = $('rack');
+  for (const id of IDS) {
+    const I = INST[id], u = document.createElement('div'); u.className = 'unit'; u.style.setProperty('--c', I.color);
+    u.innerHTML = `<div class="unit-head"><h2>${I.name}</h2></div><div class="model" style="padding:0 14px">${I.model}</div><span class="busy">calcul…</span>
+      <canvas class="scope"></canvas><div class="knobs"></div><div class="strip"><button class="m">Muet</button><button class="s">Solo</button></div>`;
+    rack.appendChild(u);
+    const kn = u.querySelector('.knobs');
+    for (const [k, label, def] of I.knobs) makeKnob(kn, label, I.params[k], def, v => { I.params[k] = v; scheduleRender(id); });
+    makeKnob(kn, 'Volume', I.vol, 0.8, v => { I.vol = v; applyMix(G, ctx && ctx.currentTime); });
+    const bm = u.querySelector('.m'), bs = u.querySelector('.s');
+    bm.onclick = () => { I.mute = !I.mute; bm.classList.toggle('on', I.mute); applyMix(G, ctx && ctx.currentTime); };
+    bs.onclick = () => { I.solo = !I.solo; bs.classList.toggle('on', I.solo); applyMix(G, ctx && ctx.currentTime); };
+    UNITS[id] = { el: u, scope: u.querySelector('.scope') };
+  }
+  const u = document.createElement('div'); u.className = 'unit'; u.style.setProperty('--c', '#d0a750');
+  u.innerHTML = `<div class="unit-head"><h2>Chapelle</h2></div><div class="model" style="padding:0 14px">réverbération à convolution · acoustique synthétisée</div>
+    <canvas class="scope"></canvas><div class="knobs"></div>`;
+  rack.appendChild(u);
+  const kn = u.querySelector('.knobs');
+  makeKnob(kn, 'Réverbération', MASTER.reverb, 0.55, v => { MASTER.reverb = v; applyMix(G, ctx && ctx.currentTime); });
+  makeKnob(kn, 'Volume', MASTER.volume, 0.8, v => { MASTER.volume = v; applyMix(G, ctx && ctx.currentTime); });
+  UNITS.master = { el: u, scope: u.querySelector('.scope') };
+}
+const spec = new Uint8Array(1024);
+function drawMaster() {                          // analyseur de spectre de la sortie
+  const c = UNITS.master.scope; sizeCanvas(c); const g = c.getContext('2d'), W = c.width, H = c.height, NB = 44;
+  g.clearRect(0, 0, W, H);
+  if (G && G.analyser && TP.playing) G.analyser.getByteFrequencyData(spec); else spec.fill(0);
+  for (let b = 0; b < NB; b++) {
+    const i0 = Math.floor(3 * Math.pow(300, b / NB)), i1 = Math.max(i0 + 1, Math.floor(3 * Math.pow(300, (b + 1) / NB)));
+    let m = 0; for (let i = i0; i < i1 && i < 1024; i++) m = Math.max(m, spec[i]);
+    const v = Math.max(0.03, m / 255);
+    g.fillStyle = '#d0a750'; g.globalAlpha = 0.3 + 0.7 * v; g.fillRect(b * W / NB + 1, H - v * H, W / NB - 2, v * H);
+  }
+  g.globalAlpha = 1;
+}
+
+/* ---- partition défilante ---- */
+const roll = $('roll'), LO = 33, HI = 92;
+function drawRoll(pos) {
+  const dpr = sizeCanvas(roll), g = roll.getContext('2d'), W = roll.width, H = roll.height;
+  const pps = W / 9, x0 = W * 0.28, nh = H / (HI - LO);
+  g.fillStyle = '#120c07'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#ffffff07'; for (let m = LO; m < HI; m++) if ([1, 3, 6, 8, 10].includes(m % 12)) g.fillRect(0, H - (m - LO + 1) * nh, W, nh);
+  g.fillStyle = '#4b382366'; for (const b of PERF.bars) { const x = x0 + (b - pos) * pps; if (x > -2 && x < W) g.fillRect(x, 0, dpr, H); }
+  for (const id of ['clavecin', 'violon', 'flute']) {
+    g.fillStyle = INST[id].color;
+    const dim = INST[id].mute || (IDS.some(k => INST[k].solo) && !INST[id].solo) ? 0.25 : 1;
+    for (const n of PERF.notes[id]) {
+      const x = x0 + (n.t - pos) * pps, w = Math.max(2 * dpr, n.d * pps - dpr);
+      if (x > W) break; if (x + w < 0) continue;
+      const on = pos >= n.t && pos < n.t + n.d, y = H - (n.m - LO + 1) * nh, hh = Math.max(2, nh - dpr);
+      g.globalAlpha = dim * (on ? 1 : n.t < pos ? 0.3 : n.kind === 'accord' ? 0.5 : 0.8);
+      if (on) { g.shadowColor = INST[id].color; g.shadowBlur = 12 * dpr; }
+      g.fillRect(x, y, w, hh);
+      if (on) { g.shadowBlur = 0; g.globalAlpha = dim; g.fillStyle = '#fff8e0'; g.fillRect(x, y, Math.min(w, 3 * dpr), hh); g.fillStyle = INST[id].color; }
+    }
+  }
+  g.globalAlpha = 1; g.fillStyle = '#f0d590'; g.fillRect(x0 - dpr, 0, 2 * dpr, H);
+  g.font = `italic ${13 * dpr}px Georgia,serif`; g.textBaseline = 'top';
+  let lx = 10 * dpr;
+  for (const id of ['flute', 'violon', 'clavecin']) { g.fillStyle = INST[id].color; g.fillRect(lx, 11 * dpr, 9 * dpr, 9 * dpr); g.fillText(INST[id].short, lx + 13 * dpr, 8 * dpr); lx += (13 + 12) * dpr + g.measureText(INST[id].short).width; }
+}
+let seeking = false, lastLabel = '';
+function frame() {
+  if (PERF) {
+    let pos = position();
+    if (TP.playing && pos >= PERF.total - 0.02) { pause(); TP.offset = 0; pos = 0; setPlayLabel(); }
+    drawRoll(pos); drawMaster();
+    const label = fmt(pos) + ' / ' + fmt(PERF.total);
+    if (label !== lastLabel) { $('time').textContent = lastLabel = label; }
+    if (!seeking) $('seek').value = Math.round(pos / PERF.total * 1000);
+    let mv = PERF.marks[0].title; for (const k of PERF.marks) if (pos >= k.t - 0.6) mv = k.title;
+    if ($('mvt').textContent !== mv) $('mvt').textContent = mv;
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---- transport ---- */
+function setPlayLabel() { $('play').innerHTML = TP.playing ? '&#10074;&#10074; Pause' : '&#9654; Lecture'; }
+$('play').onclick = () => { TP.playing ? pause() : play(); setPlayLabel(); };
+$('stop').onclick = () => { pause(); TP.offset = 0; setPlayLabel(); };
+$('seek').addEventListener('pointerdown', () => seeking = true);
+$('seek').addEventListener('input', () => { seeking = true; TP.offset = $('seek').value / 1000 * PERF.total; if (TP.playing) { stopSources(); } });
+$('seek').addEventListener('change', () => { seeking = false; seek($('seek').value / 1000 * PERF.total); });
+$('wav').onclick = async () => { $('wav').disabled = true; $('wav').textContent = 'Gravure…'; try { await exportWav(); } finally { $('wav').disabled = false; $('wav').textContent = 'Exporter en WAV'; } };
+$('pitch').onchange = async () => { pause(); setPlayLabel(); A4 = +$('pitch').value; await renderAll('On réaccorde à ' + A4 + ' Hz…'); };
+
+/* ---- clavier d'essai ---- */
+let kbdInst = 'violon';
+const KEYMAP = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14 };
+function buildKeyboard() {
+  const sel = $('kbdSel'), keys = $('keys'), btns = {};
+  for (const id of IDS) {
+    const b = document.createElement('button'); b.textContent = INST[id].short; b.style.setProperty('--c', INST[id].color); b.style.marginRight = '6px';
+    b.onclick = () => { kbdInst = id; for (const k in btns) btns[k].classList.toggle('sel', k === id); };
+    btns[id] = b; sel.appendChild(b);
+  }
+  btns[kbdInst].classList.add('sel');
+  const whites = []; for (let m = 48; m <= 84; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) whites.push(m);
+  const els = {}, hit = (m, el) => { audition(kbdInst, m); el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 220); };
+  whites.forEach(m => { const k = document.createElement('div'); k.className = 'wk'; k.onpointerdown = e => { e.preventDefault(); hit(m, k); }; keys.appendChild(k); els[m] = k; });
+  whites.forEach((m, i) => {
+    if (![0, 2, 5, 7, 9].includes(m % 12) || m === 84) return;
+    const k = document.createElement('div'); k.className = 'bk'; const w = 100 / whites.length;
+    k.style.width = w * 0.62 + '%'; k.style.left = (i + 1) * w - w * 0.31 + '%';
+    k.onpointerdown = e => { e.preventDefault(); hit(m + 1, k); }; keys.appendChild(k); els[m + 1] = k;
+  });
+  window.addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && !$('play').disabled) { e.preventDefault(); $('play').click(); return; }
+    if (e.code in KEYMAP && PERF) { const m = (kbdInst === 'clavecin' ? 48 : 60) + KEYMAP[e.code]; hit(m, els[m]); }
+  });
+}
+
+/* ---- démarrage ---- */
+async function renderAll(text) {
+  $('ovText').textContent = text; $('overlay').classList.remove('hide');
+  for (const b of ['play', 'stop', 'wav']) $(b).disabled = true;
+  await tick(); await new Promise(r => setTimeout(r, 30));
+  PERF = buildPerformance(); TP.offset = 0;
+  if (SCORE_WARNINGS.length) console.warn('Partition :', SCORE_WARNINGS);
+  for (let i = 0; i < IDS.length; i++) await renderStem(IDS[i], p => { $('ovBar').style.width = ((i + p) / IDS.length * 100) + '%'; });
+  $('ovBar').style.width = '100%';
+  for (const id of IDS) drawScope(id);
+  for (const b of ['play', 'stop', 'wav']) $(b).disabled = false;
+  $('overlay').classList.add('hide');
+}
+buildRack(); buildKeyboard(); requestAnimationFrame(frame);
+renderAll('Les luthiers accordent les instruments…');
+</script>
+</body>
+</html>
