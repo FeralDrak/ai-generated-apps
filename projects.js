@@ -576,6 +576,19 @@ window.PROJECTS = [
   "model": "claude-opus-55-max",
   "modelName": "Claude Opus 5.5 · max",
   "family": "claude",
+  "type": "other",
+  "title": "Terres Vives — RPG",
+  "slug": "rpg",
+  "url": "claude-opus-55-max/rpg.html",
+  "source": "claude-opus-55-max/rpg.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-03"
+ },
+ {
+  "model": "claude-opus-55-max",
+  "modelName": "Claude Opus 5.5 · max",
+  "family": "claude",
   "type": "solar",
   "title": "Odyssée Solaire",
   "slug": "systeme_solaire",
@@ -584,6 +597,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-11-24"
+ },
+ {
+  "model": "claude-opus-55-max",
+  "modelName": "Claude Opus 5.5 · max",
+  "family": "claude",
+  "type": "other",
+  "title": "Votre désir est votre ordre — la loi d’attraction selon Kevin Trudeau",
+  "slug": "trudeau",
+  "url": "claude-opus-55-max/trudeau.html",
+  "source": "claude-opus-55-max/trudeau.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-11-28"
  },
  {
   "model": "claude-opus-55-max",
