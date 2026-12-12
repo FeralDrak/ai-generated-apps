@@ -11,7 +11,7 @@ window.PROJECTS = [
   "source": "claude-46-opus/architecture.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-15"
  },
  {
   "model": "claude-46-opus",
@@ -24,7 +24,7 @@ window.PROJECTS = [
   "source": "claude-46-opus/architecture-symfony.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-15"
  },
  {
   "model": "claude-46-opus",
@@ -50,7 +50,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/2d-animator.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-05-02"
  },
  {
   "model": "claude-47-opus",
@@ -63,7 +63,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/javascript_express.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-05-13"
  },
  {
   "model": "claude-47-opus",
@@ -76,7 +76,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/javascript_jest.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-05-14"
  },
  {
   "model": "claude-47-opus",
@@ -89,7 +89,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/javascript_nestjs.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-05-13"
  },
  {
   "model": "claude-47-opus",
@@ -102,7 +102,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/learning_graphql.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-26"
  },
  {
   "model": "claude-47-opus",
@@ -115,7 +115,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/learning_javascript_es6plus.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-05-07"
  },
  {
   "model": "claude-47-opus",
@@ -128,7 +128,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/learning_polish.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-27"
  },
  {
   "model": "claude-47-opus",
@@ -154,7 +154,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/platform-shooter.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-17"
  },
  {
   "model": "claude-47-opus",
@@ -167,7 +167,7 @@ window.PROJECTS = [
   "source": "claude-47-opus/platform-shooter-old-max.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-17"
  },
  {
   "model": "claude-48-opus",
@@ -180,7 +180,7 @@ window.PROJECTS = [
   "source": "claude-48-opus/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-06-02"
  },
  {
   "model": "claude-48-opus",
@@ -193,7 +193,7 @@ window.PROJECTS = [
   "source": "claude-48-opus/platform-shooter.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-05-28"
  },
  {
   "model": "claude-48-opus-max",
@@ -206,7 +206,7 @@ window.PROJECTS = [
   "source": "claude-48-opus-max/city-builder-retro.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-06-08"
  },
  {
   "model": "claude-48-opus-max",
@@ -219,7 +219,7 @@ window.PROJECTS = [
   "source": "claude-48-opus-max/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-06-03"
  },
  {
   "model": "claude-fable-5-extra",
@@ -232,7 +232,7 @@ window.PROJECTS = [
   "source": "claude-fable-5-extra/complexity.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-07-16"
  },
  {
   "model": "claude-fable-5-extra",
@@ -245,7 +245,7 @@ window.PROJECTS = [
   "source": "claude-fable-5-extra/distributed-system.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-07-17"
  },
  {
   "model": "claude-fable-5-extra",
@@ -258,7 +258,7 @@ window.PROJECTS = [
   "source": "claude-fable-5-extra/listes.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-07-16"
  },
  {
   "model": "claude-fable-5-extra",
@@ -284,7 +284,7 @@ window.PROJECTS = [
   "source": "claude-fable-5-max/city-builder-retro.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-07-05"
  },
  {
   "model": "claude-fable-5-max",
@@ -297,7 +297,7 @@ window.PROJECTS = [
   "source": "claude-fable-5-max/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-06-09"
  },
  {
   "model": "claude-fable-52-extra",
@@ -375,7 +375,7 @@ window.PROJECTS = [
   "source": "claude-opus-5-extra/php8.5.html",
   "playable": true,
   "react": false,
-  "date": "2026-09-23"
+  "date": "2026-09-17"
  },
  {
   "model": "claude-opus-5-extra",
@@ -388,7 +388,7 @@ window.PROJECTS = [
   "source": "claude-opus-5-extra/scaleway.html",
   "playable": true,
   "react": false,
-  "date": "2026-09-23"
+  "date": "2026-09-08"
  },
  {
   "model": "claude-opus-5-max",
@@ -401,7 +401,7 @@ window.PROJECTS = [
   "source": "claude-opus-5-max/genetic-garden/index.html",
   "playable": true,
   "react": false,
-  "date": "2026-08-22"
+  "date": "2026-08-02"
  },
  {
   "model": "claude-opus-5-max",
@@ -414,7 +414,7 @@ window.PROJECTS = [
   "source": "claude-opus-5-max/idle-game.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-27"
+  "date": "2026-07-24"
  },
  {
   "model": "claude-opus-5-max",
@@ -427,7 +427,7 @@ window.PROJECTS = [
   "source": "claude-opus-5-max/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-27"
+  "date": "2026-07-24"
  },
  {
   "model": "claude-opus-55-extra",
@@ -466,7 +466,7 @@ window.PROJECTS = [
   "source": "claude-opus-55-extra/incremental.html",
   "playable": true,
   "react": false,
-  "date": "2026-09-24"
+  "date": "2026-09-23"
  },
  {
   "model": "claude-opus-55-extra",
@@ -479,7 +479,7 @@ window.PROJECTS = [
   "source": "claude-opus-55-extra/incremental-casino.html",
   "playable": true,
   "react": false,
-  "date": "2026-09-25"
+  "date": "2026-09-24"
  },
  {
   "model": "claude-opus-55-extra",
@@ -492,7 +492,7 @@ window.PROJECTS = [
   "source": "claude-opus-55-extra/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-09-23"
+  "date": "2026-09-22"
  },
  {
   "model": "claude-opus-55-extra",
@@ -616,6 +616,19 @@ window.PROJECTS = [
   "modelName": "Claude Opus 5.5 · max",
   "family": "claude",
   "type": "other",
+  "title": "Votre désir est votre ordre — Le Génie, c’est vous",
+  "slug": "trudeau2",
+  "url": "claude-opus-55-max/trudeau2.html",
+  "source": "claude-opus-55-max/trudeau2.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-05"
+ },
+ {
+  "model": "claude-opus-55-max",
+  "modelName": "Claude Opus 5.5 · max",
+  "family": "claude",
+  "type": "other",
   "title": "Veya — vidéo motion design 15 s",
   "slug": "veya",
   "url": "claude-opus-55-max/veya.html",
@@ -635,7 +648,7 @@ window.PROJECTS = [
   "source": "claude-sonnet-5-extra/city-builder-retro.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-06-30"
  },
  {
   "model": "claude37sonnet",
@@ -648,7 +661,7 @@ window.PROJECTS = [
   "source": "claude37sonnet/idle-space1/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-02-26"
  },
  {
   "model": "claude45opus",
@@ -661,7 +674,7 @@ window.PROJECTS = [
   "source": "claude45opus/index.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-11-29"
  },
  {
   "model": "codex-51-max",
@@ -674,7 +687,7 @@ window.PROJECTS = [
   "source": "codex-51-max/pachinko1.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-12-01"
  },
  {
   "model": "codex53",
@@ -687,7 +700,7 @@ window.PROJECTS = [
   "source": "codex53/landing-page/index1.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-18"
  },
  {
   "model": "codex53",
@@ -700,7 +713,7 @@ window.PROJECTS = [
   "source": "codex53/landing-page/index2.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-18"
  },
  {
   "model": "codex53",
@@ -713,7 +726,7 @@ window.PROJECTS = [
   "source": "codex53/landing-page/index3.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-18"
  },
  {
   "model": "codex53",
@@ -726,7 +739,7 @@ window.PROJECTS = [
   "source": "codex53/landing-page/index4.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-18"
  },
  {
   "model": "codex53",
@@ -739,7 +752,7 @@ window.PROJECTS = [
   "source": "codex53/platform-shooter/index1.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-18"
  },
  {
   "model": "codex53",
@@ -752,7 +765,7 @@ window.PROJECTS = [
   "source": "codex53/platform-shooter/index2.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-18"
  },
  {
   "model": "codex53",
@@ -765,7 +778,7 @@ window.PROJECTS = [
   "source": "codex53/platform-shooter/index3.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-18"
  },
  {
   "model": "codex53",
@@ -778,7 +791,7 @@ window.PROJECTS = [
   "source": "codex53/platform-shooter/index4.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-18"
  },
  {
   "model": "codex53",
@@ -830,7 +843,7 @@ window.PROJECTS = [
   "source": "codex53-new/solar-system.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-05"
+  "date": "2026-03-04"
  },
  {
   "model": "deepseek-r1-0528",
@@ -843,7 +856,7 @@ window.PROJECTS = [
   "source": "deepseek-r1-0528/idle-game/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-05-29"
  },
  {
   "model": "deepseek-v3-2",
@@ -856,7 +869,7 @@ window.PROJECTS = [
   "source": "deepseek-v3-2/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-12-01"
  },
  {
   "model": "deepseek-v32-speciale",
@@ -869,7 +882,7 @@ window.PROJECTS = [
   "source": "deepseek-v32-speciale/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-12-01"
  },
  {
   "model": "gemini-25-pro",
@@ -895,7 +908,7 @@ window.PROJECTS = [
   "source": "gemini-25-pro/loto/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-03-26"
  },
  {
   "model": "gemini-25-pro",
@@ -921,7 +934,7 @@ window.PROJECTS = [
   "source": "gemini-25-pro/solar-system/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-03-26"
  },
  {
   "model": "gemini-25-pro",
@@ -934,7 +947,7 @@ window.PROJECTS = [
   "source": "gemini-25-pro/wheel/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-03-26"
  },
  {
   "model": "gemini-31-pro",
@@ -947,7 +960,7 @@ window.PROJECTS = [
   "source": "gemini-31-pro/solar-system.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-20"
  },
  {
   "model": "gemini-31-pro",
@@ -960,7 +973,7 @@ window.PROJECTS = [
   "source": "gemini-31-pro/solar-system-2.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-20"
  },
  {
   "model": "gemini-36-flash",
@@ -973,7 +986,7 @@ window.PROJECTS = [
   "source": "gemini-36-flash/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-27"
+  "date": "2026-07-23"
  },
  {
   "model": "gemini3-flash-preview",
@@ -986,7 +999,7 @@ window.PROJECTS = [
   "source": "gemini3-flash-preview/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-12-24"
  },
  {
   "model": "gemini3-pro",
@@ -999,7 +1012,7 @@ window.PROJECTS = [
   "source": "gemini3-pro/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-11-30"
  },
  {
   "model": "gemma-4-e4b",
@@ -1012,7 +1025,7 @@ window.PROJECTS = [
   "source": "gemma-4-e4b/meteo.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-11"
  },
  {
   "model": "glm-4-7",
@@ -1025,7 +1038,7 @@ window.PROJECTS = [
   "source": "glm-4-7/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-12-24"
  },
  {
   "model": "glm-52",
@@ -1038,7 +1051,7 @@ window.PROJECTS = [
   "source": "glm-52/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-06-21"
  },
  {
   "model": "gpt-41",
@@ -1051,7 +1064,7 @@ window.PROJECTS = [
   "source": "gpt-41/idle-game/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-04-28"
  },
  {
   "model": "gpt-41",
@@ -1064,7 +1077,7 @@ window.PROJECTS = [
   "source": "gpt-41/solar-system/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-04-28"
  },
  {
   "model": "gpt-41-mini",
@@ -1090,7 +1103,7 @@ window.PROJECTS = [
   "source": "gpt-5/licorne-api-thinking.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-08-08"
  },
  {
   "model": "gpt-5",
@@ -1103,7 +1116,7 @@ window.PROJECTS = [
   "source": "gpt-5/loup.svg",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-08-07"
  },
  {
   "model": "gpt-5",
@@ -1116,7 +1129,7 @@ window.PROJECTS = [
   "source": "gpt-5/loup-api.svg",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-08-08"
  },
  {
   "model": "gpt-5",
@@ -1129,7 +1142,7 @@ window.PROJECTS = [
   "source": "gpt-5/loup-thinking.svg",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-08-08"
  },
  {
   "model": "gpt-5",
@@ -1142,7 +1155,7 @@ window.PROJECTS = [
   "source": "gpt-5/meteo-api.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-08-08"
  },
  {
   "model": "gpt-5",
@@ -1155,7 +1168,7 @@ window.PROJECTS = [
   "source": "gpt-5/solaire-api.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-08-08"
  },
  {
   "model": "gpt-5-nano",
@@ -1168,7 +1181,7 @@ window.PROJECTS = [
   "source": "gpt-5-nano/loup.svg",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-08-07"
  },
  {
   "model": "gpt-51",
@@ -1181,7 +1194,7 @@ window.PROJECTS = [
   "source": "gpt-51/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-12-01"
  },
  {
   "model": "gpt-54-xhigh",
@@ -1194,7 +1207,7 @@ window.PROJECTS = [
   "source": "gpt-54-xhigh/idle-game.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-25"
+  "date": "2026-03-05"
  },
  {
   "model": "gpt-54-xhigh",
@@ -1207,7 +1220,7 @@ window.PROJECTS = [
   "source": "gpt-54-xhigh/solar-system.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-25"
+  "date": "2026-03-05"
  },
  {
   "model": "gpt-54-xhigh",
@@ -1220,7 +1233,7 @@ window.PROJECTS = [
   "source": "gpt-54-xhigh/weather.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-25"
+  "date": "2026-03-05"
  },
  {
   "model": "gpt-55",
@@ -1233,7 +1246,7 @@ window.PROJECTS = [
   "source": "gpt-55/2d-animator.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-05-02"
  },
  {
   "model": "gpt-55",
@@ -1246,7 +1259,7 @@ window.PROJECTS = [
   "source": "gpt-55/genetic-garden/index.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-28"
  },
  {
   "model": "gpt-55",
@@ -1259,7 +1272,7 @@ window.PROJECTS = [
   "source": "gpt-55/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-06-02"
  },
  {
   "model": "gpt-55",
@@ -1272,7 +1285,7 @@ window.PROJECTS = [
   "source": "gpt-55/platform-shooter.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-04-28"
  },
  {
   "model": "gpt-55-with-goal",
@@ -1285,7 +1298,7 @@ window.PROJECTS = [
   "source": "gpt-55-with-goal/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-06-08"
+  "date": "2026-06-02"
  },
  {
   "model": "gpt-56-sol-extra",
@@ -1298,7 +1311,7 @@ window.PROJECTS = [
   "source": "gpt-56-sol-extra/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-07-10"
  },
  {
   "model": "gpt-56-sol-ultra",
@@ -1311,7 +1324,7 @@ window.PROJECTS = [
   "source": "gpt-56-sol-ultra/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-07-10"
  },
  {
   "model": "gpt-6-ultra",
@@ -1324,7 +1337,7 @@ window.PROJECTS = [
   "source": "gpt-6-ultra/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-09-23"
+  "date": "2026-09-04"
  },
  {
   "model": "gpt-62-astra-very-high",
@@ -1353,6 +1366,71 @@ window.PROJECTS = [
   "date": "2026-11-20"
  },
  {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "other",
+  "title": "Anivol · Les terres sauvages",
+  "slug": "anivol",
+  "url": "gpt-63-astra-very-high/anivol.html",
+  "source": "gpt-63-astra-very-high/anivol.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-11"
+ },
+ {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "other",
+  "title": "Les Jardins de la Nuit · Aurélia",
+  "slug": "baroque-vst",
+  "url": "gpt-63-astra-very-high/baroque-vst.html",
+  "source": "gpt-63-astra-very-high/baroque-vst.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-12"
+ },
+ {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "simulation",
+  "title": "Genetic Garden · Le pré",
+  "slug": "genetic-garden",
+  "url": "gpt-63-astra-very-high/genetic-garden.html",
+  "source": "gpt-63-astra-very-high/genetic-garden.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-12"
+ },
+ {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "other",
+  "title": "Nova Rush — Arcade",
+  "slug": "shooter-2d",
+  "url": "gpt-63-astra-very-high/shooter-2d.html",
+  "source": "gpt-63-astra-very-high/shooter-2d.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-12"
+ },
+ {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "solar",
+  "title": "Astra · Le Système solaire interactif",
+  "slug": "solar-system",
+  "url": "gpt-63-astra-very-high/solar-system.html",
+  "source": "gpt-63-astra-very-high/solar-system.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-12"
+ },
+ {
   "model": "gpt-oss-120b",
   "modelName": "GPT-OSS 120B",
   "family": "openai",
@@ -1363,7 +1441,7 @@ window.PROJECTS = [
   "source": "gpt-oss-120b/svg-wolf/index.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-08-07"
  },
  {
   "model": "grok-35",
@@ -1376,7 +1454,7 @@ window.PROJECTS = [
   "source": "grok-35/3d-fluid-simulation/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-05-27"
  },
  {
   "model": "grok-35",
@@ -1389,7 +1467,7 @@ window.PROJECTS = [
   "source": "grok-35/idle-game/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-05-27"
  },
  {
   "model": "grok-35",
@@ -1402,7 +1480,7 @@ window.PROJECTS = [
   "source": "grok-35/solar-system/public/index.html",
   "playable": false,
   "react": true,
-  "date": "2026-02-18"
+  "date": "2025-05-27"
  },
  {
   "model": "grok-420",
@@ -1415,7 +1493,7 @@ window.PROJECTS = [
   "source": "grok-420/landing-page.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-28"
  },
  {
   "model": "grok-420",
@@ -1428,7 +1506,7 @@ window.PROJECTS = [
   "source": "grok-420/platform-shooter.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-28"
  },
  {
   "model": "grok-420",
@@ -1441,7 +1519,7 @@ window.PROJECTS = [
   "source": "grok-420/solar-system.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-28"
  },
  {
   "model": "grok-45",
@@ -1454,7 +1532,7 @@ window.PROJECTS = [
   "source": "grok-45/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-07-17"
  },
  {
   "model": "grok-46",
@@ -1467,7 +1545,7 @@ window.PROJECTS = [
   "source": "grok-46/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-08-22"
+  "date": "2026-08-12"
  },
  {
   "model": "grok-code-fast1",
@@ -1480,7 +1558,7 @@ window.PROJECTS = [
   "source": "grok-code-fast1/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-02-18"
+  "date": "2025-12-01"
  },
  {
   "model": "kimi-k3",
@@ -1493,7 +1571,7 @@ window.PROJECTS = [
   "source": "kimi-k3/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-07-22"
+  "date": "2026-07-17"
  },
  {
   "model": "qwen-35-9b",
@@ -1519,7 +1597,7 @@ window.PROJECTS = [
   "source": "qwen-35-9b/landing-page-opus.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-05"
+  "date": "2026-03-04"
  },
  {
   "model": "qwen-35-9b",
@@ -1532,7 +1610,7 @@ window.PROJECTS = [
   "source": "qwen-35-9b/landing-page2.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-25"
+  "date": "2026-03-11"
  },
  {
   "model": "qwen-35-9b",
@@ -1571,7 +1649,7 @@ window.PROJECTS = [
   "source": "qwen-35-9b/solar-system-opus.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-05"
+  "date": "2026-03-04"
  },
  {
   "model": "qwen-35-9b",
@@ -1584,7 +1662,7 @@ window.PROJECTS = [
   "source": "qwen-35-9b/solar-system-opus2.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-25"
+  "date": "2026-03-12"
  },
  {
   "model": "qwen-35-9b",
@@ -1610,7 +1688,7 @@ window.PROJECTS = [
   "source": "qwen-35-9b/weather-opus.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-05"
+  "date": "2026-03-04"
  },
  {
   "model": "qwen-35-flash",
@@ -1623,7 +1701,7 @@ window.PROJECTS = [
   "source": "qwen-35-flash/landing-page.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-24"
  },
  {
   "model": "qwen-35-flash",
@@ -1636,7 +1714,7 @@ window.PROJECTS = [
   "source": "qwen-35-flash/loup.svg",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-24"
  },
  {
   "model": "qwen-35-flash",
@@ -1649,7 +1727,7 @@ window.PROJECTS = [
   "source": "qwen-35-flash/solar-system.html",
   "playable": true,
   "react": false,
-  "date": "2026-03-04"
+  "date": "2026-02-24"
  },
  {
   "model": "qwen-38-2400b-a95b",
@@ -1662,6 +1740,32 @@ window.PROJECTS = [
   "source": "qwen-38-2400b-a95b/pachinko.html",
   "playable": true,
   "react": false,
-  "date": "2026-08-22"
+  "date": "2026-08-12"
+ },
+ {
+  "model": "qwen-4-35b",
+  "modelName": "Qwen 4 35B",
+  "family": "qwen",
+  "type": "other",
+  "title": "La Forge du Héros — Craft Roguelite",
+  "slug": "craft",
+  "url": "qwen-4-35b/craft.html",
+  "source": "qwen-4-35b/craft.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-05"
+ },
+ {
+  "model": "qwen-4-35b",
+  "modelName": "Qwen 4 35B",
+  "family": "qwen",
+  "type": "solar",
+  "title": "🌌 Explorateur du Système Solaire",
+  "slug": "solar-system",
+  "url": "qwen-4-35b/solar-system.html",
+  "source": "qwen-4-35b/solar-system.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-04"
  }
 ];
