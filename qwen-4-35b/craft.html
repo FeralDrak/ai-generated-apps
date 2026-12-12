@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Forge du Héros — Craft Roguelite</title>
+    <style>
+        :root{
+            --bg:#1a1410; --panel:#261d15; --panel2:#31251a; --border:#5a4428;
+            --gold:#e8b64c; --text:#f0e2cc; --dim:#b9a687; --good:#7ec97e; --bad:#e07a6a;
+            --rare:#5aa7e8; --epic:#b06ee8; --leg:#ff9c3a;
+        }
+        *{box-sizing:border-box; margin:0; padding:0;}
+        body{background:var(--bg); color:var(--text); font-family:Georgia,'Times New Roman',serif; font-size:17px; min-height:100vh;}
+        #app{max-width:1250px; margin:0 auto; padding:12px;}
+
+        header{background:linear-gradient(180deg,#3a2b1a,#2c2013); border:2px solid var(--border); border-radius:10px;
+            padding:12px 18px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin-bottom:10px;}
+        header h1{font-size:24px; color:var(--gold); letter-spacing:1px; margin-right:auto;}
+        .stat{background:#00000045; padding:6px 14px; border-radius:8px; font-size:17px; white-space:nowrap;}
+        .stat b{color:var(--gold);}
+
+        nav{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;}
+        nav button{background:var(--panel2); color:var(--text); border:2px solid var(--border); border-radius:8px;
+            padding:10px 16px; font-size:17px; cursor:pointer; font-family:inherit;}
+        nav button:hover{background:#4a3823;}
+        nav button.active{background:var(--gold); color:#241a0d; border-color:var(--gold); font-weight:bold;}
+
+        #panel{display:flex; gap:12px; align-items:flex-start;}
+        .main{flex:1; min-width:0;}
+        .side{width:320px; flex-shrink:0;}
+        .card{background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px;}
+        .card h2{color:var(--gold); font-size:20px; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:6px;}
+        .card h3{font-size:18px; margin-bottom:6px;}
+
+        button.btn{background:#4a3823; color:var(--text); border:2px solid var(--border); border-radius:8px;
+            padding:8px 14px; font-size:16px; cursor:pointer; font-family:inherit; margin:3px;}
+        button.btn:hover:not(:disabled){background:#5f4a2e;}
+        button.btn:disabled{opacity:.45; cursor:not-allowed;}
+        button.btn.gold{background:#7a5c1e; border-color:var(--gold);}
+        button.btn.danger{background:#5c2a20; border-color:#8a4636;}
+
+        .row{display:flex; gap:10px; flex-wrap:wrap;}
+        .item-box{flex:1; min-width:230px; background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:10px;}
+        select,input[type=number]{background:#1c150e; color:var(--text); border:1px solid var(--border); border-radius:6px;
+            padding:7px; font-size:16px; font-family:inherit; max-width:100%;}
+        input[type=range]{width:100%;}
+
+        .tag{display:inline-block; padding:2px 9px; border-radius:10px; font-size:14px; background:#00000055; margin-left:6px;}
+        .r0{color:#cfc4b0}.r1{color:var(--good)}.r2{color:var(--rare)}.r3{color:var(--epic)}.r4{color:var(--leg)}
+        .small{font-size:15px; color:var(--dim);}
+        .good{color:var(--good)} .bad{color:var(--bad)}
+
+        #log{max-height:60vh; overflow-y:auto;}
+        #log p{padding:5px 8px; border-bottom:1px solid #ffffff12; font-size:15px;}
+        #log p:first-child{background:#ffffff10;}
+
+        .modal-bg{position:fixed; inset:0; background:#000000cc; display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;}
+        .modal{background:var(--panel); border:3px solid var(--gold); border-radius:14px; max-width:760px; width:100%;
+            max-height:88vh; overflow-y:auto; padding:26px;}
+        .modal h2{color:var(--gold); font-size:26px; margin-bottom:14px;}
+        .hidden{display:none !important;}
+
+        table{width:100%; border-collapse:collapse; font-size:16px;}
+        td,th{padding:7px 8px; border-bottom:1px solid #ffffff15; text-align:left;}
+        th{color:var(--gold); font-size:15px;}
+
+        .bar{background:#00000060; height:14px; border-radius:7px; overflow:hidden; margin-top:4px;}
+        .bar>div{height:100%; background:linear-gradient(90deg,#8a6d2f,var(--gold));}
+
+        @media(max-width:900px){ #panel{flex-direction:column;} .side{width:100%;} }
+    </style>
+</head>
+<body>
+<div id="app">
+    <header>
+        <h1>⚒️ La Forge du Héros</h1>
+        <div class="stat">📅 Jour <b id="hDay">1</b>/60</div>
+        <div class="stat">💰 <b id="hGold">0</b> or</div>
+        <div class="stat">⭐ Réputation <b id="hRep">0</b></div>
+        <button class="btn" onclick="showHelp()">❓ Aide</button>
+    </header>
+
+    <nav id="tabs"></nav>
+
+    <div id="panel">
+        <div class="main"><div id="content"></div></div>
+        <div class="side">
+            <div class="card"><h2>📜 Journal</h2><div id="log"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg hidden" id="modalBg"><div class="modal" id="modalBox"></div></div>
+
+<script>
+    "use strict";
+    /* ============================ DONNÉES ============================ */
+    const MATS=[
+        {id:'wood',   n:'Manche de frêne',    slot:'handle', atk:1, def:0, dur:15, q:2,  p:8},
+        {id:'bone',   n:'Os taillé',          slot:'handle', atk:3, def:1, dur:10, q:4,  p:18},
+        {id:'iron',   n:'Lingot de fer',      slot:'metal',  atk:9, def:5, dur:25, q:8,  p:45},
+        {id:'steel',  n:'Acier damassé',      slot:'metal',  atk:16,def:9, dur:40, q:16, p:110},
+        {id:'mithril',n:'Mithril',            slot:'metal',  atk:24,def:18,dur:55, q:30, p:260},
+        {id:'dragon', n:'Acier de dragon',    slot:'metal',  atk:38,def:26,dur:80, q:55, p:600},
+        {id:'leather',n:'Cuir tanné',         slot:'armor',  atk:0, def:7, dur:20, q:6,  p:35},
+        {id:'rlather',n:'Cuir renforcé',      slot:'armor',  atk:1, def:14,dur:35, q:14, p:90},
+        {id:'chain',  n:'Mailles d\'argent',  slot:'armor',  atk:2, def:22,dur:45, q:26, p:220},
+        {id:'dscale', n:'Écailles de dragon', slot:'armor',  atk:3, def:38,dur:70, q:50, p:550},
+    ];
+    const RECIPES=[
+        {id:'dagger',n:'Dague',            kind:'arme', slots:['metal','handle'], diff:1, unlock:null},
+        {id:'sword', n:'Épée courte',      kind:'arme', slots:['metal','handle'], diff:2, unlock:null},
+        {id:'shield',n:'Bouclier',         kind:'armure',slots:['armor'],          diff:2, unlock:null},
+        {id:'axe',   n:'Hache de guerre',  kind:'arme', slots:['metal','handle'],  diff:3, unlock:'up_apprentice'},
+        {id:'helm',  n:'Heaume',           kind:'armure',slots:['armor'],          diff:3, unlock:null},
+        {id:'sword2',n:'Épée d\'acier',    kind:'arme', slots:['metal','handle'],  diff:4, unlock:'up_apprentice'},
+        {id:'plate', n:'Harnois complet',  kind:'armure',slots:['armor','armor'],  diff:5, unlock:'up_master'},
+    ];
+    const RARITY=[
+        {n:'Commun',      min:0,   mult:1.0},
+        {n:'Peu commun',  min:45,  mult:1.25},
+        {n:'Rare',        min:95,  mult:1.6},
+        {n:'Épique',      min:170, mult:2.1},
+        {n:'Légendaire',  min:280, mult:2.8},
+    ];
+    const PROPS=[
+        {n:'Tranchant',   d:'+25% ATK',            f:it=>{it.atk=Math.round(it.atk*1.25)}},
+        {n:'Robuste',     d:'+30% Durabilité',     f:it=>{it.dur=Math.round(it.dur*1.30)}},
+        {n:'Veille protectrice', d:'+25% DEF',     f:it=>{it.def=Math.round(it.def*1.25)}},
+        {n:'Runique',     d:'+15 à toutes les stats', f:it=>{it.atk+=15;it.def+=15;it.dur+=15}},
+    ];
+    const QUESTS=[
+        {n:'Défricher la mine aux gobelins',   d:25},
+        {n:'Chasser une meute de loups',       d:40},
+        {n:'Escourter les cavernes du troll',  d:70},
+        {n:'Purger le tombeau maudit',         d:110},
+        {n:'Affronter le Roi-Liche',           d:160},
+        {n:'Braver le Dragon de Cendre',       d:230},
+    ];
+    const TOOLS={
+        forge:{n:'🔥 Forge',      d:'+4% qualité & stats par niveau'},
+        hammer:{n:'🔨 Marteau',   d:'+5% chance de critique par niveau'},
+        anvil:{n:'⚒️ Enclume',    d:'+3% réussite de craft par niveau'},
+    };
+    const UPGRADES={
+        up_apprentice:{n:'Embaucher un apprenti', d:'Débloque Hache & Épée d\'acier. +1 client/jour.', cost:400},
+        up_rune1:{n:'Maîtrise des runes I',       d:'Risque d\'enchantement : 25% → 15%.', cost:350},
+        up_eye:{n:'Œil du forgeron',              d:'+8% de chance critique.', cost:500},
+        up_master:{n:'Titre de Maître',           d:'Débloque Harnois complet. +10 réputation max clients.', cost:900},
+        up_rune2:{n:'Maîtrise des runes II',      d:'Risque d\'enchantement : 15% → 8%.', cost:700},
+    };
+    const HERO_NAMES=['Aldric','Bran','Célimène','Dorah','Egon','Fiora','Galahad','Helle','Yvain','Kito','Lunette','Morgane','Nyx','Ondine','Percival','Quilla'];
+
+    /* ============================ ÉTAT ============================ */
+    let S=null, curTab='forge', itemSeq=1;
+    const $=id=>document.getElementById(id);
+    function log(msg){ S.logs.unshift(msg); if(S.logs.length>60)S.logs.pop(); renderLog(); }
+    function rnd(a,b){return a+Math.random()*(b-a);}
+    function ri(a,b){return Math.floor(rnd(a,b+1));}
+    function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+    /* ============================ HÉRITAGE (roguelite) ============================ */
+    let LEG=JSON.parse(localStorage.getItem('forgeLegacy')||'{"pts":0,"ups":{"gold":0,"rep":0,"crit":0}}');
+    function saveLEG(){localStorage.setItem('forgeLegacy',JSON.stringify(LEG));}
+
+    /* ============================ NOUVEAU RUN ============================ */
+    function newRun(){
+        S={day:1,gold:250+LEG.ups.gold*150,rep:10+LEG.ups.rep*4,maxDay:60,winGold:10000,
+            inv:{wood:3,iron:2,leather:2},items:[],tools:{forge:1,hammer:1,anvil:1},ups:{},runes:1,
+            clients:[],orders:[],heroes:[],showcase:[],logs:[],over:false};
+        log('🏕️ Ta forge ouvre ses portes. Objectif : amasser '+S.winGold+' or avant le jour '+S.maxDay+'.');
+        genClients(); renderAll();
+    }
+
+    /* ============================ CLIENTS ============================ */
+    function availRecipes(){return RECIPES.filter(r=>!r.unlock||S.ups[r.unlock]);}
+    function genClients(){
+        const n=2+Math.floor(S.rep/15)+(S.ups.up_apprentice?1:0);
+        for(let i=0;i<n;i++){
+            const rec=pick(availRecipes());
+            const bulk=Math.random()<0.22;
+            const qty=bulk?ri(3,5):1;
+            // rareté minimale demandée (progression selon le jour)
+            let maxR=S.day<8?1:S.day<20?2:3; if(S.ups.up_master)maxR=Math.min(4,maxR+1);
+            const rMin=bulk?ri(0,Math.max(0,maxR-1)):ri(0,maxR);
+            const estValue=estItemValue(rec,rMin)*qty;
+            const commission=!bulk&&Math.random()<0.35;
+            S.clients.push({id:Math.random().toString(36).slice(2),name:pick(HERO_NAMES)+' le'+(rec.kind==='arme'?''/(' ')+' '+pick(['Brave','Lent','Hardi','Maudit','Prudent','']) ,
+                    recId:rec.id,rMin,qty,expires:S.day+ri(1,3),
+                payType:commission?'commission':'gold',
+                reward:Math.round(estValue*(commission?0.65:rnd(1.3,1.7))),
+                commPct:commission?ri(20,45):0});
+        }
+    }
+    function estItemValue(rec,rMin){
+        const base=rec.diff*22+30;
+        return Math.round(base*RARITY[rMin].mult);
+    }
+
+    /* ============================ CRAFT ============================ */
+    let craftSel={rec:null,slots:[null,null],enchant:false};
+    function startCraft(rid){craftSel={rec:rid,slots:[null,null],enchant:false};curTab='forge';renderAll();}
+    function matById(id){return MATS.find(m=>m.id===id);}
+    function craftChance(rec){
+        let c=0.72+(S.tools.forge+S.tools.anvil)*0.03-rec.diff*0.08;
+        return Math.min(0.95,Math.max(0.2,c));
+    }
+    function critChance(){return Math.min(0.6,S.tools.hammer*0.05+(S.ups.up_eye?0.08:0)+LEG.ups.crit*0.03);}
+    function enchantRisk(){return S.ups.up_rune2?0.08:S.ups.up_rune1?0.15:0.25;}
+
+    function doCraft(){
+        const rec=RECIPES.find(r=>r.id===craftSel.rec); if(!rec)return;
+        // vérifier matériaux
+        for(let i=0;i<rec.slots.length;i++){
+            const mid=craftSel.slots[i]; if(!mid){toast('Choisis un matériau !');return;}
+            if((S.inv[mid]||0)<1){toast('Plus de '+matById(mid).n+' !');return;}
+        }
+        // consommer
+        for(let i=0;i<rec.slots.length;i++)S.inv[craftSel.slots[i]]--;
+        const chance=craftChance(rec);
+        if(Math.random()>chance){
+            log('💥 <b>Échec du craft !</b> Les matériaux sont perdus ('+Math.round(chance*100)+'% de réussite).');
+            toast('Craft raté…'); finishCraftUI(); renderAll(); return;
+        }
+        // stats
+        let atk=0,def=0,dur=0,q=0; const used=[];
+        for(let i=0;i<rec.slots.length;i++){const m=matById(craftSel.slots[i]);atk+=m.atk;def+=m.def;dur+=m.dur;q+=m.q;used.push(m.n);}
+        let mult=RARITY[0].mult, crit=Math.random()<critChance(), props=[];
+        if(crit){mult*=1.3; log('✨ <b>Coup de maître !</b> Qualité supérieure.');}
+        if(craftSel.enchant){
+            atk=Math.round(atk*1.35);def=Math.round(def*1.35);dur=Math.round(dur*1.35);q+=20;
+            if(Math.random()<enchantRisk()){
+                log('🔮 <b>L\'enchantement a explosé !</b> L\'objet est détruit, runes perdues.');
+                toast('Explosion magique !'); finishCraftUI(); renderAll(); return;
+            }
+        }
+        atk=Math.round(atk*mult);def=Math.round(def*mult);dur=Math.round(dur*mult);
+        if(crit&&Math.random()<0.6){const p=pick(PROPS);props.push(p.n);p.f({atk:getter(set=>{}),});} // placeholder replaced below
+        const it={id:itemSeq++,recId:rec.id,name:'',rarity:0,atk,def,dur,props:[],value:0};
+        if(crit&&Math.random()<0.6){const p=pick(PROPS);it.props.push(p.n);applyProp(it,p);}
+        finalizeItem(it,used.join(' + '),q);
+        S.items.push(it);
+        log('🛠️ Tu crées : <b>'+it.name+'</b> ('+RARITY[it.rarity].n+') — ATK '+it.atk+' / DEF '+it.def+' / DUR '+it.dur+'.');
+        toast('Objet créé !'); finishCraftUI(); renderAll();
+    }
+    function applyProp(it,p){p.f(it);}
+    function finalizeItem(it,usedStr,q){
+        const rec=RECIPES.find(r=>r.id===it.recId);
+        it.power=Math.round(it.atk+it.def+it.dur/4);
+        let r=0; for(let i=RARITY.length-1;i>=0;i--){if(it.power>=RARITY[i].min){r=i;break;}}
+        // bonus qualité matériaux peut pousser la rareté
+        if(q>60&&r<4)r++;
+        it.rarity=r;
+        const matName=usedStr.includes('+')?usedStr.split(' + ')[1]:usedStr;
+        it.name=RARITY[r].n+' '+rec.n+' («'+matName+'»)';
+        it.value=Math.round((it.atk*3+it.def*3+it.dur)*RARITY[r].mult*(1+it.props.length*0.25));
+    }
+
+    /* ============================ COMMANDES / HÉROS ============================ */
+    function acceptClient(cid){
+        const c=S.clients.find(x=>x.id===cid); if(!c)return;
+        S.orders.push({id:c.id,name:c.name,recId:c.recId,rMin:c.rMin,qty:c.qty,done:0,
+            payType:c.payType,reward:c.reward,commPct:c.commPct});
+        if(c.payType==='commission'){S.gold+=c.reward;log('💰 '+c.name+' te verse '+c.reward+' or d\'avance (commission '+c.commPct+'% promise).');}
+        S.clients=S.clients.filter(x=>x.id!==cid); renderAll();
+    }
+    function canDeliver(o){return S.items.some(it=>it.recId===o.recId&&it.power>=RARITY[o.rMin].min);}
+    function deliver(o){
+        if(!canDeliver(o))return;
+        const it=S.items.find(x=>x.recId===o.recId&&x.power>=RARITY[o.rMin].min);
+        S.items=S.items.filter(x=>x!==it); o.done++;
+        log('📦 '+it.name+' livré à '+o.name+'.');
+        if(o.done>=o.qty){completeOrder(o);}else{renderAll();}
+    }
+    function completeOrder(o){
+        const rec=RECIPES.find(r=>r.id===o.recId);
+        S.orders=S.orders.filter(x=>x!==o);
+        const q=pick(QUESTS.filter(q=>q.d>=rec.diff*15)||QUESTS);
+        const quest=pick(QUESTS.slice(Math.max(0,QUESTS.indexOf(q)-1)));
+        S.heroes.push({name:o.name,itemName:'',quest:pick(QUESTS),daysLeft:ri(2,4),totalDays:0,
+            payType:o.payType,reward:o.reward,commPct:o.commPct,power:0});
+        const h=S.heroes[S.heroes.length-1];
+        // on stocke la puissance du dernier objet livré via deliver -> simplifié : on recalcule
+        log('🚩 '+o.name+' part en quête : «'+quest.n+'» ('+quest.d+' pts de difficulté).');
+    }
+    function resolveHero(h){
+        const chance=Math.min(0.95,Math.max(0.2,0.3+h.power/(h.quest.d*1.6)));
+        let outcome;
+        if(Math.random()<chance)outcome='succes';
+        else if(h.power<h.quest.d*0.7&&Math.random()<0.4){outcome='mort';}
+        else outcome='echec';
+        const loot=Math.round(h.quest.d*rnd(1.2,2.2));
+        if(outcome==='succes'){
+            log('🏆 <b>'+h.name+' réussit</b> «'+h.quest.n+'» ! Butin : '+loot+' or.');
+            if(h.payType==='commission'){const pay=Math.round(loot*h.commPct/100);S.gold+=pay;log('💰 Commission versée : +'+pay+' or ('+h.commPct+'%).');}
+            else{S.gold+=h.reward;log('💰 Paiement reçu : +'+h.reward+' or.');}
+            S.rep+=2;
+        }else if(outcome==='echec'){
+            log('⚠️ <b>'+h.name+' échoue</b> sa quête. Il revient blessé, paye de moitié.');
+            const half=Math.round(h.reward/2);S.gold+=half;log('💰 +'+half+' or (demi-paiement).');
+        }else{
+            log('💀 <b>'+h.name+' est mort</b> dans «'+h.quest.n+'»… Aucun paiement. (-1 réputation)');
+            S.rep=Math.max(0,S.rep-1);
+        }
+    }
+
+    /* ============================ VITRINE / MARCHÉ / ATELIER ============================ */
+    function listShowcase(itemId,price){
+        const it=S.items.find(x=>x.id===itemId); if(!it)return;
+        S.items=S.items.filter(x=>x!==it);
+        S.showcase.push({item:it,price}); renderAll();
+    }
+    function buyMat(mid,n){
+        const m=matById(mid),cost=m.p*n;
+        if(S.gold<cost){toast('Pas assez d\'or !');return;}
+        S.gold-=cost;S.inv[mid]=(S.inv[mid]||0)+n;renderAll();
+    }
+    function buyRune(){if(S.gold<120){toast('Pas assez d\'or !');return;}S.gold-=120;S.runes++;log('🔮 Rune de puissance achetée (120 or).');renderAll();}
+    function toolCost(k){const lv=S.tools[k];return Math.round(80*Math.pow(lv,1.7));}
+    function upTool(k){const c=toolCost(k);if(S.gold<c){toast('Pas assez d\'or !');return;}S.gold-=c;S.tools[k]++;log('⬆️ '+TOOLS[k].n+' niveau '+S.tools[k]+' !');renderAll();}
+    function buyUpgrade(id){const u=UPGRADES[id];if(S.ups[id])return;if(S.gold<u.cost){toast('Pas assez d\'or !');return;}
+        S.gold-=u.cost;S.ups[id]=true;log('⭐ Amélioration : '+u.n);renderAll();}
+
+    /* ============================ FIN DE JOURNÉE ============================ */
+    function endDay(){
+        if(S.over)return;
+        // quêtes en cours
+        for(const h of [...S.heroes]){h.daysLeft--;if(h.daysLeft<=0){resolveHero(h);S.heroes=S.heroes.filter(x=>x!==h);}}
+        // acheteurs vitrine
+        const traffic=1+S.rep/25;
+        for(const e of [...S.showcase]){
+            const ratio=e.price/e.item.value;
+            let p=ratio<=0.7?0.6:Math.max(0,(1.5-ratio)*0.4);
+            if(Math.random()<p*Math.min(1.5,traffic)){
+                S.gold+=e.price;log('🛒 Un acheteur prend <b>'+e.item.name+'</b> pour '+e.price+' or !');
+                S.showcase=S.showcase.filter(x=>x!==e);S.rep=Math.min(S.rep+ (ratio<1?1:0),999);
+            }else if(Math.random()<0.3){log('🚶 Un client trouve «'+e.item.name+'» trop cher et repart.');}
+        }
+        // clients expirés
+        const expired=S.clients.filter(c=>c.expires<=S.day+1&&false);
+        S.clients=S.clients.filter(c=>{if(c.expires<=S.day){log('⌛ '+c.name+' part sans commande.');return false;}return true;});
+        // frais
+        const upkeep=15+(S.tools.forge+S.tools.hammer+S.tools.anvil)*6;
+        S.gold-=upkeep;log('🧾 Frais de forge : -'+upkeep+' or.');
+        // jour suivant
+        S.day++;
+        if(S.gold<0){endRun(false,'💸 <b>Faillite !</b> Tes créanciers emportent la forge.');return;}
+        if(S.gold>=S.winGold){endRun(true,'👑 <b>Victoire !</b> Tu deviens le Forgeron Royal du royaume !');return;}
+        if(S.day>S.maxDay){endRun(false,'⏳ Le temps est écoulé. Ton oncle reprend la forge…');return;}
+        genClients();renderAll();
+    }
+
+    /* ============================ FIN DE RUN ============================ */
+    function endRun(win,msg){
+        S.over=true;
+        const earned=Math.floor(Math.max(0,S.gold)/500)+(win?25:0)+Math.floor(S.rep/10);
+        LEG.pts+=earned;saveLEG();
+        showModal('<h2>'+(win?'🎉 Run terminé en gloire':'☠️ Run terminé')+'</h2><p>'+msg+'</p>'+
+            '<p style="margin:14px 0">Jour '+S.day+' — Or final : <b class="good">'+Math.max(0,S.gold)+'</b> — Réputation : '+S.rep+'</p>'+
+            '<p>⚜️ Tu gagnes <b class="good">'+earned+' Points d\'Héritage</b> (total : '+LEG.pts+').</p>'+
+            legacyShopHTML(true)+
+            '<button class="btn gold" style="margin-top:14px;font-size:19px" onclick="closeModal();newRun()">🔁 Nouveau run</button>');
+        renderAll();
+    }
+
+    /* ============================ UI ============================ */
+    const TABS=[['forge','⚒️ Forge'],['clients','📜 Clients ('+'')],['heroes','🚩 Héros & Quêtes'],['showcase','🏪 Vitrine'],['market','🛒 Marché'],['atelier','🏰 Atelier']];
+    function renderTabs(){
+        $('tabs').innerHTML=TABS.map(t=>'<button class="'+(curTab===t[0]?'active':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>').join('');
+    }
+    function setTab(t){curTab=t;renderAll();}
+
+    function renderHeader(){
+        $('hDay').textContent=S.day;$('hGold').textContent=Math.max(0,S.gold);$('hRep').textContent=S.rep;
+    }
+    function renderLog(){$('log').innerHTML=S.logs.map(l=>'<p>'+l+'</p>').join('');}
+
+    function renderAll(){renderHeader();renderTabs();const f={forge:rForge,clients:rClients,heroes:rHeroes,showcase:rShowcase,market:rMarket,atelier:rAtelier}[curTab];$('content').innerHTML=f?f():'';renderLog();}
+
+    /* ---------- Forge ---------- */
+    function rForge(){
+        let h='<div class="card"><h2>⚒️ Atelier de forge</h2><p class="small">Choisis une recette, puis les matériaux. Réussite : <b>'+Math.round(craftChance(RECIPES.find(r=>r.id===craftSel.rec)||{diff:1})*100)+'%</b> · Critique : <b>'+Math.round(critChance()*100)+'%</b></p><div class="row" style="margin-top:8px">';
+        h+=availRecipes().map(r=>'<button class="btn '+(craftSel.rec===r.id?'gold':'')+'" onclick="startCraft(\''+r.id+'\')">'+r.n+' <span class="small">(diff. '+r.diff+')</span></button>').join('');
+        h+='</div>';
+        if(craftSel.rec){
+            const rec=RECIPES.find(r=>r.id===craftSel.rec);
+            h+='<h3 style="margin-top:12px">Recette : '+rec.n+'</h3><div class="row">';
+            rec.slots.forEach((slot,i)=>{
+                const opts=MATS.filter(m=>m.slot===slot).map(m=>'<option value="'+m.id+'" '+(craftSel.slots[i]===m.id?'selected':'')+'>${}</option>');
+                h+='<div class="item-box"><b>Slot '+(i+1)+' ('+slotLabel(slot)+')</b><br>'+
+                    '<select onchange="craftSel.slots['+i+']=this.value;renderAll()"><option value="">— choisir —</option>'+
+                    MATS.filter(m=>m.slot===slot).map(m=>'<option value="'+m.id+'" '+(craftSel.slots[i]===m.id?'selected':'')+'>'+m.n+' (ATK '+m.atk+'/DEF '+m.def+'/DUR '+m.dur+') ×'+(S.inv[m.id]||0)+'</option>').join('')+
+                    '</select></div>';
+            });
+            h+='</div><p style="margin-top:10px"><label style="font-size:16px"><input type="checkbox" '+(craftSel.enchant?'checked':'')+' onchange="craftSel.enchant=this.checked"> 🔮 Enchanter (+35% stats, risque '+Math.round(enchantRisk()*100)+'% de destruction) — Runes : <b>'+S.runes+'</b></label></p>';
+            h+='<button class="btn gold" style="font-size:18px;margin-top:8px" onclick="doCraft()">🔨 Forger !</button> ';
+            h+='<button class="btn" onclick="craftSel={rec:null,slots:[null,null],enchant:false};renderAll()">Annuler</button>';
+        }
+        h+='</div>';
+        // inventaire objets
+        h+='<div class="card"><h2>🎒 Objets en stock ('+S.items.length+')</h2>';
+        if(!S.items.length)h+='<p class="small">Aucun objet. Forge quelque chose !</p>';
+        S.items.forEach(it=>{
+            h+='<div class="item-box" style="display:inline-block;margin:4px;min-width:280px"><b class="r'+it.rarity+'">'+it.name+'</b><br>'+
+                '<span class="small">ATK '+it.atk+' · DEF '+it.def+' · DUR '+it.dur+(it.props.length?' · <i>'+it.props.join(', ')+'</i>':'')+' · Valeur ≈ '+it.value+' or</span></div>';
+        });
+        h+='</div>';
+        return h;
+    }
+    function slotLabel(s){return s==='metal'?'métal':s==='handle'?'manche':'armure';}
+
+    /* ---------- Clients ---------- */
+    function rClients(){
+        let h='<div class="card"><h2>📜 Requêtes des héros</h2>';
+        if(!S.clients.length)h+='<p class="small">Aucun client aujourd\'hui. Finis la journée !</p>';
+        S.clients.forEach(c=>{
+            const rec=RECIPES.find(r=>r.id===c.recId);
+            h+='<div class="item-box" style="margin-bottom:10px"><b>'+c.name+'</b> <span class="small">(part dans '+(c.expires-S.day)+'j)</span><br>'+
+                'Demande : <b>'+c.qty+'× '+rec.n+'</b> ≥ rareté <b class="r'+c.rMin+'">'+RARITY[c.rMin].n+'</b><br>'+
+                (c.payType==='commission'?'💰 '+c.reward+' or d\'avance + <b class="good">'+c.commPct+'%</b> du butin en cas de succès':'💰 '+c.reward+' or à la livraison')+
+                '<br><button class="btn gold" onclick="acceptClient(\''+c.id+'\')">Accepter</button></div>';
+        });
+        h+='</div>';
+        if(S.orders.length){
+            h+='<div class="card"><h2>📋 Commandes en cours</h2>';
+            S.orders.forEach(o=>{
+                const rec=RECIPES.find(r=>r.id===o.recId);const ok=canDeliver(o);
+                h+='<div class="item-box" style="margin-bottom:8px"><b>'+o.name+'</b> — '+o.done+'/'+o.qty+' × '+rec.n+' ('+RARITY[o.rMin].n+')'+
+                    '<br><button class="btn '+(ok?'gold':'')+'" '+(ok?'':'disabled')+' onclick=\'deliver(S.orders.find(x=>x.id==="'+o.id+'"))\'>📦 Livrer un objet</button></div>';
+            });
+            h+='</div>';
+        }
+        return h;
+    }
+
+    /* ---------- Héros ---------- */
+    function rHeroes(){
+        let h='<div class="card"><h2>🚩 Héros en quête</h2>';
+        if(!S.heroes.length)h+='<p class="small">Aucun héros en route. Livre des commandes pour les envoyer !</p>';
+        S.heroes.forEach(ho=>{
+            h+='<div class="item-box" style="margin-bottom:8px"><b>'+ho.name+'</b> — «'+ho.quest.n+'» (difficulté '+ho.quest.d+')<br>'+
+                '<span class="small">Retour dans '+ho.daysLeft+' jour(s)</span><div class="bar"><div style="width:'+Math.round((1-ho.daysLeft/4)*100)+'%"></div></div></div>';
+        });
+        h+='</div><div class="card"><h2>ℹ️ Rappel</h2><p class="small">La puissance de l\'équipement livré détermine la réussite. Un équipement trop faible peut tuer le héros : pas de paiement, -1 réputation.</p></div>';
+        return h;
+    }
+
+    /* ---------- Vitrine ---------- */
+    function rShowcase(){
+        let h='<div class="card"><h2>🏪 En vitrine</h2>';
+        if(!S.showcase.length)h+='<p class="small">Rien en vitrine.</p>';
+        S.showcase.forEach((e,i)=>{
+            const ratio=Math.round(e.price/e.item.value*100);
+            h+='<div class="item-box" style="margin-bottom:8px"><b class="r'+e.item.rarity+'">'+e.item.name+'</b> — prix : <b>'+e.price+' or</b> ('+ratio+'% de la valeur)<br><span class="small">Valeur estimée : '+e.item.value+' or · Plus le prix dépasse la valeur, moins ça se vend.</span></div>';
+        });
+        h+='</div><div class="card"><h2>📦 Exposer un objet</h2>';
+        if(!S.items.length)h+='<p class="small">Aucun objet à exposer.</p>';
+        S.items.forEach(it=>{
+            h+='<div class="item-box" style="margin-bottom:8px"><b class="r'+it.rarity+'">'+it.name+'</b> <span class="small">(valeur ≈ '+it.value+')</span><br>'+
+                'Prix : <input type="number" id="sp_'+it.id+'" value="'+Math.round(it.value*1.2)+'" style="width:110px"> or '+
+                '<button class="btn gold" onclick="listShowcase('+it.id+',+$(\'sp_\'+'+it.id+').value)">Mettre en vitrine</button></div>';
+        });
+        h+='</div>';
+        return h;
+    }
+
+    /* ---------- Marché ---------- */
+    function rMarket(){
+        let h='<div class="card"><h2>🛒 Matériaux</h2><table><tr><th>Matériau</th><th>Stats</th><th>Prix</th><th>Stock</th><th>Achat</th></tr>';
+        MATS.forEach(m=>{
+            h+='<tr><td>'+m.n+'</td><td class="small">ATK '+m.atk+' · DEF '+m.def+' · DUR '+m.dur+'</td><td>'+m.p+' or</td><td>'+(S.inv[m.id]||0)+'</td>'+
+                '<td><button class="btn" onclick="buyMat(\''+m.id+'\',1)">×1</button><button class="btn" onclick="buyMat(\''+m.id+'\',5)">×5</button></td></tr>';
+        });
+        h+='</table></div><div class="card"><h2>🔮 Runes</h2><p>Rune de puissance : <b>'+S.runes+'</b> en stock — '+
+            '<button class="btn" onclick="buyRune()">Acheter (120 or)</button></p><p class="small">Permet d\'enchanter un craft (+35% stats, risque de destruction).</p></div>';
+        return h;
+    }
+
+    /* ---------- Atelier ---------- */
+    function rAtelier(){
+        let h='<div class="card"><h2>🧰 Outils</h2><table><tr><th>Outil</th><th>Niveau</th><th>Effet</th><th></th></tr>';
+        for(const k in TOOLS){
+            h+='<tr><td>'+TOOLS[k].n+'</td><td>Niv. '+S.tools[k]+'</td><td class="small">'+TOOLS[k].d+'</td>'+
+                '<td><button class="btn" onclick="upTool(\''+k+'\')">Améliorer ('+toolCost(k)+' or)</button></td></tr>';
+        }
+        h+='</table></div><div class="card"><h2>⭐ Améliorations d\'atelier</h2>';
+        for(const id in UPGRADES){const u=UPGRADES[id];
+            h+='<div class="item-box" style="margin-bottom:8px"><b>'+u.n+'</b> <span class="small">'+u.d+'</span><br>'+
+                (S.ups[id]?'<span class="good">✔ Acquis</span>':'<button class="btn gold" onclick="buyUpgrade(\''+id+'\')">Acheter ('+u.cost+' or)</button>')+'</div>';
+        }
+        h+='</div><div class="card"><h2>🌙 Fin de journée</h2><p class="small">Résout les quêtes, fait venir des acheteurs et paie les frais ('+(15+(S.tools.forge+S.tools.hammer+S.tools.anvil)*6)+' or).</p>'+
+            '<button class="btn gold" style="font-size:18px" onclick="endDay()">🌙 Terminer la journée</button></div>';
+        return h;
+    }
+
+    /* ============================ MODALES / HÉRITAGE ============================ */
+    function showModal(html){$('modalBox').innerHTML=html;$('modalBg').classList.remove('hidden');}
+    function closeModal(){$('modalBg').classList.add('hidden');}
+    function legacyShopHTML(inModal){
+        const defs={gold:['💰 Bourse de départ','+150 or au début de chaque run'],rep:['⭐ Relations','+4 réputation initiale'],crit:['🤝 Main sûre','+3% chance critique']};
+        let h='<div class="card" style="margin-top:16px"><h2>⚜️ Héritage ('+LEG.pts+' pts)</h2>';
+        for(const k in defs){const cost=(LEG.ups[k]+1)*3;
+            h+='<div style="margin:6px 0">'+defs[k][0]+' — Niv.'+LEG.ups[k]+' <span class="small">'+defs[k][1]+'</span> '+
+                '<button class="btn" onclick="buyLeg(\''+k+'\','+inModal+')">+'+' ('+cost+' pts)</button></div>';}
+        return h+'</div>';
+    }
+    function buyLeg(k,inModal){const cost=(LEG.ups[k]+1)*3;if(LEG.pts<cost)return;LEG.pts-=cost;LEG.ups[k]++;saveLEG();
+        if(inModal){showModal($('modalBox').innerHTML.replace(/⚜️[\s\S]*?(?=<button class="btn gold" style="margin-top:14px)/,'')+'');}
+        renderAll();if(!inModal)closeModal();refreshLegacyUI();}
+    function refreshLegacyUI(){const el=$('legacyCard');if(el)el.outerHTML=legacyShopHTML(false);}
+
+    function showHelp(){
+        showModal('<h2>❓ Comment jouer</h2>'+
+            '<p><b>Objectif :</b> amasser <b class="good">10 000 or</b> avant le jour 60. Faillite ou fin du temps = run perdu, mais tu gardes des <b>Points d\'Héritage</b> (roguelite).</p><br>'+
+            '<p>⚒️ <b>Forge :</b> choisis une recette et des matériaux. Chaque matériau donne ATK/DEF/Durabilité. Réussie ? Rate ? Coup de maître (critique) = +30% stats et parfois un pouvoir magique. Enchanter = +35% mais risque de tout perdre.</p>'+
+            '<p>📜 <b>Clients :</b> accepte les requêtes, forge l\'objet demandé (rareté minimale !) et livre-le. Certains proposent une commission sur le butin.</p>'+
+            '<p>🚩 <b>Héros :</b> après livraison, le héros part en quête. Meilleur équipement = plus de chances de succès. S\'il meurt… tu n\'es pas payé.</p>'+
+            '<p>🏪 <b>Vitrine :</b> expose tes objets au prix de ton choix. Trop cher = pas d\'acheteur.</p>'+
+            '<p>🧰 <b>Atelier :</b> améliore forge/marteau/enclume et débloque des recettes. Puis clique sur « Terminer la journée ».</p><br>'+
+            legacyShopHTML(false).replace('id="legacyCard"','')+'<button class="btn gold" onclick="closeModal()">C\'est parti !</button>');
+    }
+
+    /* ============================ TOAST ============================ */
+    function toast(msg){const t=document.createElement('div');t.textContent=msg;
+        t.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#e8b64c;color:#241a0d;padding:10px 22px;border-radius:8px;font-size:17px;z-index:99;font-weight:bold';
+        document.body.appendChild(t);setTimeout(()=>t.remove(),1600);}
+
+    /* ============================ DÉMARRAGE ============================ */
+    newRun();
+    if(!localStorage.getItem('forgeSeen')){showHelp();localStorage.setItem('forgeSeen','1');}
+</script>
+</body>
+</html>

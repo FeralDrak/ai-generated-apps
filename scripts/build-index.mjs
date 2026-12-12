@@ -39,6 +39,7 @@ const MODELS = {
   'gpt-56-sol-ultra': ['GPT-5.6 Sol · ultra', 'openai'],
   'gpt-6-ultra': ['GPT-6 · ultra', 'openai'],
   'gpt-62-astra-very-high': ['GPT-6.2 Astra · very high', 'openai'],
+  'gpt-63-astra-very-high': ['GPT-6.3 Astra · very high', 'openai'],
   'gpt-oss-120b': ['GPT-OSS 120B', 'openai'],
   'codex-51-max': ['GPT-5.1 Codex Max', 'openai'],
   'codex53': ['GPT-5.3 Codex', 'openai'],
@@ -61,6 +62,7 @@ const MODELS = {
   'qwen-35-flash': ['Qwen 3.5 Flash', 'qwen'],
   'qwen-36-35b-a3b': ['Qwen 3.6 35B-A3B', 'qwen'],
   'qwen-38-2400b-a95b': ['Qwen 3.8 2400B-A95B', 'qwen'],
+  'qwen-4-35b': ['Qwen 4 35B', 'qwen'],
   'glm-4-7': ['GLM 4.7', 'zhipu'],
   'glm-52': ['GLM 5.2', 'zhipu'],
   'kimi-k3': ['Kimi K3', 'moonshot'],
@@ -114,6 +116,21 @@ function gitAddedDate(rel) {
   } catch { return null; }
 }
 
+// Dates déjà publiées dans projects.js : une date ne doit jamais reculer d'un build à l'autre.
+const previousDates = {};
+try {
+  const w = {};
+  new Function('window', readFileSync(join(ROOT, 'projects.js'), 'utf8'))(w);
+  for (const p of w.PROJECTS || []) if (p.date) previousDates[p.source] = p.date;
+} catch { /* pas encore d'index */ }
+
+// Date de création : la plus ancienne connue entre l'ajout dans git (souvent bien après la création),
+// la date de modification du fichier et la date déjà présente dans l'index.
+function creationDate(file, rel) {
+  const candidates = [gitAddedDate(rel), statSync(file).mtime.toISOString().slice(0, 10), previousDates[rel]];
+  return candidates.filter(Boolean).sort()[0];
+}
+
 function titleOf(file) {
   const src = readFileSync(file, 'utf8');
   const m = src.match(/<title>([^<]*)<\/title>/i) || src.match(/aria-label="([^"]+)"/i);
@@ -161,7 +178,7 @@ for (const modelDir of readdirSync(ROOT)) {
       source: rel,
       playable,
       react: isCra,
-      date: gitAddedDate(rel) || statSync(file).mtime.toISOString().slice(0, 10),
+      date: creationDate(file, rel),
     });
   }
 }

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 Explorateur du Système Solaire</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: radial-gradient(ellipse at bottom, #0d1b2a 0%, #000 100%);
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ===== EN-TÊTE ===== */
+        header {
+            position: fixed; top: 0; left: 0; right: 0;
+            padding: 12px 20px; z-index: 10;
+            background: linear-gradient(180deg, rgba(0,0,0,.7), transparent);
+            display: flex; align-items: center; gap: 15px; flex-wrap: wrap;
+        }
+        header h1 { font-size: 1.3em; text-shadow: 0 0 10px #4fc3f7; }
+
+        .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+        button {
+            background: rgba(79,195,247,.15); color: #4fc3f7;
+            border: 1px solid #4fc3f7; padding: 6px 14px;
+            border-radius: 20px; cursor: pointer; font-size: .85em;
+            transition: all .2s;
+        }
+        button:hover { background: #4fc3f7; color: #000; }
+        button.active { background: #4fc3f7; color: #000; }
+
+        input[type=range] { accent-color: #4fc3f7; cursor: pointer; }
+        label { font-size: .8em; opacity: .9; }
+
+        /* ===== CANVAS ===== */
+        canvas { display: block; cursor: grab; }
+
+        /* ===== PANNEAU D'INFO ===== */
+        #infoPanel {
+            position: fixed; right: -400px; top: 70px; bottom: 20px;
+            width: 360px; max-width: 90vw;
+            background: rgba(10, 20, 40, .92);
+            border: 1px solid #4fc3f7; border-radius: 15px;
+            padding: 25px; overflow-y: auto; z-index: 20;
+            transition: right .4s cubic-bezier(.2,.8,.3,1);
+            backdrop-filter: blur(8px);
+            box-shadow: -5px 0 30px rgba(79,195,247,.2);
+        }
+        #infoPanel.open { right: 15px; }
+        #infoPanel h2 { color: #ffd54f; margin-bottom: 5px; font-size: 1.6em; }
+        #infoPanel .type { color: #4fc3f7; font-style: italic; margin-bottom: 15px; font-size: .9em; }
+        #infoPanel .close-btn {
+            position: absolute; top: 10px; right: 12px;
+            background: none; border: none; color: #fff;
+            font-size: 1.4em; cursor: pointer; padding: 5px;
+        }
+        .info-row {
+            display: flex; justify-content: space-between;
+            padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.1);
+            font-size: .88em;
+        }
+        .info-row span:first-child { color: #90caf9; }
+        .description { margin-top: 15px; line-height: 1.6; font-size: .92em; opacity: .95; }
+        .fun-fact {
+            margin-top: 15px; padding: 12px; border-radius: 10px;
+            background: rgba(255,213,79,.1); border-left: 3px solid #ffd54f;
+            font-size: .88em; line-height: 1.5;
+        }
+        .fun-fact::before { content: "💡 Le savais-tu ? "; color: #ffd54f; font-weight: bold; }
+
+        /* ===== BULLE QUIZ ===== */
+        #quizBox {
+            position: fixed; top: 70px; left: 15px; z-index: 20;
+            background: rgba(10,20,40,.92); border: 1px solid #ffd54f;
+            border-radius: 15px; padding: 18px; width: 300px; max-width: 85vw;
+            display: none; backdrop-filter: blur(8px);
+        }
+        #quizBox.show { display: block; animation: pop .3s; }
+        @keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        #quizQuestion { font-size: .95em; line-height: 1.4; margin-bottom: 12px; }
+        #quizFeedback { min-height: 24px; font-weight: bold; margin-top: 8px; font-size: .9em; }
+        #quizScore { color: #ffd54f; font-size: .85em; }
+
+        /* ===== INFOBULLE SURVOL ===== */
+        #tooltip {
+            position: fixed; pointer-events: none; z-index: 30;
+            background: rgba(0,0,0,.8); border: 1px solid #4fc3f7;
+            padding: 5px 12px; border-radius: 8px; font-size: .85em;
+            display: none; white-space: nowrap;
+        }
+
+        /* ===== LÉGENDE ===== */
+        #legend {
+            position: fixed; bottom: 12px; left: 15px; z-index: 10;
+            font-size: .78em; opacity: .7; line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            header h1 { font-size: 1em; width: 100%; }
+            #infoPanel { top: auto; bottom: 0; right: -100% !important; height: 55vh; width: 100%; max-width: 100%; border-radius: 15px 15px 0 0; }
+            #infoPanel.open { right: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌌 Explorateur du Système Solaire</h1>
+    <div class="controls">
+        <button id="btnPause">⏸ Pause</button>
+        <label>Vitesse <input type="range" id="speedSlider" min="0.1" max="5" step="0.1" value="1"></label>
+        <button id="btnOrbits" class="active">Orbites</button>
+        <button id="btnLabels" class="active">Noms</button>
+        <button id="btnScale">🔭 Échelle réaliste</button>
+        <button id="btnQuiz">🎯 Quiz !</button>
+    </div>
+</header>
+
+<canvas id="space"></canvas>
+<div id="tooltip"></div>
+
+<div id="infoPanel">
+    <button class="close-btn" onclick="closeInfo()">✕</button>
+    <div id="infoContent"></div>
+</div>
+
+<div id="quizBox">
+    <strong style="color:#ffd54f">🎯 Quiz du cosmos !</strong> <span id="quizScore"></span>
+    <p id="quizQuestion" style="margin-top:8px"></p>
+    <button onclick="nextQuiz()">➡ Nouvelle question</button>
+    <div id="quizFeedback"></div>
+</div>
+
+<div id="legend">🖱 Clique sur un astre pour l'explorer • Molette = zoom • Glisse = déplacer</div>
+
+<script>
+    // ==================== DONNÉES DES ASTRES ====================
+    const ASTRES = [
+        { nom:"Soleil", type:"Étoile (naine jaune)", couleur:"#FDB813", taille:26, dist:0,
+            diametre:"1 392 700 km", distSoleil:"—", periodeRot:"25 jours (à l'équateur)", periodeOrbite:"—", lunes:"—",
+            desc:"C'est la star de notre système ! Une boule de gaz en fusion qui contient 99,86 % de la masse du système solaire. Sa chaleur vient de la fusion de l'hydrogène en hélium dans son noyau.",
+            fun:"Plus d'un million de Terres pourraient tenir à l'intérieur du Soleil !" },
+        { nom:"Mercure", type:"Planète tellurique", couleur:"#9e9e9e", taille:5, dist:60,
+            diametre:"4 879 km", distSoleil:"58 millions de km", periodeRot:"59 jours terrestres", periodeOrbite:"88 jours", lunes:"0",
+            desc:"La plus petite planète et la plus proche du Soleil. Sans atmosphère, elle subit d'immenses écarts de température : 430 °C le jour, -180 °C la nuit !",
+            fun:"Une journée sur Mercure dure deux fois plus longtemps qu'une année mercurienne !" },
+        { nom:"Vénus", type:"Planète tellurique", couleur:"#e6b96b", taille:8, dist:95,
+            diametre:"12 104 km", distSoleil:"108 millions de km", periodeRot:"243 jours (rétrograde !)", periodeOrbite:"225 jours", lunes:"0",
+            desc:"La planète la plus chaude (465 °C) à cause d'un effet de serre démentiel. Elle tourne à l'envers par rapport aux autres planètes : là bas, le Soleil se lève à l'ouest !",
+            fun:"Vénus est l'astre le plus brillant du ciel après la Lune et le Soleil (l'étoile du berger)." },
+        { nom:"Terre", type:"Planète tellurique 🏠", couleur:"#4a90d9", taille:8.5, dist:135,
+            diametre:"12 742 km", distSoleil:"150 millions de km", periodeRot:"24 heures", periodeOrbite:"365,25 jours", lunes:"1 (la Lune)",
+            desc:"Notre douce planète ! La seule connue à abriter la vie, avec 71 % de sa surface couverte d'eau. Son champ magnétique nous protège du vent solaire.",
+            fun:"La Terre n'est pas une sphère parfaite : elle est légèrement écrasée aux pôles (sphéroïde)." },
+        { nom:"Mars", type:"Planète tellurique", couleur:"#c1440e", taille:6.5, dist:180,
+            diametre:"6 779 km", distSoleil:"228 millions de km", periodeRot:"24 h 37 min", periodeOrbite:"687 jours", lunes:"2 (Phobos, Déimos)",
+            desc:"La « planète rouge », colorée par l'oxyde de fer. On y trouve le plus grand volcan du système solaire : Olympus Mons, haut de 21 km (presque 3 fois l'Everest !).",
+            fun:"Des rovers comme Curiosity et Perseverance explorent Mars actuellement pour nous !" },
+        { nom:"Jupiter", type:"Géante gazeuse 👑", couleur:"#d8a56c", taille:20, dist:260,
+            diametre:"139 820 km", distSoleil:"778 millions de km", periodeRot:"9 h 56 min", periodeOrbite:"11,9 ans", lunes:"95 connues",
+            desc:"La géante du système : elle pèse 318 Terres ! Sa célèbre « Grande Tache Rouge » est une tempête plus grande que la Terre qui dure depuis des siècles.",
+            fun:"Jupiter a un champ magnétique 20 000 fois plus puissant que celui de la Terre." },
+        { nom:"Saturne", type:"Géante gazeuse 💍", couleur:"#f4d59c", taille:17, dist:340, anneaux:true,
+            diametre:"116 460 km", distSoleil:"1,4 milliard de km", periodeRot:"10 h 42 min", periodeOrbite:"29,5 ans", lunes:"146 connues",
+            desc:"Célèbre pour ses magnifiques anneaux de glace et de roche. Moins dense que l'eau : Saturne pourrait flotter dans un océan géant !",
+            fun:"Ses anneaux sont immenses (280 000 km) mais n'ont que quelques dizaines de mètres d'épaisseur !" },
+        { nom:"Uranus", type:"Géante de glace 🧊", couleur:"#7fd4d4", taille:12, dist:415,
+            diametre:"50 724 km", distSoleil:"2,9 milliards de km", periodeRot:"17 h 14 min (couchée !)", periodeOrbite:"84 ans", lunes:"28 connues",
+            desc:"Curieuse : elle tourne « couchée sur le côté », avec un axe incliné de 98°. Elle a probablement été renversée par une collision géante il y a des milliards d'années.",
+            fun:"C'est la planète la plus froide du système solaire : -224 °C !" },
+        { nom:"Neptune", type:"Géante de glace 🔵", couleur:"#3b5fd9", taille:11.5, dist:480,
+            diametre:"49 244 km", distSoleil:"4,5 milliards de km", periodeRot:"16 h 6 min", periodeOrbite:"165 ans", lunes:"16 connues",
+            desc:"La planète la plus lointaine, avec les vents les plus violents du système : jusqu'à 2 100 km/h ! Elle a été découverte en 1846 grâce au calcul mathématique.",
+            fun:"Avant d'être observée, Neptune a été « trouvée » avec une plume et des calculs : sa gravité expliquait les anomalies de l'orbite d'Uranus." },
+    ];
+
+    // ==================== ÉTAT DE L'APP ====================
+    const canvas = document.getElementById('space');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    addEventListener('resize', resize); resize();
+
+    let paused = false, speedMult = 1, showOrbits = true, showLabels = true, realisticScale = false;
+    let zoom = 1, panX = 0, panY = 0;
+    let hovered = null, selected = null;
+    const stars = Array.from({length:250}, () => ({x:Math.random(), y:Math.random(), r:Math.random()*1.3+.2, tw:Math.random()*6}));
+
+    // Angles initiaux aléatoires pour chaque astre
+    ASTRES.forEach(a => a.angle = Math.random() * Math.PI * 2);
+
+    // Vitesses orbitales relatives (plus loin = plus lent, loi de Kepler simplifiée)
+    ASTRES.forEach((a,i) => { a.vitesse = i === 0 ? 0 : 0.5 / Math.pow(i, 1.2); });
+
+    // ==================== DESSIN ====================
+    function draw(t){
+        ctx.clearRect(0,0,W,H);
+
+        // Étoiles scintillantes
+        stars.forEach(s => {
+            const alpha = .4 + .6 * Math.abs(Math.sin(t/1500 + s.tw));
+            ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x*W, s.y*H, s.r, 0, 7);
+            ctx.fill();
+        });
+
+        const cx = W/2 + panX, cy = H/2 + panY;
+
+        ASTRES.forEach((a, i) => {
+            // Échelle réaliste : distances exponentielles (log) vs visuelle linéaire
+            const d = realisticScale ? Math.pow(a.dist, 1.35)/6 : a.dist;
+            const r = realisticScale && i > 0 ? Math.max(2, Math.sqrt(a.diametre.replace(/\D/g,''))/9) : a.taille;
+
+            // Orbite
+            if (showOrbits && i > 0){
+                ctx.strokeStyle = 'rgba(120,180,255,.18)';
+                ctx.setLineDash([4,6]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, d*zoom, 0, 7);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Position de l'astre
+            const x = cx + Math.cos(a.angle) * d * zoom;
+            const y = cy + Math.sin(a.angle) * d * zoom;
+            a._x = x; a._y = y; a._r = r * (i===0 ? 1 : Math.max(.6, zoom));
+
+            // Animation
+            if (!paused && i > 0) a.angle += a.vitesse * speedMult * 0.02;
+
+            const R = a._r;
+
+            // Halo / lueur
+            const glow = ctx.createRadialGradient(x,y,R*.3, x,y,R*2.5);
+            glow.addColorStop(0, a.couleur + 'aa');
+            glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = i === 0 ? glow : 'transparent';
+            if (i === 0){ ctx.beginPath(); ctx.arc(x,y,R*2.5,0,7); ctx.fill(); }
+
+            // Anneaux de Saturne
+            if (a.anneaux){
+                ctx.save();
+                ctx.translate(x,y); ctx.rotate(-.35); ctx.scale(1,.35);
+                ctx.strokeStyle = 'rgba(230,210,160,.7)'; ctx.lineWidth = R*.45;
+                ctx.beginPath(); ctx.arc(0,0,R*1.9,0,7); ctx.stroke();
+                ctx.restore();
+            }
+
+            // Corps de l'astre (dégradé sphérique)
+            const g = ctx.createRadialGradient(x - R*.35, y - R*.35, R*.1, x, y, R);
+            g.addColorStop(0, lighten(a.couleur, 45));
+            g.addColorStop(.7, a.couleur);
+            g.addColorStop(1, darken(a.couleur, 40));
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(x,y,R,0,7); ctx.fill();
+
+            // Survol / sélection : anneau de surbrillance
+            if (hovered === a || selected === a){
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+                ctx.setLineDash([3,4]);
+                ctx.beginPath(); ctx.arc(x,y,R+7,0,7); ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Nom
+            if (showLabels){
+                ctx.fillStyle = 'rgba(255,255,255,.85)';
+                ctx.font = `${Math.max(11, 13*zoom)}px Segoe UI`;
+                ctx.textAlign = 'center';
+                ctx.fillText(a.nom, x, y - R - 10);
+            }
+        });
+
+        requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+
+    // ==================== UTILITAIRES COULEURS ====================
+    function lighten(hex, amt){ return shift(hex, amt); }
+    function darken(hex, amt){ return shift(hex, -amt); }
+    function shift(hex, amt){
+        const n = parseInt(hex.slice(1), 16);
+        const r = Math.min(255, Math.max(0,(n>>16)+amt));
+        const g = Math.min(255, Math.max(0,((n>>8)&255)+amt));
+        const b = Math.min(255, Math.max(0,(n&255)+amt));
+        return `rgb(${r},${g},${b})`;
+    }
+
+    // ==================== INTERACTIONS ====================
+    const tooltip = document.getElementById('tooltip');
+
+    canvas.addEventListener('mousemove', e => {
+        hovered = findAstre(e.clientX, e.clientY);
+        canvas.style.cursor = hovered ? 'pointer' : 'grab';
+        if (hovered){
+            tooltip.style.display = 'block';
+            tooltip.style.left = (e.clientX + 15) + 'px';
+            tooltip.style.top = (e.clientY - 10) + 'px';
+            tooltip.textContent = `${hovered.nom} — ${hovered.type}`;
+        } else tooltip.style.display = 'none';
+    });
+
+    canvas.addEventListener('click', e => {
+        const a = findAstre(e.clientX, e.clientY);
+        if (a){ selected = a; showInfo(a); checkQuizAnswer(a); }
+    });
+
+    // Zoom molette
+    canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        zoom *= e.deltaY < 0 ? 1.12 : 0.89;
+        zoom = Math.min(4, Math.max(.35, zoom));
+    }, {passive:false});
+
+    // Déplacement par glissement
+    let dragging = false, lastX, lastY;
+    canvas.addEventListener('mousedown', e => { if(!findAstre(e.clientX,e.clientY)){ dragging=true; lastX=e.clientX; lastY=e.clientY; }});
+    addEventListener('mousemove', e => { if(dragging){ panX += e.clientX-lastX; panY += e.clientY-lastY; lastX=e.clientX; lastY=e.clientY; }});
+    addEventListener('mouseup', () => dragging = false);
+
+    function findAstre(mx, my){
+        // Vérifier du plus petit au plus grand pour les clics précis (ordre inverse de dessin)
+        for (let i = ASTRES.length-1; i >= 0; i--){
+            const a = ASTRES[i];
+            if (a._x === undefined) continue;
+            const d = Math.hypot(mx - a._x, my - a._y);
+            if (d < Math.max(a._r + 8, 14)) return a;
+        }
+        return null;
+    }
+
+    // ==================== PANNEAU D'INFO ====================
+    function showInfo(a){
+        document.getElementById('infoContent').innerHTML = `
+    <h2>${a.nom}</h2>
+    <div class="type">${a.type}</div>
+    <div class="info-row"><span>🪨 Diamètre</span><span>${a.diametre}</span></div>
+    <div class="info-row"><span>☀️ Distance au Soleil</span><span>${a.distSoleil}</span></div>
+    <div class="info-row"><span>🔄 Rotation (jour)</span><span>${a.periodeRot}</span></div>
+    <div class="info-row"><span>🌍 Révolution (année)</span><span>${a.periodeOrbite}</span></div>
+    <div class="info-row"><span>🌙 Lunes</span><span>${a.lunes}</span></div>
+    <p class="description">${a.desc}</p>
+    <div class="fun-fact">${a.fun}</div>`;
+        document.getElementById('infoPanel').classList.add('open');
+    }
+    function closeInfo(){ document.getElementById('infoPanel').classList.remove('open'); selected = null; }
+
+    // ==================== CONTRÔLES ====================
+    document.getElementById('btnPause').onclick = function(){
+        paused = !paused;
+        this.textContent = paused ? '▶ Lecture' : '⏸ Pause';
+    };
+    document.getElementById('speedSlider').oninput = e => speedMult = +e.target.value;
+    document.getElementById('btnOrbits').onclick = function(){ showOrbits = !showOrbits; this.classList.toggle('active'); };
+    document.getElementById('btnLabels').onclick = function(){ showLabels = !showLabels; this.classList.toggle('active'); };
+    document.getElementById('btnScale').onclick = function(){
+        realisticScale = !realisticScale;
+        this.classList.toggle('active');
+        zoom = realisticScale ? .5 : 1; panX = panY = 0;
+    };
+
+    // ==================== QUIZ ÉDUCATIF ====================
+    let quizTarget = null, score = 0, answered = false;
+    const quizBox = document.getElementById('quizBox');
+
+    document.getElementById('btnQuiz').onclick = () => {
+        quizBox.classList.toggle('show');
+        if (quizBox.classList.contains('show')) nextQuiz();
+    };
+
+    function nextQuiz(){
+        const pool = ASTRES.filter(a => a.nom !== 'Soleil' && a !== quizTarget);
+        quizTarget = pool[Math.floor(Math.random()*pool.length)];
+        answered = false;
+        document.getElementById('quizFeedback').textContent = '';
+        const questions = [
+            `Clique sur la planète qui possède ${quizTarget.lunes === '0' ? 'aucune lune' : quizTarget.lunes + '.'}`,
+            `Trouve la planète dont l'année dure ${quizTarget.periodeOrbite}.`,
+            `Clique sur la planète avec ces caractéristiques : rotation de ${quizTarget.periodeRot} !`,
+            `Où se trouve la planète à ${quizTarget.distSoleil} du Soleil ?`,
+        ];
+        document.getElementById('quizQuestion').textContent = questions[Math.floor(Math.random()*questions.length)];
+        updateScore();
+    }
+
+    function checkQuizAnswer(a){
+        if (!quizBox.classList.contains('show') || !quizTarget || answered) return;
+        const fb = document.getElementById('quizFeedback');
+        if (a === quizTarget){
+            score++; answered = true;
+            fb.innerHTML = `✅ Bravo ! C'est bien ${a.nom} !`;
+            fb.style.color = '#81c784';
+            setTimeout(nextQuiz, 2000);
+        } else {
+            fb.innerHTML = `❌ Ce n'est pas ${a.nom}... Réessaie !`;
+            fb.style.color = '#e57373';
+        }
+        updateScore();
+    }
+    function updateScore(){ document.getElementById('quizScore').textContent = `(Score : ${score})`; }
+
+    // Fermer le panneau avec Échap
+    addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+</script>
+</body>
+</html>

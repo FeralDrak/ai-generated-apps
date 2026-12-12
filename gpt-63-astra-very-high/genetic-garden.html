@@ -1,0 +1,1731 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Genetic Garden · Le pré</title>
+<style>
+:root{color-scheme:dark;--milk:#fffbed;--gold:#ffdf91;--glass:rgba(22,42,38,.78);--line:rgba(255,249,218,.28);--pad:clamp(16px,2.4vw,40px);--slot:clamp(64px,5.7vw,87px)}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#aacfd0;color:var(--milk);font:15px/1.4 "Segoe UI",sans-serif;user-select:none;touch-action:none}
+button{color:inherit;font:inherit;background:none;border:none;padding:0;cursor:pointer;transition:background .16s,transform .16s,border-color .16s}
+button:hover{background-color:#fff2}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#world,#hud,#veil{position:absolute;inset:0;width:100%;height:100%}
+#world{cursor:crosshair;outline:none}
+#hud,#veil{pointer-events:none}
+#hud{transition:opacity .25s;text-shadow:0 1px 5px #152b2a88}
+#hud.hide{opacity:0}
+#hud.aiming *,#hud.hide *{pointer-events:none!important}
+#veil{background:linear-gradient(180deg,#0c212f48,transparent 23%,transparent 68%,#10221562),radial-gradient(ellipse at center,transparent 55%,#0a1a1b29)}
+button,#panel,#clock{pointer-events:auto}
+.glass{border:1px solid var(--line);box-shadow:0 4px 22px #14271c2e,inset 0 1px 1px #fff1;background:var(--glass);backdrop-filter:blur(16px) saturate(115%)}
+#brand{position:absolute;left:var(--pad);top:calc(var(--pad) - 5px);display:flex;align-items:center;gap:12px;filter:drop-shadow(0 2px 6px #152b2a61)}
+#brand svg{color:#ffebaf;width:51px;height:62px;stroke-width:1.8}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(27px,2.45vw,42px)/1.15 Georgia,serif;letter-spacing:-.04em}
+h1 i{font-weight:normal}
+#date{margin:5px 0 0 2px;font-size:14px;font-weight:500;display:flex;gap:10px;align-items:center}
+#date b{width:3px;height:3px;background:var(--gold);border-radius:50%}
+#top{position:absolute;right:var(--pad);top:var(--pad);display:flex;gap:10px;align-items:center}
+#clock,.round{border-radius:40px;height:46px;display:flex;align-items:center;justify-content:center}
+#clock{padding:0 7px 0 15px;gap:5px;font-weight:600;letter-spacing:.03em}
+#clock .sun{color:var(--gold);margin-right:3px}
+#time{font-variant-numeric:tabular-nums;font-size:16px}
+#clock:after{content:'';display:none}
+.divider{height:20px;width:1px;background:var(--line);margin:0 4px 0 9px}
+#clock button{height:34px;display:flex;align-items:center;justify-content:center;border-radius:20px;gap:3px}
+#clock button svg{width:18px;height:18px}
+#pause{width:31px}
+#speed{min-width:49px;padding:0 5px;font-size:15px}
+.round{width:46px}
+.round:hover,.glass:hover:is(button){background-color:#253f36f2;border-color:#fff9}
+.round svg{width:21px;height:21px}
+#compass{position:absolute;top:calc(var(--pad) - 4px);left:50%;width:242px;transform:translateX(-50%);filter:drop-shadow(0px 1px 3px #001c29a6)}
+#sight{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:15px;height:15px;border:1.6px solid #fffef4;border-radius:50%;box-shadow:0 1px 4px #1529188c,inset 0 0 3px #162b148c;display:grid;place-items:center}
+#sight:after{content:'';width:3px;height:3px;background:white;border-radius:50%}
+#sight.focus{border-color:var(--gold);transform:translate(-50%,-50%) scale(1.3)}
+#dock{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);text-align:center}
+#tools{display:flex;gap:10px}
+.slot{height:var(--slot);width:var(--slot);position:relative;display:grid;place-items:center;border-radius:17px;border-color:#fff6;background:linear-gradient(140deg,#2c433dcf,#112622d9);backdrop-filter:blur(10px)}
+.slot .art{width:76%;height:76%;margin:7% 0 0 6%;filter:drop-shadow(0 3px 3px #0f18185e);stroke-width:1.6;stroke:#372e26}
+.slot span{position:absolute;top:5px;left:9px;font-size:12px;color:#fffb;font-weight:600}
+.slot:hover{transform:translateY(-3px)}
+.slot.active{background:linear-gradient(140deg,#656742d9,#354633e8);border-color:#ffe39c;box-shadow:0 0 0 1.5px #ffdf91,0 0 22px #ffcc5769,inset 0 0 12px #f4cf6755}
+.slot.active span{color:var(--gold)}
+#tooltitle{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:600;font-size:16px;letter-spacing:.02em;margin-bottom:14px;text-shadow:0 1px 4px #09291e,0 1px 12px #091c12,0 0 20px #021b0c}
+#tooltitle:before,#tooltitle:after{content:'';width:42px;height:1px;background:linear-gradient(to right,transparent,#fffad5d9);box-shadow:0 1px 4px #0001}
+#tooltitle:after{transform:rotate(180deg)}
+#keys{position:absolute;bottom:var(--pad);left:var(--pad);font-size:13px;font-weight:500;display:grid;gap:8px;text-shadow:0 1px 3px #000,0 1px 12px #06190c}
+#keys div{display:flex;gap:8px;align-items:center}
+kbd{font:600 11px/20px "Segoe UI",sans-serif;text-align:center;height:22px;min-width:22px;padding:0 4px;border:1px solid #fffc;border-radius:5px;box-shadow:0 2px 3px #0a251829;background:#13291f52}
+#keys kbd+kbd{margin-left:-5px}
+#keys svg{width:22px;height:22px}
+#mapbtn{position:absolute;bottom:var(--pad);right:var(--pad);width:clamp(116px,10.4vw,158px);aspect-ratio:1;border-radius:50%;padding:5px;border-color:#fff9;background:#122e28b8}
+#mini{width:100%;height:100%;display:block;border-radius:50%;border:1px solid #ffeac9a3}
+#hint,#toast{position:absolute;left:50%;transform:translateX(-50%);font-size:14px;font-weight:500;padding:8px 15px;border-radius:22px;max-width:90vw;text-align:center}
+#hint{top:calc(50% + 24px)}
+#toast{bottom:calc(var(--pad) + var(--slot) + 60px);opacity:0;transition:opacity .3s}
+#toast.show{opacity:1}
+#panel{position:absolute;top:calc(var(--pad) + 64px);right:var(--pad);max-height:calc(100% - var(--pad)*2 - 64px);width:min(360px,calc(100% - var(--pad)*2));padding:24px;border-radius:23px;background:rgba(18,39,35,.93);overflow:auto;scrollbar-width:thin;scrollbar-color:#fff5 transparent;box-shadow:0 12px 50px #1227294d;touch-action:pan-y}
+[hidden]{display:none!important}
+#panel h2{font:normal 29px/1.15 Georgia,serif;letter-spacing:-.02em;margin:4px 26px 8px 0}
+#panel h3,.kicker{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+#panel h3{margin:20px 0 9px}
+#panel p{font-size:14px;color:#edeee1ca;margin-top:8px}
+#panel .note{font-size:13px}
+#close{position:absolute;top:16px;right:16px;border-radius:50%;background:#fff1;padding:6px}
+#close svg{height:18px;width:18px}
+#panel .row{padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;border-bottom:1px solid #fdfde11e}
+.row span{color:#e8f1dedb}
+.row strong{font-weight:600;text-align:right}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;box-shadow:0 0 0 1px #fff6}
+.btn,.choice{padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:500}
+.btn{margin-top:12px;width:100%;color:#fff2ce;background:#ffffff09}
+.btn:hover,.choice:hover,.choice.on{background:#ffde9130;border-color:var(--gold)}
+.selects{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{display:flex;gap:7px;align-items:center;text-align:left;padding:9px;font-size:13px}
+.choice .swatch{flex:none;margin:0}
+.flow{display:flex;gap:6px;flex-wrap:wrap}
+.flow button{width:auto;flex:auto;padding:8px;margin-top:4px}
+.life{height:5px;background:#fff2;border-radius:3px;margin-top:14px;overflow:hidden}
+.life div{height:100%;background:#e5cc88}
+#bigmap{width:100%;border-radius:12px;display:block;margin:12px 0}
+#panel .hot{color:var(--gold)}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;background:#1a352f;text-align:center;padding:30px}
+#touch{display:none}
+@media(max-width:980px){#keys{font-size:12px}#tools{gap:7px}#compass{width:160px}#clock,.round{height:40px}.round{width:40px}#top{gap:6px}#brand svg{width:40px}#brand{gap:8px}#panel{z-index:5}}
+@media(max-width:840px){#compass,#keys{display:none}#mapbtn{width:98px}#top{top:16px}#brand{top:8px}#date{font-size:12px}}
+@media(max-width:650px),(max-height:500px){:root{--pad:12px;--slot:min(16.7vw,60px)}h1{font-size:22px}#brand svg,#compass,#keys{display:none}#date{font-size:12px;margin:2px 0}#brand{top:12px}#top{gap:5px;top:12px}#clock{font-size:12px;gap:1px;padding:0 3px 0 7px}#clock,.round{height:35px}.round{width:35px}#time,#speed{font-size:12px}#speed{min-width:32px}#clock .sun{width:17px;margin-right:1px}#clock #speed svg{width:14px}#clock .divider{margin:0 2px}#mapbtn{top:60px;width:77px;bottom:auto}#panel{top:58px;max-height:calc(100% - 70px)}#tooltitle{margin-bottom:10px;font-size:14px}.slot{border-radius:14px}.slot span{font-size:10px;left:6px;top:3px}}
+@media(pointer:coarse){#touch{display:block;position:absolute;bottom:calc(var(--slot) + 68px);left:24px;width:94px;height:94px;background:#fff1;border:1px solid #fff6;border-radius:50%}#touch span{display:block;background:#fffc;width:34px;height:34px;border-radius:50%;margin:auto}#keys{display:none}}
+@media(max-width:390px){#sound{display:none}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="Le pré en trois dimensions"></canvas>
+<div id="veil"></div>
+<div id="hud">
+ <div id="brand">
+  <svg viewBox="0 0 54 68" aria-hidden="true">
+   <path d="M25 63C26 43 26 26 41 8M27 48C25 37 15 37 9 27M30 33C30 26 40 27 46 21M28 42C21 30 33 20 24 6M26 56C29 48 41 49 46 37"/>
+   <path fill="currentColor" stroke="none" d="M28 30Q11 20 23 1Q33 14 28 30M29 32Q37 17 51 18Q44 32 29 32M26 46Q8 48 3 24Q22 26 26 46M26 57Q31 39 52 35Q45 57 26 57"/>
+   <path stroke="#75784c" stroke-width="1.25" d="M26 27Q22 18 23 10M32 29L44 22M22 43L10 31M31 53L45 41"/>
+   <path fill="currentColor" stroke="none" d="M42 1L43.7 6.1L49 8L43.7 9.6L42 15L40.2 9.6L35 8L40.2 6.1Z"/><circle cx="10" cy="15" r="1.5"/>
+  </svg>
+  <div><h1>Genetic <i>Garden</i></h1><div id="date"><span id="day">Jour 1</span><b></b><span id="season">Printemps</span></div></div>
+ </div>
+ <canvas id="compass" width="484" height="100"></canvas>
+ <div id="top">
+  <div id="clock" class="glass"><svg class="sun" viewBox="0 0 24 24"><g id="sunicon"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6.2 6.2M17.8 17.8L20 20M4 20L6.2 17.8M17.8 6.2L20 4"/></g><path id="moonicon" fill="currentColor" d="M21 15A9.5 9.5 0 019 3A9.5 9.5 0 0021 15Z" style="display:none"/></svg>
+   <span id="time">09:00</span><i class="divider"></i>
+   <button id="pause" aria-label="Pause" title="Pause (Espace)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4H10V20H6ZM15 4H19V20H15Z"/></svg></button>
+   <button id="speed" title="Vitesse du temps (T)" aria-label="Accélérer le temps"><span>1×</span><svg viewBox="0 0 24 24" stroke-width="2.5"><path d="M5 6L11 12L5 18M13 6L19 12L13 18"/></svg></button>
+  </div>
+  <button class="round glass" id="sound" title="Ambiance sonore (M)" aria-label="Ambiance sonore" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 9L22 15M22 9L16 15"/></svg></button>
+  <button class="round glass" id="help" title="Guide (H)" aria-label="Guide"><svg viewBox="0 0 24 24"><path d="M7.5 8A4.55 4.55 0 0 1 12 4C17 4 18 9 15 11L13 12.5Q12 13 12 15M12 19.5V20" stroke-width="2.35"/></svg></button>
+ </div>
+ <div id="sight"></div><div id="hint" class="glass" hidden></div>
+ <div id="keys">
+  <div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> Se déplacer</div>
+  <div><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6V10"/></svg> Glisser pour regarder</div>
+  <div><kbd>F</kbd> Mode FPS</div>
+ </div>
+ <button id="touch" aria-label="Marcher"><span></span></button>
+ <div id="dock">
+  <div id="tooltitle">Loupe</div>
+  <div id="tools" role="toolbar" aria-label="Outils du jardin">
+   <button class="slot glass active" title="Loupe (1)" aria-label="Loupe"><span>1</span>
+    <svg class="art" viewBox="0 0 64 64">
+     <defs><linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#dffffb"/><stop offset="1" stop-color="#559eac"/></linearGradient><linearGradient id="gold" x2="0.4" y2="1"><stop stop-color="#fff5bb"/><stop offset=".5" stop-color="#e4a95c"/><stop offset="1" stop-color="#aa692d"/></linearGradient></defs>
+     <path fill="#9c532d" d="M34 40L42 33L59 50Q64 56 56 60Q53 62 50 58Z"/><path stroke="#ebac6c" stroke-width="3" d="M44 40L57 53"/>
+     <path fill="url(#gold)" d="M33 40L41 32L48 39L39 48Z"/><circle cx="25" cy="24" r="20.5" fill="url(#gold)"/><circle cx="25" cy="24" r="16" fill="url(#glass)"/>
+     <path stroke="#fafff5" stroke-width="3.3" d="M13 23Q14 15 23 12"/><path stroke="#dcfff6" d="M33 33L36 29"/>
+    </svg>
+   </button>
+   <button class="slot glass" title="Analyse ADN (2)" aria-label="Analyse ADN"><span>2</span>
+    <svg class="art" viewBox="0 0 64 64">
+     <g transform="rotate(39 32 32)" stroke-width="2.5"><path stroke="#f5eee6" d="M21 7H43M23 14H41M27 21H37M23 43H41M21 50H43M20 57H44"/>
+     <path stroke="#694691" stroke-width="7" d="M19 3C18 32 46 29 45 60"/><path stroke="#dba8ff" stroke-width="4.5" d="M19 3C18 32 46 29 45 60"/>
+     <path stroke="#36696c" stroke-width="7" d="M45 3C46 32 18 29 19 60"/><path stroke="#8feddf" stroke-width="4.5" d="M45 3C46 32 18 29 19 60"/></g>
+    </svg>
+   </button>
+   <button class="slot glass" title="Semences (3)" aria-label="Semences"><span>3</span>
+    <svg class="art" viewBox="0 0 64 64">
+     <path fill="#91522b" d="M4 49Q8 42 17 43L24 40L32 43Q39 40 45 45Q55 44 59 53Q33 61 4 53Z"/><path stroke="#f1b666" stroke-width="3" d="M12 48L19 47M40 46L47 49M25 50L28 50"/>
+     <path fill="#72ae4d" d="M28 34Q8 36 4 13Q26 10 31 30Z"/><path fill="#acd967" d="M32 29Q30 8 58 4Q58 29 32 29Z"/>
+     <path stroke="#466d34" stroke-width="4.5" d="M31 44Q25 32 48 14M30 36L14 21"/><path stroke="#c2e87a" stroke-width="2" d="M31 44Q25 32 48 14M30 36L14 21"/>
+    </svg>
+   </button>
+   <button class="slot glass" title="Arrosoir (4)" aria-label="Arrosoir"><span>4</span>
+    <svg class="art" viewBox="0 0 64 64">
+     <g transform="rotate(-12 33 34)"><path stroke="#82c7cd" stroke-width="4" d="M41 25Q59 13 60 28T47 44M23 25Q14 4 32 6Q43 7 39 24"/>
+     <path fill="#76b6c4" d="M24 39L6 17L2 21L21 50ZM22 23H51V52Q38 58 22 52Z"/>
+     <ellipse cx="36.5" cy="23" rx="15" ry="4" fill="#326973" stroke="#c3e2dd" stroke-width="2"/>
+     <path fill="url(#gold)" d="M0 24L-1 18L6 12L11 18Z"/><path stroke="#bce3de" stroke-width="3" d="M28 31V48M24 49Q37 53 48 49"/></g>
+     <path stroke="#afebff" stroke-width="2.5" d="M4 35L3 38M8 40L7 44M13 45L12 49"/>
+    </svg>
+   </button>
+   <button class="slot glass" title="Pinceau à pollen (5)" aria-label="Pinceau à pollen"><span>5</span>
+    <svg class="art" viewBox="0 0 64 64">
+     <path fill="#c77c46" d="M26 29Q53 1 58 4Q64 7 35 37Z"/><path stroke="#ffce88" stroke-width="2" d="M35 26L56 6"/>
+     <path fill="url(#gold)" d="M17 37L28 23L40 34L26 45Z"/><path stroke="#815329" d="M26 27L36 36"/>
+     <path fill="#fff3c6" d="M4 54C15 53 4 37 21 34L30 43Q28 58 4 54Z"/><path fill="#f3a836" stroke="none" d="M6 53Q12 50 12 44Q18 49 24 51Q17 55 6 53"/>
+     <path fill="#ffe193" stroke="none" d="M12 12L14 19L21 21L14 23L12 30L10 23L3 21L10 19ZM41 43L43 50L49 52L43 54L41 61L39 54L33 52L39 50Z"/>
+    </svg>
+   </button>
+  </div>
+ </div>
+ <div id="toast" class="glass" role="status"></div>
+ <button id="mapbtn" class="glass" title="Carte du pré (C)" aria-label="Carte du pré"><canvas id="mini" width="340" height="340"></canvas></button>
+ <aside id="panel" class="glass" hidden><button id="close" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button><div id="content"></div></aside>
+</div>
+<div id="fatal" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function fatal(s){$('fatal').hidden=false;$('fatal').textContent=s}
+window.addEventListener('error',e=>fatal(e.message));
+
+// Coordonnées en mètres, temps biologique en jours.
+const {sin,cos,sqrt,pow,abs,PI,floor,round,min,max,hypot}=Math, TAU=2*PI;
+const clamp=(v,l=0,h=1)=>max(l,min(h,v)),mix=(a,b,t)=>a+(b-a)*t;
+function smooth(l,h,x){let k=clamp((x-l)/(h-l));return k*k*(3-2*k)}
+function random(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+const rnd=random(319788),pick=(list,r=rnd)=>list[floor(r()*list.length)];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,n)=>[a[0]*n,a[1]*n,a[2]*n],along=(a,b,n)=>[a[0]+b[0]*n,a[1]+b[1]*n,a[2]+b[2]*n],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(hypot(...a)||1)),lerp=(a,b,t)=>along(a,sub(b,a),t),up=[0,1,0];
+const dir=(a,h=0)=>[cos(a),h,sin(a)],basis=n=>{let u=unit(cross(n,abs(n[1])<.95?up:[0,0,1]));return [u,cross(n,u)]};
+const rgb=n=>[(n>>16)/255,(n>>8&255)/255,(n&255)/255];
+const colorCSS=c=>'rgb('+c.map(v=>clamp(round(v*255),0,255)).join(',')+')';
+function hsl(h,s,l){let t=l<.5?l*(1+s):l+s-l*s,b=2*l-t;return [0,240,120].map(v=>{v=(v+h+840)%360;return mix(b,t,clamp(min(v/60,(240-v)/60)))})}
+function terrain(x,z){
+ return (.53*sin(x*.195+z*.073)+.48*cos(z*.224-x*.108)+.16*sin(x*.45+z*.31)+.14*cos(x*.55-z*.32)-.62)*smooth(1,13,hypot(x,z))+.028*sin(2*x+z*.76)+.038*sin(z*.94+x*.6)+.42*smooth(10,32,hypot(x,z));
+}
+const pathX=z=>1+2.55*sin(.291*z+1)+2.25*sin(z*.107+.12);
+const pathW=z=>.79+.1*sin(z*.38)+.08*cos(z*1.14);
+const pathDist=(x,z)=>abs(x-pathX(z))-pathW(z)+.055*sin(z*5.4+x*6)+.043*sin(13*x-6*z);
+const cam={x:0,z:0,y:1.55,yaw:0,pitch:-.098,fov:1.115,aspect:1};
+let day=0,speed=1,paused=false,season=0,windTime=0,dirtyShadow=true,mapDirty=true;
+
+// Une paire d'allèles par locus. Les bornes définissent aussi l'amplitude des mutations.
+const flowerGenes={
+ height:['Hauteur',.4,1.65],width:['Épaisseur',.006,.023],hue:['Teinte',0,360],sat:['Saturation',0,1],light:['Clarté',.46,.97],count:['Pétales',4,19],size:['Corolle',.065,.205],shape:['Découpe',.18,.85],cup:['Courbure',-.25,.76],pattern:['Motif',0,3],bend:['Flexion',.04,.26],leaf:['Feuilles',3,10],life:['Longévité',8,20]
+};
+const treeGenes={
+ height:['Longueur',1.65,3.55],width:['Épaisseur',.22,.6],hue:['Teinte',0,360],sat:['Saturation',.38,.86],light:['Clarté',.30,.82],angle:['Inclinaison',.46,1.18],fork:['Ramifications',2,3],span:['Envergure',.65,1.55],taper:['Conicité',.58,.81],bend:['Flexion',.05,.29],leaf:['Feuillage',.7,1.45],life:['Longévité',65,135]
+};
+const species=[
+ ['Cosmos',1.24,.012,341,.87,.685,8,.164,.62,.20,1,.14,6,14],
+ ['Marguerite',.89,.009,48,.43,.965,15,.122,.25,.085,0,.158,6,12],
+ ['Bouton d’or',.65,.008,43,.99,.54,6,.086,.68,.44,0,.118,5,11],
+ ['Aster',1.03,.011,259,.84,.715,11,.112,.35,.27,2,.17,7,14],
+ ['Coquelicot',1.06,.009,5,.9,.57,5,.15,.78,.42,3,.18,5,10],
+ ['Bleuet',.82,.009,218,.94,.675,9,.093,.37,.42,1,.11,6,15],
+ ['Cerisier',2.45,.40,343,.75,.765,.88,2.52,1.15,.72,.21,1.14,98],
+ ['Chêne',2.86,.51,90,.63,.403,.84,2.4,1.19,.735,.20,1.23,126],
+ ['Érable',2.71,.345,73,.71,.467,.73,2.3,.96,.72,.15,.98,91],
+ ['Érable roux',2.32,.37,22,.86,.54,.79,2.43,1.03,.71,.19,1,92]
+];
+const schema=tree=>tree?treeGenes:flowerGenes;
+const integer=k=>k==='pattern'||k==='count';
+function limitGene(k,v,def){
+ const [name,a,b]=def[k];
+ if(k==='hue')return (v+360)%360;
+ return clamp(integer(k)?round(v):v,a,b)
+}
+function founder(i,r=rnd,strength=1){
+ const def=schema(i>=6),d={};
+ Object.keys(def).forEach((k,j)=>{
+  let base=species[i][j+1],range=def[k][2]-def[k][1],amp=k==='hue'?9:k==='pattern'?0:k==='light'?.04:range*.095;
+  let v=base+strength*(r()*2-1)*amp;
+  d[k]=[-1,1].map(s=>limitGene(k,v+s*r()*amp*.55*strength,def));
+ });
+ return d
+}
+function express(d){
+ let g={};
+ for(let k in d){
+  let [a,b]=d[k],v=(a+b)*.5;
+  if(k==='hue'&&abs(a-b)>180)v=(v+180)%360;
+  if(k==='pattern')v=a;
+  g[k]=integer(k)?round(v):v
+ }
+ return g
+}
+function geneticColor(g){return hsl(g.hue,g.sat,g.light)}
+function signature(d){
+ let h=0x811c9dc5;
+ for(let k in d)for(let v of d[k])h=Math.imul(h^round(v*100000),16777619);
+ return (h>>>0).toString(16).padStart(8,'0').toUpperCase()
+}
+function mutate(d,def,r,branch){
+ let k=branch?pick(['hue','width','angle','hue','height','bend','taper','span','leaf','fork','light'],r):pick(Object.keys(def),r),i=r()<.5?0:1;
+ let v=d[k][i],a=def[k][1],b=def[k][2],step=(b-a)*(.1+r()*.26);
+ if(integer(k))step=max(1,round(step));
+ let sign=r()<.5?1:-1;
+ if(k!=='hue'&&(v+sign*step>b||v+sign*step<a))sign*=-1;
+ d[k][i]=limitGene(k,v+sign*step,def);
+ return k
+}
+function inherit(parent,r){
+ const dna=inheritExact(parent);
+ return {dna,mutation:r()<.175?mutate(dna,treeGenes,r,true):null}
+}
+function mate(a,b,r=rnd){
+ const d={},def=schema(a.tree);
+ let ia=r()<.5?0:1,ib=r()<.5?0:1;
+ for(const k in def){
+  if(r()<.32)ia=1-ia;
+  if(r()<.32)ib=1-ib;
+  d[k]=[a.dna[k][ia],b.dna[k][ib]]
+ }
+ let mutation=r()<.13?mutate(d,def,r,false):null;
+ return {dna:d,kind:r()<.5?a.kind:b.kind,generation:max(a.generation,b.generation)+1,parents:[a.label,b.label],mutation}
+}
+const trees=[],flowers=[],cells=new Map();
+let serial=0,births=0,deaths=0;
+function cellAt(x,z){
+ const a=floor(x/5),b=floor(z/5),key=a+':'+b;
+ if(!cells.has(key))cells.set(key,{x:a*5+2.5,z:b*5+2.5,list:[],dirty:true,lod:-1});
+ return cells.get(key)
+}
+function plant(x,z,seed,age=0){
+ const {kind,dna=founder(kind),generation=1,parents=null,mutation=null}=seed;
+ const g=express(dna),p={id:++serial,tree:kind>=6,kind,dna,g,parents,generation,mutation,age:age*g.life,water:0,seed:floor(rnd()*2147483647),x,z,y:terrain(x,z),color:geneticColor(g),next:0};
+ p.name=species[kind][0]+(parents?' hybride':'');
+ p.base=[x,p.y,z];p.next=p.age+rnd()*(p.tree?25:5);
+ if(p.tree){makeTree(p);trees.push(p);dirtyShadow=true}
+ else{p.cell=cellAt(x,z);p.cell.list.push(p);p.cell.dirty=true;flowers.push(p)}
+ if(parents)births++;
+ mapDirty=true;
+ return p
+}
+const stage=p=>clamp(p.age/p.g.life);
+const mature=p=>stage(p)>=(p.tree?.27:.22)&&stage(p)<.88;
+const stateName=p=>['Germination','Croissance',p.tree?'Adulte':'Floraison',p.tree?'Déclin':'Flétrissement'][stage(p)<.035?0:stage(p)<(p.tree?.27:.22)?1:stage(p)<.88?2:3];
+function gameteSource(p,seg){
+ return {id:p.id,kind:p.kind,tree:p.tree,dna:seg?seg.dna:p.dna,generation:p.generation,label:'#'+p.id+(seg?' · T'+seg.id:'')}
+}
+// Les coordonnées des extrémités sont des articulations partagées. Chaque lien a son propre génome.
+function makeTree(p){
+ const r=random(p.seed),segs=p.segs=[],origin=[0,-.08,0],phase=r()*TAU;
+ function branch(prev,depth,az,tilt,thickness){
+  const {dna,mutation}=prev?inherit(prev.dna,r):{dna:inheritExact(p.dna),mutation:null};
+  const g=express(dna),start=prev?prev.end:origin;
+  let len=g.height*pow(.745,depth)*(.87+.25*r());
+  const u=[cos(az)*sin(tilt)*g.span,cos(tilt),sin(az)*sin(tilt)*g.span];
+  let end=along(start,u,len);
+  const mid=along(lerp(start,end,.51),dir(az+1.57),len*g.bend*1.41*(r()-.5));
+  mid[1]-=len*g.bend*sin(tilt)*.32;
+  const radius=prev?thickness*g.width/prev.g.width:g.width;
+  const seg={id:segs.length+1,prev,depth,dna,mutation,g,start,mid,end,az,radius,tip:radius*g.taper,children:[],from:prev?prev.until:0};
+  seg.until=seg.from+(.071-depth*.009)*(.92+.16*r());
+  if(prev)prev.children.push(seg);
+  segs.push(seg);
+  if(depth===4)return;
+  let n=depth===0?4:depth===1?3:(r()<g.fork-2&&depth<3?3:2);
+  const rot=depth?az+r()-.5:phase;
+  for(let i=0;i<n;i++){
+   let ang=rot+TAU*i/n+(r()-.5)*.64;
+   let t=i===0?max(.15,tilt*.67+r()*.21):g.angle*(.65+r()*.55)+tilt*.39;
+   if(depth===0&&i!==0)t*=1.08;
+   branch(seg,depth+1,ang,min(t,1.76),seg.tip*(i===0?.89:.52+.27*r()))
+  }
+ }
+ branch(null,0,phase,.055+r()*.15,0);
+ p.joints=new Float32Array((segs.length+1)*4);
+ updateJoints(p)
+}
+function inheritExact(dna){let d={};for(let k in dna)d[k]=dna[k].slice();return d}
+function updateJoints(p){
+ let t=stage(p),a=p.joints,taper=(.23+.77*smooth(0,.35,t))*(1-smooth(.97,1,t)*.86);
+ a.set([0,-.08,0,taper]);
+ for(let s of p.segs){
+  let b=s.prev?s.prev.b:[0,-.08,0],v=smooth(s.from,s.until,t);
+  s.a=b;s.b=along(b,sub(s.end,s.start),v);
+  s.amount=v;s.r=s.radius*taper*v;
+  const k=4*s.id;
+  a[k]=s.b[0];a[k+1]=s.b[1];a[k+2]=s.b[2];a[k+3]=v*taper;
+ }
+}
+function vacant(x,z,tree){
+ if(max(abs(x),abs(z))>49.8||pathDist(x,z)<.06)return false;
+ if(trees.some(t=>(t.x-x)**2+(t.z-z)**2<(tree?20:.44)))return false;
+ if(!tree)return !cellAt(x,z).list.some(f=>(x-f.x)**2+(z-f.z)**2<.041);
+ return true
+}
+function propagate(p,list){
+ let tree=p.tree,goal=tree?68:6650;
+ if(list.length>goal*1.17||rnd()>clamp(1.3-(list.length/goal-.75)*3.2,.09,1))return;
+ let other=null,dist=Infinity;
+ for(let i=0;i<(tree?12:110);i++){
+  let b=pick(list);
+  if(p===b||!mature(b))continue;
+  const d=(b.x-p.x)**2+(b.z-p.z)**2;
+  if(d<dist){other=b;dist=d}
+ }
+ if(!other)return;
+ for(let i=0;i<7;i++){
+  const a=TAU*rnd(),l=tree?5+rnd()*14:.32+pow(rnd(),2)*6;
+  let x=p.x+cos(a)*l,z=p.z+sin(a)*l;
+  if(!vacant(x,z,tree))continue;
+  let source=q=>gameteSource(q,tree?pick(q.segs.filter(s=>!s.children.length&&s.amount>.98)):null);
+  return plant(x,z,mate(source(p),source(other)))
+ }
+}
+function simulate(dt){
+ day+=dt;
+ let newSeason=floor((day+.375)/7)%4;if(newSeason!==season){season=newSeason;mapDirty=true}
+ for(let list of [trees,flowers]){
+  for(let i=list.length-1;i>=0;i--){
+   let p=list[i],old=stage(p);
+   let bonus=min(dt,p.water);p.water=old<(p.tree?.27:.23)?p.water-bonus:0;
+   p.age+=dt+bonus*3;
+   let t=stage(p);
+   if(t>=1){
+    list.splice(i,1);deaths++;p.dead=true;
+    if(p.tree){dispose(p.mesh);dirtyShadow=true}
+    else{p.cell.list.splice(p.cell.list.indexOf(p),1);p.cell.dirty=true}
+    mapDirty=true;continue
+   }
+   if(p.tree&&(old<.35||t>.88)){updateJoints(p);dirtyShadow=true}
+   if(!p.tree&&(old<.24||t>.85)){
+    const c=p.cell,step=c.lod===0?160:c.lod===1?72:22;
+    if(floor(old*step)!==floor(t*step))c.dirty=true
+   }
+   if(p.age>=p.next&&mature(p)){
+    propagate(p,list);p.next=p.age+(p.tree?18:3.75)*(.6+rnd()*.8)
+   }
+  }
+ }
+}
+
+
+// Rendu WebGL 2. Couleurs des volumes et courbures calculées à la construction.
+const canvas=$('world'),gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
+if(!gl)throw new Error('Ce pré nécessite WebGL 2. Vérifiez que l’accélération graphique est active dans le navigateur.');
+function program(vertex,fragment){
+ let p=gl.createProgram();
+ for(let [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+  let s=gl.createShader(type);
+  gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  gl.attachShader(p,s);gl.deleteShader(s)
+ }
+ gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ return {p,uniforms:new Map()}
+}
+let current;
+function use(prog){current=prog;gl.useProgram(prog.p)}
+function loc(k){
+ if(!current.uniforms.has(k))current.uniforms.set(k,gl.getUniformLocation(current.p,k));
+ return current.uniforms.get(k)
+}
+const vec=(k,v)=>gl.uniform3fv(loc(k),v),val=(k,v)=>gl.uniform1f(loc(k),v),tex=(k,v)=>gl.uniform1i(loc(k),v);
+const frameGL='uniform vec3 eye,front,rightV,topV,lightPos,lightX,lightY,lightZ,sun;uniform float clockTime,daylight,dusk,aspect,focal,autumn,winter;';
+const shapeVS=frameGL+String.raw`
+layout(location=0) in vec3 point;
+layout(location=1) in vec3 color;
+layout(location=2) in vec3 meta;
+layout(location=3) in vec2 uv;
+uniform vec3 root;
+uniform vec4 joints[128];
+uniform float wilt;
+out vec3 worldPos, tint, shadow;
+out vec2 st;
+flat out int kind;
+void main(){
+ vec3 p=point;
+ kind=int(meta.y+.5);
+ st=uv;
+ tint=color;
+ if(meta.z>=0.){
+   vec4 joint=joints[int(meta.z)];
+   if(kind==3 && uv.y>0.)joint=mix(joint,joints[int(uv.x)],uv.y);
+   if(kind==4||kind==5){
+    joint.w*=1.-wilt;
+    tint=mix(tint,vec3(.69,.33,.13),wilt);
+   }
+   p=root+joint.xyz+p*joint.w;
+ }
+ float breeze=sin(1.6*clockTime+.86*p.z+.54*p.x)+.43*sin(2.6*clockTime+1.85*p.x-.9*p.z);
+ p.xz+=meta.x*vec2(.14+breeze*.54,.32*breeze);
+ worldPos=p;
+ vec3 l=p-lightPos;
+ shadow=.5+vec3(dot(l,lightX),dot(l,lightY),dot(l,lightZ));
+ #ifdef DEPTH
+ gl_Position=vec4(shadow*2.-1.,1.);
+ #else
+ vec3 rel=p-eye;
+ float z=dot(rel,front);
+ gl_Position=vec4(dot(rel,rightV)*focal/aspect,dot(rel,topV)*focal,z*1.00019-.07,z);
+ #endif
+}`;
+const shapeFS=frameGL+String.raw`
+in vec3 worldPos,tint,shadow;
+in vec2 st;
+flat in int kind;
+uniform sampler2D leaves;
+#ifndef DEPTH
+uniform highp sampler2DShadow depthMap;
+uniform sampler2D noiseMap;
+out vec4 fragColor;
+float shade(){
+ vec3 c=shadow;
+ vec2 edge=abs(c.xy-.5);
+ if(max(edge.x,edge.y)>.499)return 1.;
+ float fade=smoothstep(.39,.5,max(edge.x,edge.y));
+ c.z-=kind==4||kind==5?.0018:.00072;
+ vec2 px=vec2(.00039,0.);
+ float s=texture(depthMap,c)*.2;
+ s+=.2*texture(depthMap,c+px.xyy)+.2*texture(depthMap,c-px.xyy);
+ s+=.2*texture(depthMap,c+px.yxy)+.2*texture(depthMap,c-px.yxy);
+ return mix(s,1.,fade);
+}
+#endif
+void main(){
+ float pattern=1.;
+ if(kind==4){
+  vec4 leaf=texture(leaves,st);
+  if(leaf.a<.45)discard;
+  pattern=leaf.r+.1;
+ }
+ #ifndef DEPTH
+ vec3 delta=worldPos-eye;
+ float dist=length(delta);
+ vec3 ray=delta/dist;
+ float glare=max(0.,dot(ray,sun));
+ vec3 c=tint*pattern;
+ float visibility=1.;
+ if(kind==0||kind==1||kind==4||kind==5){
+  float t=kind==0||kind==1?.5:.84;
+  c=mix(c,vec3(c.g*1.37,c.g*.79,c.b*.68),autumn*t);
+  c=mix(c,vec3(.72,.79,.8)*(.57+c.g*.7),winter*t);
+ }
+ if(kind==0||kind==8){
+  float detail=texture(noiseMap,worldPos.xz*.19).r-.5;
+  float large=texture(noiseMap,worldPos.xz*.012).r-.5;
+  c*=1.+detail*.093+large*.14;
+ }
+ if(kind==3){
+  float bark=texture(noiseMap,worldPos.xz*.24+worldPos.yy*.006).r;
+  c*=.81+bark*.37;
+ }
+ if(kind!=6 && kind!=7){
+  visibility=shade();
+  float strength=kind==2?.59:kind==4||kind==5?.6:1.;
+  c*=mix(vec3(1.),vec3(.52,.67,.825),strength*(1.-visibility));
+  c+=vec3(.094,.075,.025)*pow(glare,4.)*visibility*daylight;
+ }
+ vec3 warm=vec3(1.05,1.,.945);
+ vec3 night=vec3(.255,.39,.61);
+ vec3 lighting=mix(night,warm,daylight)+dusk*vec3(.24,.01,-.084);
+ c*=lighting;
+ float fog=kind==6?0.:1.-exp(-.009*dist-.00018*dist*dist);
+ vec3 mist=mix(vec3(.18,.28,.435),vec3(.728,.852,.867),daylight);
+ mist+=dusk*vec3(.33,.077,.016);
+ mist+=pow(glare,5.)*vec3(.23,.135,.054)*daylight;
+ c=mix(c,mist,clamp(fog,0.,.976));
+ c+=vec3(.21,.132,.065)*pow(glare,16.)*(.6*daylight+dusk)*smoothstep(3.,35.,dist);
+ if(kind==7)c=tint;
+ fragColor=vec4(c,1.);
+ #endif
+}`;
+const sceneProg=program(shapeVS,shapeFS),shadowProg=program('#define DEPTH\n'+shapeVS,'#define DEPTH\n'+shapeFS);
+const skyProg=program(String.raw`
+out vec2 pos;
+void main(){
+ pos=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+ gl_Position=vec4(pos,1.,1.);
+}`,frameGL+String.raw`
+in vec2 pos;
+out vec4 fragColor;
+uniform sampler2D noiseMap;
+float n(vec2 p){return texture(noiseMap,p/256.).x;}
+float cloud(vec2 q){
+ return .52*n(q)+.253*n(q*2.15)+.132*n(q*4.4)+.065*n(q*8.9)+.03*n(q*20.);
+}
+void main(){
+ vec3 ray=normalize(front+rightV*pos.x*aspect/focal+topV*pos.y/focal);
+ float h=max(0.,ray.y);
+ float glow=max(0.,dot(ray,sun));
+ vec3 day=mix(vec3(1.,.965,.821),vec3(.16,.595,.885),pow(smoothstep(-.05,.64,h),.55));
+ vec3 night=mix(vec3(.24,.344,.49),vec3(.036,.077,.21),smoothstep(.0,.55,h));
+ vec3 col=mix(night,day,daylight);
+ col+=dusk*vec3(.42,.134,.07)*(1.-h);
+ vec2 p=ray.xz/(h+.09)*1.24+vec2(.006*clockTime,12.);
+ float d=cloud(p);
+ float cover=smoothstep(.555,.681,d)*smoothstep(.0,.115,h);
+ vec3 cloudColor=mix(vec3(.77,.854,.926),vec3(1.08,1.04,.95),smoothstep(.5,.71,d+ray.y*.072));
+ cloudColor=mix(vec3(.148,.217,.34),cloudColor,daylight)+dusk*vec3(.53,.19,.04);
+ col=mix(col,cloudColor,cover*.88);
+ col+=pow(glow,7.)*vec3(.55,.38,.16)*(.31+daylight*.6)+pow(glow,100.)*vec3(.6,.44,.28);
+ col+=smoothstep(.99945,.99965,glow)*.7;
+ vec2 stars=ray.xz/(h+.3)*260.;
+ col+=smoothstep(.994,1.,n(floor(stars)+.5))*(1.-smoothstep(.0,.32,length(fract(stars)-.5)))*(1.-daylight);
+ fragColor=vec4(col,1.);
+}`);
+// Textures procédurales. Le même masque découpe les feuilles et leurs ombres.
+const sizeShadow=2048;
+function textureUnit(i){
+ gl.activeTexture(gl.TEXTURE0+i);
+ let t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ for(let k of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+ return t
+}
+function initTextures(){
+ const r=random(8814);
+ textureUnit(1);
+ const noise=new Uint8Array(256*256);
+ for(let i=0;i<noise.length;i++)noise[i]=r()*256;
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,noise);
+ textureUnit(2);
+ let sheet=document.createElement('canvas');sheet.width=sheet.height=256;
+ const c=sheet.getContext('2d');
+ for(let i=0;i<100;i++){
+  const a=r()*TAU,l=sqrt(r())*102;
+  c.save();c.translate(128+l*cos(a),128+l*sin(a)*.89);c.rotate(a+r()*1.7-.85);
+  let b=round(172+r()*83);
+  c.fillStyle='rgb('+b+','+b+','+b+')';
+  let w=12+r()*17,h=w*(.4+r()*.42);
+  c.beginPath();c.moveTo(-w,0);c.bezierCurveTo(-w*.54,-h,w*.57,-h,w,0);c.bezierCurveTo(w*.44,h,-w*.49,h,-w,0);c.fill();c.restore()
+ }
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ const depth=textureUnit(0);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,sizeShadow,sizeShadow,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
+ const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ return fb
+}
+const shadowBuffer=initTextures();
+// Tampon de construction réutilisé pour tous les massifs.
+let buf=new Float32Array(11*90000),idx=new Uint32Array(220000),nv=0,ni=0;
+function vtx(p,c,wind=0,type=0,joint=-1,u=0,v=0){
+ let i=nv*11;
+ if(i>=buf.length){let b=new Float32Array(buf.length*2);b.set(buf);buf=b}
+ buf[i]=p[0];buf[i+1]=p[1];buf[i+2]=p[2];buf[i+3]=c[0];buf[i+4]=c[1];buf[i+5]=c[2];
+ buf[i+6]=wind;buf[i+7]=type;buf[i+8]=joint;buf[i+9]=u;buf[i+10]=v;
+ return nv++
+}
+function tri(a,b,c){
+ if(ni+3>idx.length){let i=new Uint32Array(idx.length*2);i.set(idx);idx=i}
+ idx[ni++]=a;idx[ni++]=b;idx[ni++]=c
+}
+function quad(a,b,c,d){tri(a,b,c);tri(a,c,d)}
+function upload(m){
+ if(!m){
+  m={vao:gl.createVertexArray(),v:gl.createBuffer(),i:gl.createBuffer()};
+  gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,m.v);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);
+  for(let i=0;i<4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===3?2:3,gl.FLOAT,false,44,i*12)}
+ }else{gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,m.v)}
+ gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,nv*11),gl.STATIC_DRAW);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx.subarray(0,ni),gl.STATIC_DRAW);
+ m.n=ni;ni=nv=0;
+ return m
+}
+function dispose(m){if(m){gl.deleteBuffer(m.v);gl.deleteBuffer(m.i);gl.deleteVertexArray(m.vao)}}
+function draw(m){if(m&&m.n){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0)}}
+
+
+// Formes primitives à sommets irréguliers pour le relief et les houppiers.
+const lightDir=unit([.72,.88,-.54]);
+function oval(o,sz,c,r,n,m,tag,j=-1,irregular=.15,w=0){
+ let offset=nv;
+ for(let y=0;y<=m;y++){
+  let b=PI*y/m;
+  for(let i=0;i<n;i++){
+   let a=(i+y*.46)*TAU/n,d=[cos(a)*sin(b),cos(b),sin(a)*sin(b)],l=1+(r()-.5)*irregular;
+   let pt=[o[0]+d[0]*sz[0]*l,o[1]+d[1]*sz[1]*l,o[2]+d[2]*sz[2]*l];
+   let col=mul(c,(.8+.23*dot(d,lightDir)+.08*d[1]+r()*.1));
+   let k=vtx(pt,col,w,tag,j);
+   if(y>0){let a=offset+(y-1)*n+(i+1)%n;quad(k-n,a,a+n,k)}
+  }
+ }
+}
+function treeMesh(p,lod){
+ let r=random(p.seed^8124),bark=rgb(p.kind===6?0x84554b:0x81583c);
+ for(let s of p.segs){
+  let n=lod===0?max(5,12-2*s.depth):lod===1?6:4,from=s.prev?s.prev.id:0;
+  let axis=unit(sub(s.end,s.start)),[u,v]=basis(axis);
+  let rows=lod===2?1:s.depth===0?6:s.depth<3?4:2;
+  for(let row=0;row<=rows;row++){
+   let t=row/rows,rad=mix(s.radius,s.tip,t);
+   for(let i=0;i<n;i++){
+    let a=TAU*i/n,normal=add(mul(u,sin(a)),mul(v,cos(a)));
+    let color=mul(bark,.85+.32*dot(normal,lightDir)+.11*sin(i*31.4+s.id)+r()*.08);
+    let rel=mul(normal,rad*(1+sin(i*17+s.id)*.06));
+    if(!s.depth)rel=mul(rel,1+pow(1-t,7)*(.29+.92*(i%2)));
+    if(t>0&&t<1){
+     let bend=sub(s.mid,lerp(s.start,s.end,.5));
+     rel=along(rel,bend,sin(t*PI));
+     if(s.depth<3)rel=along(rel,v,rad*.17*sin(t*TAU)*(s.id%2-.5))
+    }
+    if(s.depth&&t===0)rel=along(rel,axis,-s.radius*.55);
+    let k=vtx(rel,color,0,3,from,s.id,t);
+    if(row){let next=k+(i===n-1?1-n:1);quad(k-n,next-n,next,k)}
+   }
+  }
+  if(!s.depth&&lod===0){
+   // Contreforts du tronc, attachés à la racine.
+   for(let i=0;i<7;i++){
+    let normal=dir(i*TAU/7+p.seed),w=s.radius;
+    let a=along([0,0,0],normal,w*(2.3+.64*cos(i*13)));
+    for(let j=0;j<=4;j++){
+     let t=j/4,pos=lerp([0,w*1.85,0],a,t);
+     pos[1]=w*1.95*(1-t)*(1-t)-.09;
+     for(let k=0;k<6;k++){
+      let axis=dir(i*TAU/7+p.seed+PI/2),ang=k*TAU/6;
+      let d=along(mul(axis,cos(ang)),up,sin(ang)),q=along(pos,d,w*(.51-.37*t));
+      let index=vtx(q,mul(bark,.85+.24*dot(d,lightDir)),0,3,0);
+      if(j){let b=index+(k===5?-5:1);quad(index-6,b-6,b,index)}
+     }
+    }
+   }
+  }
+  if(s.depth<3)continue;
+  const radius=s.g.leaf*(s.depth===4?1:.86)*(.8+r()*.46);
+  const c=geneticColor(s.g),sy=.58+r()*.32;
+  let color=mul(c,(s.depth===4?1:.89)*(.98+.225*r()+.043*(s.end[1]-4)));
+  if(p.kind===6)color=lerp(color,[1.18,.71,.75],.14);
+  const size=[radius*.87,radius*sy*.84,radius*.86];
+  oval([0,0,0],size,mul(color,.86),r,lod?5:7,lod?3:4,5,s.id,.38,.032);
+  const count=[33,15,7][lod];
+  for(let i=0;i<count;i++){
+   let a=TAU*i*.618+s.id,b=(i+r())*2/count-1;
+   let l=sqrt(1-b*b),d=[l*cos(a),b,l*sin(a)];
+   let pt=mul([d[0],d[1]*sy,d[2]],radius*(.72+r()*.46));
+   let w=radius*(.257+r()*.231+.094*lod),[u,v]=basis(unit(add(d,[r()-.5,r()-.5,r()-.5])));
+   u=mul(u,w);v=mul(v,w*(.73+r()*.51));
+   let k=nv,brightness=.96+dot(d,lightDir)*.25+.17*b+(r()-.5)*.24;
+   let col=mul(color,brightness);
+   col=along(col,[.13,.09,.019],max(0,brightness-.92));
+   for(let [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+    let pt2=along(along(pt,u,x),v,y);
+    vtx(pt2,mul(col,1+pt2[1]*.085),.075,4,s.id,(x+1)*.5,(y+1)*.5)
+   }
+   quad(k,k+1,k+2,k+3)
+  }
+ }
+ p.mesh=upload(p.mesh);p.lod=lod
+}
+function cylinder(start,end,w,c,n=5,tag=8){
+ const [u,v]=basis(unit(sub(end,start)));
+ let k=nv;
+ for(let i=0;i<n;i++){
+  let a=i*TAU/n,d=along(mul(u,cos(a)),v,sin(a)),col=mul(c,.8+.32*dot(d,lightDir));
+  vtx(along(start,d,w),col,0,tag);vtx(along(end,d,w*.94),col,0,tag);
+  let j=k+2*i,l=k+2*((i+1)%n);
+  quad(j,j+1,l+1,l)
+ }
+}
+function landscape(){
+ const r=random(8826);
+ // Plusieurs chaînes de collines et crêtes déchiquetées entourent le pré.
+ for(let level=0;level<4;level++){
+  const n=620,rad=[208,159,117,86][level],base=[0x98bace,0x80aabe,0x71a1ae,0x568e91][level];
+  let h0=nv;
+  for(let i=0;i<=n;i++){
+   let a=i*TAU/n,phase=a+.67*level;
+   let high=(.135+.053*sin(5*phase)+.042*sin(11*phase+2)+.026*sin(23*phase)+.014*sin(51*phase+.3)+.009*sin(115*phase)+.007*r())*(1-level*.179);
+   if(level===0)high+=.072;
+   for(let t=0;t<=5;t++){
+    let y=t/5,ang=a+(sin(phase*7)*.09+.012*sin(phase*26))*(1-y);
+    let radius=rad*(.74+.26*y)+r()*3;
+    let col=mul(rgb(base),.95+r()*.048+sin(25*phase+y*2)*.036+sin(113*phase+y*7)*.017);
+    col=lerp(col,rgb(0xe4eeed),.32*(1-y));
+    if(level<2&&high*y>.248+r()*.024)col=lerp(col,rgb(0xfffcf4),.75);
+    let k=vtx([sin(ang)*radius,mix(-7,high*rad,y),-cos(ang)*radius],col,0,6);
+    if(t&&i)quad(k-7,k-6,k,k-1)
+   }
+  }
+  if(level>1)for(let i=0;i<1480;i++){
+   let a=r()*TAU,radius=rad*(.81+.17*r()),x=sin(a)*radius,z=-cos(a)*radius;
+   let h=(2+r()*6)*(1+.3*sin(16*a)+.25*sin(5*a)),w=h*(.149+r()*.131);
+   let col=mul(rgb(level===3?0x467c79:0x63969f),.89+r()*.22);
+   for(let j=0;j<3;j++){
+    let ww=w*(1-.266*j),y=j*h*.222-.34;
+    let k=vtx([x-ww*cos(a),y,z-ww*sin(a)],col,0,6);
+    vtx([x+ww*cos(a),y,z+ww*sin(a)],mul(col,1.04),0,6);
+    vtx([x,y+h*(.455-.028*j),z],mul(col,1.11),0,6);
+    tri(k,k+1,k+2)
+   }
+  }
+ }
+ return upload()
+}
+function groundMesh(){
+ const r=random(61823),n=352,step=118/n;
+ for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+  let x=(i-n/2)*step+(r()-.5)*.1,z=(j-n/2)*step+(r()-.5)*.1;
+  let f=field(x,z),c=lerp(rgb(0x447631),rgb(0x9cad44),f);
+  let edge=smooth(-.11,.2,pathDist(x,z));
+  c=lerp(rgb(0xdbb57d),c,edge);
+  const k=vtx([x,terrain(x,z)-.014,z],mul(c,.9+.14*r()),0,edge<.5?8:0);
+  if(i&&j)quad(k-n-2,k-n-1,k,k-1)
+ }
+ return upload()
+}
+function field(x,z){return clamp(.53+.21*sin(x*.69+z*.87)+.19*cos(x*1.04-z*.23)+.09*sin(z*2.7+x*.52)+.088*sin(x*3.4+z*.91))}
+function details(){
+ const r=random(398);
+ for(let i=0;i<670;i++){
+  let z=98*(r()-.5),x=pathX(z)+(r()-.5)*1.92,l=.02+r()**3*.096;
+  oval([x,terrain(x,z)-.012,z],[l,.33*l,l*.78],mul(rgb(0xdabc91),.69+r()*.42),r,5,2,8)
+ }
+ function rocks(x,z,sz){
+  for(let i=0;i<6;i++){
+   let a=TAU*r(),l=i?sz*(.1+.48*r()):sz;
+   let u=i?x+cos(a)*sz*1.22:x,v=i?z+sin(a)*sz:z;
+   oval([u,terrain(u,v),v],[l,l*(.55+r()*.55),l*.84],mul(rgb(0x979387),.8+r()*.36),r,7,5,8,-1,.42)
+  }
+ }
+ rocks(-3.9,-6.8,.73);rocks(5.2,-6.2,.64);rocks(1.38,-10,.4);
+ for(let i=0;i<78;i++){
+  let x=r()*98-49,z=r()*98-49;
+  if(pathDist(x,z)>1.6&&hypot(x,z)>13)rocks(x,z,.3+r()*.94)
+ }
+ for(let side of [-1,1])for(let alongX of [true,false]){
+  let last;
+  for(let i=0;i<=40;i++){
+   let x=alongX?i*2.5-50:50*side,z=alongX?50*side:i*2.5-50;
+   let a=[x,terrain(x,z)-.12,z],b=along(a,up,1.22+.1*r());
+   cylinder(a,b,.085,rgb(0x997149));
+   if(last)for(let y of [.5,.95])cylinder(along(last,up,y),along(a,up,y),.057,rgb(0xc69b69));
+   last=a
+  }
+ }
+ return upload()
+}
+const turf=new Map();
+function makeGrass(a,b,lod,m){
+ const r=random((a+100)*783411+(b+100)*39171);
+ let n=[1780,850,312][lod];
+ for(let i=0;i<n;i++){
+  const x=(a+r())*5,z=(b+r())*5,l=pathDist(x,z);
+  if(l<-.12-r()*.17)continue;
+  let e=.2+.8*smooth(-.13,.32,l),p=[x,terrain(x,z)-.026,z],tone=field(x,z);
+  let color=lerp(rgb(0x477f35),rgb(0xb9c641),tone),base=mul(color,.6),h=(.12+r()*.31)*e*(.78+.22*sin(x*3+z*2)+r()*.43);
+  let blades=lod===0?4:3;
+  for(let j=0;j<blades;j++){
+   let d=r()*TAU,w=(.012+r()*.021)*(1+lod*.62),v=h*(.58+r()*.63),u=dir(d),bend=mul(dir(d+1.57),v*(.14+r()*.95));
+   let q=along(p,bend,.19),tip=add(along(p,up,v),bend);
+   let k=vtx(along(q,u,-w),base,0,1);
+   vtx(along(q,u,w),base,0,1);
+   const end=mul(lerp(color,rgb(0xf6e869),r()*.42),.95+r()*.35);
+   if(lod===0){
+    let mid=lerp(q,tip,.45);mid[1]+=v*.19;
+    let col=mul(color,.88+r()*.25);
+    vtx(along(mid,u,w*.54),col,v*.125,1);vtx(along(mid,u,-w*.54),col,v*.125,1);
+    vtx(tip,end,v*.31,1);
+    quad(k,k+1,k+2,k+3);tri(k+2,k+3,k+4)
+   }else{vtx(tip,end,v*.24,1);tri(k,k+1,k+2)}
+  }
+  if(!lod&&r()<.032){
+   let end=add(along(p,up,h*1.61),[.11,0,0]),k=vtx(p,base);
+   vtx(along(p,[1,0,0],.014),color);vtx(end,rgb(0xe2d572),.12);tri(k,k+1,k+2);
+   for(let j=0;j<6;j++){
+    let b=along(end,[.1,1,0],-.022*j),d=j%2?1:-1,k=vtx(b,color,.12);
+    vtx(add(b,[d*.014,.003,.008]),rgb(0xf9df82),.12);
+    vtx(add(b,[d*.039,.049,0]),rgb(0xffedac),.12);tri(k,k+1,k+2)
+   }
+  }
+ }
+ return upload(m)
+}
+
+
+// La même tige paramétrique sert au dessin et au pointage.
+function flowerForm(p){
+ let t=stage(p),g=p.g,fade=smooth(.86,1,t),grow=.05+.95*smooth(0,.179,t);
+ let h=g.height*grow*(1-.59*fade),a=p.seed*.00017;
+ let bend=g.bend*grow*(1+1.6*fade);
+ function center(u){
+  let j=u*bend;
+  return [p.x+j*(cos(a)+.47*sin(a+4*u)),p.y+h*u,p.z+j*(sin(a)+.45*cos(a+5*u))]
+ }
+ let head=center(1),normal=unit([.49*cos(a*7),.67-fade*1.52,.38+.52*sin(3*a)]);
+ return {grow,fade,center,h,head,normal,bloom:smooth(.115,.232,t)*(1-fade*.64),t}
+}
+const darkLeaf=rgb(0x235326),greenLeaf=rgb(0x5d9c32),brightLeaf=rgb(0xa6c945);
+function flowerMesh(p,lod){
+ const g=p.g,{grow,fade,center,h,head,normal,bloom,t}=flowerForm(p),r=random(p.seed);
+ let base=lerp(darkLeaf,rgb(0x8e6128),fade),green=lerp(greenLeaf,rgb(0xc49641),fade);
+ let wind=.088*h,c=lerp(p.color,rgb(0xb37245),fade);
+ let radius=g.size*bloom;
+ const stem=g.width*(.4+grow*.6),[u,v]=basis(normal);
+ if(lod>=2){
+  let k=vtx([p.x-stem*2,p.y,p.z],base),a=vtx([p.x+stem*2,p.y,p.z+stem*1.8],green);
+  vtx(head,green,wind);tri(k,a,k+2);
+  if(bloom<.1)return;
+  k=vtx(head,rgb(0xffbf22),wind,2);
+  let count=lod===2?9:5;
+  for(let i=0;i<count;i++){
+   let ang=i/count*TAU;
+   let pt=along(along(head,u,cos(ang)*radius),v,sin(ang)*radius);
+   vtx(along(pt,normal,g.cup*radius),mul(c,1.08),wind,2);
+   tri(k,k+1+i,k+1+(i+1)%count)
+  }
+  return
+ }
+ const rings=lod?4:8,ns=lod?3:6;
+ for(let j=0;j<=rings;j++){
+  const t=j/rings,pt=center(t);
+  for(let i=0;i<ns;i++){
+   let a=TAU*i/ns,rad=stem*(1.15-t*.39);
+   let k=vtx(along(pt,dir(a),rad),lerp(base,green,.48+.4*cos(a)),wind*t*t,1);
+   if(j){let l=k+(i===ns-1?1-ns:1);quad(k-ns,l-ns,l,k)}
+  }
+ }
+ for(let i=0;i<round(g.leaf);i++){
+  let t=.13+.63*i/g.leaf,a=2.4*i+p.seed,pt=center(t),d=dir(a),side=dir(a+PI/2);
+  let len=(.16+.17*r())*grow*(1.19-.53*t),w=len*(.12+r()*.115);
+  let num=lod?2:5;
+  for(let j=0;j<=num;j++){
+   let f=j/num,b=along(pt,d,len*f);
+   b[1]+=len*(sin(f*2.85)*.41+.34*f-fade*f);
+   let wide=w*pow(sin(f*PI),.77),weight=wind*(t*t+.14*f);
+   const k=vtx(along(b,side,-wide),green,weight,1);
+   vtx(along(b,up,.46*wide),lerp(base,green,f*.7+.25),weight,1);
+   vtx(along(b,side,wide),lerp(green,brightLeaf,.44),weight,1);
+   if(j){quad(k-3,k-2,k+1,k);quad(k-2,k-1,k+2,k+1)}
+  }
+ }
+ if(bloom<.045){
+  if(t>.06)oval(head,[.032,.055,.032],green,r,6,4,1,-1,.1,wind);
+  return
+ }
+ let disk=radius*(.21+g.count*.003),sunny=rgb(0xffbe19),core=g.pattern===3?rgb(0x431d37):rgb(0xda7010);
+ for(let i=0;i<g.count;i++){
+  const a=TAU*(i+r()*.11)/g.count,petalDir=add(mul(u,cos(a)),mul(v,sin(a))),side=cross(normal,petalDir);
+  const length=radius*(.9+.15*r()),cup=g.cup+.21*r()-.1+(1-bloom)*1.34-fade;
+  let width=length*g.shape*(.53+.24*8/g.count),col=mul(c,.94+.15*r());
+  const nx=lod?2:6,ny=lod?3:6;
+  for(let j=0;j<=ny;j++){
+   let l=j/ny;
+   const w=width*(.107+.89*pow(max(0,sin(l*2.88)),.54))*(.57+.56*l);
+   let tone=lerp(mul(col,.57),col,smooth(0,.51,l));
+   if(g.pattern===1)tone=lerp(mul(col,.86),col,smooth(.06,.57,l));
+   if(g.pattern===3)tone=lerp(core,col,smooth(.2,.44,l));
+   for(let z=0;z<=nx;z++){
+    const f=z/nx*2-1;
+    let dist=length*(.148+l*.88-.077*f*f*l+.022*cos(11*f+i)*l**4);
+    let lift=length*(l*cup+.195*f*f*sin(l*2.9)+.046*sin(8*f+i)*l**2+.13*sin(l*PI));
+    let pt=along(along(along(head,petalDir,dist),side,f*w),normal,lift);
+    let shade=mul(tone,(.94+.14*l+.054*abs(f)+.043*sin(z*2.7))*(1+.07*petalDir[0]));
+    if(g.pattern===1)shade=lerp(shade,mul(shade,.68),(.48+.48*cos(f*6))*(1-l));
+    if(g.pattern===2)shade=lerp(shade,[1,.94,.98],smooth(.57,1,l)*.76);
+    if(l>.75)shade=lerp(shade,[1,.98,.91],.152*(l-.75)*4);
+    const k=vtx(pt,shade,wind+.014*l,2);
+    if(z&&j)quad(k-nx-2,k-nx-1,k,k-1)
+   }
+  }
+ }
+ let ct=along(head,normal,disk*.48),n=lod?8:16;
+ for(let j=0;j<=3;j++){
+  let l=j/3;
+  for(let i=0;i<n;i++){
+   let a=i*TAU/n,w=disk*sin(l*PI*.72)*1.12;
+   let b=along(along(ct,u,cos(a)*w),v,sin(a)*w);
+   let k=vtx(along(b,normal,disk*(.51-l*.86)),lerp(sunny,core,l),wind,2);
+   if(j){let l=k+(i===n-1?1-n:1);quad(k-n,l-n,l,k)}
+  }
+ }
+ if(!lod)for(let i=0;i<44;i++){
+  const a=i*2.39996,l=sqrt(i/44),b=along(along(ct,u,l*disk*cos(a)),v,l*disk*sin(a));
+  let pt=along(b,normal,disk*(.76-l*l*.57+r()*.23)),col=lerp(sunny,[1,1,.65],r()*.77);
+  let k=vtx(along(pt,u,-disk*.1),col,wind,2);
+  vtx(along(pt,v,disk*.13),col,wind,2);vtx(along(pt,u,disk*.1),col,wind,2);
+  vtx(along(pt,normal,-disk*.46),core,wind,2);
+  tri(k,k+1,k+2);tri(k,k+2,k+3);tri(k+1,k+2,k+3)
+ }
+}
+function populate(){
+ function sowTree(x,z,kind,age){plant(x,z,{kind,dna:founder(kind,rnd,.63)},age)}
+ sowTree(-6.7,-9.6,6,.47);sowTree(9.8,-13.7,7,.54);sowTree(-11,2,7,.6);
+ sowTree(14,3,6,.35);sowTree(7.7,-23,8,.39);sowTree(-11,-28,8,.48);
+ sowTree(13.9,-33,6,.51);sowTree(-19,-24,7,.64);
+ for(let i=0;i<900&&trees.length<66;i++){
+  let x=rnd()*97-48.5,z=rnd()*97-48.5;
+  if(hypot(x,z)<16||z<0&&abs(x)<-z*.4||!vacant(x,z,true)||trees.some(t=>hypot(t.x-x,t.z-z)<7.95))continue;
+  sowTree(x,z,pick([6,7,7,8,7,8,6,9,8]),.13+rnd()*.74)
+ }
+ // Quelques touffes au premier plan, puis dispersion par bouquets dans tout l'hectare.
+ function group(x,z,kind,count,spread){
+  for(let i=0;i<count;i++){
+   let a=rnd()*TAU,d=i?sqrt(rnd())*spread:0,px=x+cos(a)*d,pz=z+sin(a)*d;
+   if(!vacant(px,pz,false)||hypot(px,pz)<.85)continue;
+   let k=rnd()<.84?kind:pick([0,2,1,1,3,4,5]);
+   plant(px,pz,{kind:k},hypot(px,pz)<9?.28+rnd()*.43:.018+rnd()*.923)
+  }
+ }
+ for(let args of [
+  [-1.12,-1.62,0,9,.78],[.95,-1.73,1,9,.65],[.42,-1.42,2,5,.65],
+  [-2.7,-2.16,1,15,1.21],[-.1,-3.22,3,9,.79],[1.09,-3.6,2,12,.83],
+  [-2.1,-4.25,4,10,1.08],[-3.29,-4.73,3,16,1.55],[4.28,-2.24,4,11,1.1],
+  [3.8,-4.53,0,18,1.21],[4.06,-6.9,1,28,2.1],[-1.28,-7,1,17,1.13],
+  [1.71,-7.3,3,21,1.09],[-3.15,-7,2,21,1.46],[2,-9.15,4,19,1.6]
+ ])group(...args);
+ for(let i=0;i<760;i++){
+  const x=rnd()*99-49.5,z=rnd()*99-49.5;
+  group(x,z,pick([1,1,1,0,0,2,2,3,4,5]),6+floor(rnd()*10),1+rnd()*2.2)
+ }
+}
+
+
+let eye,front,rightV,topV,focal,lightPos=[0,0,0],sun,daylight,dusk,hour;
+const lx=unit(cross(lightDir,up)),ly=unit(cross(lx,lightDir));
+let first=true,lastShadow=-100,sceneTime=0,lastChart=-1;
+function resize(){
+ let scale=min(devicePixelRatio||1,1.65,2050/innerWidth);
+ canvas.width=round(innerWidth*scale);canvas.height=round(innerHeight*scale);
+ cam.aspect=canvas.width/canvas.height;
+ focal=1/Math.tan(cam.fov*.5)
+}
+function updateCamera(){
+ let {yaw,pitch}=cam;
+ eye=[cam.x,cam.y,cam.z];front=[sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch)];
+ rightV=[cos(yaw),0,sin(yaw)];topV=cross(rightV,front);
+ hour=(9+day*24)%24;
+ const elevation=sin((hour-6)*TAU/24);
+ daylight=smooth(-.23,.31,elevation);
+ dusk=smooth(-.29,.04,elevation)*(1-smooth(.04,.51,elevation));
+ sun=unit([.48*cos((hour-9)*TAU/24),.56*abs(elevation),-1])
+}
+function setFrame(prog){
+ use(prog);
+ vec('eye',eye);vec('front',front);vec('rightV',rightV);vec('topV',topV);val('focal',focal);val('aspect',cam.aspect);
+ vec('lightPos',lightPos);vec('lightX',mul(lx,1/52));vec('lightY',mul(ly,1/52));vec('lightZ',mul(lightDir,-1/92));vec('sun',sun);
+ val('clockTime',windTime);val('daylight',daylight);val('dusk',dusk);
+ val('autumn',smooth(11,16,day%28)*(1-smooth(18,23,day%28)));
+ val('winter',smooth(18,23,day%28)*(1-smooth(24,28,day%28)));
+ tex('noiseMap',1);tex('leaves',2);tex('depthMap',0)
+}
+function visible(x,z,radius){
+ let dx=x-cam.x,dz=z-cam.z,forward=dx*sin(cam.yaw)-dz*cos(cam.yaw);
+ return forward>-radius&&abs(dx*rightV[0]+dz*rightV[2])<max(0,forward)*cam.aspect/focal+radius*(1+cam.aspect/focal)+abs(cam.pitch)*10
+}
+function prepare(){
+ let budget=first?1000:6;
+ for(let p of trees){
+  let d=hypot(p.x-cam.x,p.z-cam.z);
+  p.seen=visible(p.x,p.z,9);
+  let lod=d<19?0:d<36?1:2;
+  if((p.seen||d<38)&&(!p.mesh||p.lod!==lod&&budget>0)){
+   treeMesh(p,lod);budget--;dirtyShadow=true
+  }
+ }
+ const queue=[];
+ for(let c of cells.values()){
+  let d=hypot(c.x-cam.x,c.z-cam.z);
+  c.seen=d<64&&visible(c.x,c.z,4);
+  if(!c.seen&&d>21)continue;
+  const lod=d<7?0:d<13?1:d<24?2:3;
+  if(c.dirty||lod!==c.lod){
+   c.newLod=lod;c.distance=d;
+   c.priority=c.mesh?(sceneTime-c.lastBuild)/(1+lod*2)+(lod<c.lod?1:0):100;
+   queue.push(c)
+  }
+ }
+ queue.sort((a,b)=>b.priority-a.priority);
+ budget=max(5,budget);
+ for(let c of queue){
+  if(c.mesh&&budget<=0)break;
+  c.lod=c.newLod;
+  for(let p of c.list)flowerMesh(p,c.lod);
+  c.mesh=upload(c.mesh);c.dirty=false;c.lastBuild=sceneTime;
+  if(c.distance<22)dirtyShadow=true;
+  budget--
+ }
+ let a0=floor(cam.x/5),b0=floor(cam.z/5);
+ for(let [key,c] of turf)if(hypot(c.x-cam.x,c.z-cam.z)>37){dispose(c.mesh);turf.delete(key)}
+ let grassBudget=first?200:3;
+ for(let a=max(-10,a0-6);a<=min(9,a0+6);a++)for(let b=max(-10,b0-6);b<=min(9,b0+6);b++){
+  let x=a*5+2.5,z=b*5+2.5,d=hypot(x-cam.x,z-cam.z);
+  if(d>29||!visible(x,z,4))continue;
+  let lod=d<8?0:d<15?1:2,key=a*20+b,t=turf.get(key);
+  if((!t||t.lod!==lod)&&(grassBudget>0||d<9)){
+   turf.set(key,{x,z,lod,mesh:makeGrass(a,b,lod,t?.mesh)});grassBudget--
+  }
+ }
+}
+function drawTrees(shadows){
+ for(const p of trees){
+  if(!p.mesh||(shadows?hypot(p.x-cam.x,p.z-cam.z)>38:!p.seen))continue;
+  gl.uniform4fv(loc('joints[0]'),p.joints);vec('root',p.base);
+  val('wilt',smooth(.88,.996,stage(p)));draw(p.mesh)
+ }
+}
+function render(){
+ prepare();
+ if(hypot(lightPos[0]-cam.x,lightPos[2]-cam.z)>5)dirtyShadow=true;
+ if(dirtyShadow&&sceneTime-lastShadow>.24){
+  lastShadow=sceneTime;dirtyShadow=false;lightPos=[cam.x,2,cam.z];
+  gl.bindFramebuffer(gl.FRAMEBUFFER,shadowBuffer);gl.viewport(0,0,sizeShadow,sizeShadow);
+  gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  setFrame(shadowProg);drawTrees(true);draw(stones);
+  for(let c of cells.values())if(c.mesh&&hypot(c.x-cam.x,c.z-cam.z)<22)draw(c.mesh);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+ }
+ gl.viewport(0,0,canvas.width,canvas.height);
+ gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.disable(gl.DEPTH_TEST);
+ setFrame(skyProg);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.enable(gl.DEPTH_TEST);setFrame(sceneProg);
+ draw(mountains);draw(ground);draw(stones);
+ drawTrees(false);
+ for(let c of turf.values())if(visible(c.x,c.z,4)&&hypot(c.x-cam.x,c.z-cam.z)<29)draw(c.mesh);
+ for(let c of cells.values())if(c.seen)draw(c.mesh);
+ atmosphere();
+ first=false
+}
+// Les feuilles de jeunesse accompagnent le front de croissance avant la formation du houppier.
+function youngLeaves(p){
+ if(stage(p)>.28)return;
+ for(let s of p.segs){
+  if(s.depth>=3||s.amount<.04)continue;
+  const extension=s.children.reduce((sum,k)=>sum+k.amount,0)/s.children.length;
+  const l=(.29+.17*s.depth)*s.g.leaf*sqrt(s.amount)*(1-smooth(.22,.91,extension));
+  if(l<.008)continue;
+  const pos=add(p.base,s.b);
+  for(let i=0;i<7;i++){
+   let az=i*2.4+s.az,axis=dir(az),side=dir(az+1.57),len=l*(1+.18*sin(s.id+i));
+   let o=along(pos,sub(s.a,s.b),.076*(i%3)),tone=lerp(greenLeaf,geneticColor(s.g),s.depth*.23);
+   for(let j=0;j<=5;j++){
+    let f=j/5,q=along(o,axis,len*f),w=sin(f*PI)*len*.27;
+    q[1]+=len*(.38*sin(f*2.92)+f*(.36+.56*cos(i*4.68)));
+    let k=vtx(along(q,side,-w),tone,.059*f,1);
+    vtx(along(q,up,w*.45),lerp(tone,brightLeaf,sqrt(f)),.059*f,1);
+    vtx(along(q,side,w),mul(tone,1.19),.059*f,1);
+    if(j){quad(k-3,k-2,k+1,k);quad(k-2,k-1,k+2,k+1)}
+   }
+  }
+ }
+}
+function blossomDrift(p){
+ if(!mature(p)||season!==0||p.kind!==6)return;
+ const r=random(p.seed),t=windTime;
+ for(let j=0;j<39;j++){
+  const phase=(r()+t*(.067+r()*.061))%1,a=TAU*r(),radius=4*sqrt(r());
+  const x=p.x+cos(a)*radius+phase*2.2+.63*sin(t+a),z=p.z+sin(a)*radius+.38*cos(t+a);
+  let y=terrain(x,z)+(1-phase)*(3+r()*3);
+  const pos=[x,y,z],w=(.016+r()*.033)*sin(phase*PI);
+  const u=mul(dir(t*2+a,.57*cos(a+t*3)),w),v=mul([cos(a)*.35,sin(a+t*4),cos(a+t*4)],w*.76);
+  const k=vtx(add(pos,u),[1,.76,.84],0,2);
+  vtx(add(pos,v),[1,.89,.92],0,2);vtx(sub(pos,u),[1,.57,.72],0,2);
+  vtx(sub(pos,v),[1,.79,.87],0,2);quad(k,k+1,k+2,k+3)
+ }
+}
+const effects=[];
+function burst(p,c,n=22){
+ let r=Math.random;
+ for(let i=0;i<n;i++)effects.push({p,c,v:[r()-.5,r()*1.28,r()-.5],t:sceneTime,l:.42+.87*r()})
+}
+let particleMesh;
+function atmosphere(){
+ const r=random(46101);
+ for(let p of trees)if(p.seen&&hypot(cam.x-p.x,cam.z-p.z)<32){youngLeaves(p);blossomDrift(p)}
+ function speck(pt,w,color){
+  let k=vtx(along(pt,topV,w),color,0,7);vtx(along(pt,rightV,w),color,0,7);
+  vtx(along(pt,topV,-w),color,0,7);vtx(along(pt,rightV,-w),color,0,7);quad(k,k+1,k+2,k+3)
+ }
+ for(let i=effects.length-1;i>=0;i--){
+  let e=effects[i],t=sceneTime-e.t;
+  if(t>e.l){effects.splice(i,1);continue}
+  speck(along(along(e.p,e.v,t),up,-t*t*.91),.023*(1-t/e.l),e.c)
+ }
+ for(let i=0;i<320;i++){
+  let t=windTime,x=(r()*26+t*.14-cam.x%26+26)%26-13+cam.x,z=(r()*26-cam.z%26+26)%26-13+cam.z;
+  let y=terrain(x,z)+.56+r()**2*4+.24*sin(t+i);
+  speck([x,y,z],(.005+.013*r())*(.56+.44*sin(1.37*t+i)),[1,.965,.63])
+ }
+ for(let i=0;i<22;i++){
+  const t=windTime*.52+i*33.16,x=r()*36-18+sin(t)*1.76,z=r()*36-18+cos(.78*t)*2.34;
+  const pt=[x,terrain(x,z)+1.2+.34*sin(t*4)+r()*.4,z];
+  const d=dir(t),col=pick([0xffab2a,0xffeee0,0x71d6ff,0xff8840],r);
+  for(let side of [-1,1]){
+   let theta=.42+sin(t*26)*.96;
+   let u=mul(d,cos(theta)*side*.097);u[1]=sin(theta)*.095;
+   const a=dir(t+1.57),q=add(pt,u),k=vtx(pt,rgb(0x783c28),0,2);
+   vtx(along(q,a,.067),rgb(col),0,2);vtx(along(q,a,-.013),rgb(col),0,2);
+   vtx(along(lerp(pt,q,.51),a,-.06),rgb(col),0,2);
+   quad(k,k+1,k+2,k+3)
+  }
+ }
+ particleMesh=upload(particleMesh);draw(particleMesh)
+}
+addEventListener('resize',resize);
+resize();populate();updateCamera();
+const mountains=landscape(),ground=groundMesh(),stones=details();
+render();
+
+
+// Boussole, carte et carnet de terrain
+const pad=v=>String(v).padStart(2,'0');
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
+const measure=x=>x>=1?fmt(x,2)+' m':fmt(x*100)+' cm';
+const slotNames=['Loupe','Analyse ADN','Semences','Arrosoir','Pinceau à pollen'];
+let tool=0,mode='',observation=null,seedIndex=0,donor=null,hybrids=[],toastTimer;
+const buttons=Array.from(document.querySelectorAll('.slot'));
+let softFPS=false,edgeX=0,edgeY=0;
+const captured=()=>document.pointerLockElement===canvas;
+const locked=()=>captured()||softFPS;
+function freeCursor(){
+ if(captured())document.exitPointerLock();
+ if(softFPS){softFPS=false;syncMouse()}
+}
+function notify(s){
+ let el=$('toast');el.textContent=s;el.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3350)
+}
+let compassAngle;
+function compass(){
+ if(cam.yaw===compassAngle)return;
+ compassAngle=cam.yaw;
+ const c=$('compass').getContext('2d');
+ c.clearRect(0,0,484,100);
+ c.save();c.scale(2,2);
+ c.fillStyle='#ffe3a2';c.beginPath();c.moveTo(117,0);c.lineTo(125,0);c.lineTo(121,6);c.fill();
+ c.textAlign='center';c.font='600 14px Segoe UI, sans-serif';
+ for(let i=0;i<72;i++){
+  const heading=i*PI/36-cam.yaw;
+  const x=121+Math.atan2(sin(heading),cos(heading))*109;
+  if(x<=0||x>=242)continue;
+  c.globalAlpha=clamp(min(x,242-x)/49);
+  if(i%9===0){
+   c.fillStyle='#fffdf0';c.fillText(['N','NE','E','SE','S','SO','O','NO'][i/9],x,24);
+   c.fillRect(x-.8,30,1.6,7)
+  }else{
+   c.fillStyle='#fffde7';c.fillRect(x-.6,i%3===0?27:30,1.2,i%3===0?9:5)
+  }
+ }
+ c.restore()
+}
+const chart=document.createElement('canvas');chart.width=chart.height=800;
+function updateMap(){
+ let c=chart.getContext('2d'),r=random(804);
+ c.save();c.scale(8,8);c.translate(50,50);
+ c.fillStyle='#85a55e';c.fillRect(-50,-50,100,100);
+ for(let i=0;i<160;i++){
+  let x=r()*100-50,z=r()*100-50,rad=3+r()*16,gr=c.createRadialGradient(x,z,0,x,z,rad);
+  gr.addColorStop(0,r()>.5?'#b8bd6899':'#55875899');gr.addColorStop(1,'#78904d00');
+  c.fillStyle=gr;c.fillRect(x-rad,z-rad,rad*2,rad*2)
+ }
+ c.beginPath();for(let z=-50;z<=50;z+=.4)c.lineTo(pathX(z),z);
+ c.strokeStyle='#c1a669';c.lineWidth=2.1;c.stroke();c.strokeStyle='#ecd49a';c.lineWidth=1.5;c.stroke();
+ function dot(x,z,w,color){c.beginPath();c.arc(x,z,w,0,TAU);c.fillStyle=color;c.fill()}
+ for(let p of flowers)if(stage(p)>.11)dot(p.x,p.z,.115+r()*.127,colorCSS(p.color));
+ for(let p of trees){
+  let rad=.45+1.93*smooth(0,.27,stage(p)),crown=lerp(p.color,rgb(0x215347),.31);
+  dot(p.x-.4,p.z+.59,rad*1.04,'#17382969');
+  for(let i=0;i<7;i++){
+   let x=p.x+cos(i*2.4)*rad*.52,z=p.z+sin(i*2.4)*rad*.52;
+   dot(x,z,.65*rad,colorCSS(mul(crown,.7+.32*r())));
+   dot(x+.14,z-.19,.52*rad,colorCSS(mul(crown,.92+.28*r())))
+  }
+  dot(p.x,p.z,.59*rad,colorCSS(mul(crown,1.14)))
+ }
+ c.restore();mapDirty=false
+}
+function drawMap(el,zoom){
+ const w=el.width,c=el.getContext('2d'),scale=w/(zoom?46:100),x0=zoom?cam.x:0,z0=zoom?cam.z:0;
+ c.save();c.fillStyle='#395448';c.fillRect(0,0,w,w);
+ c.translate(w*.5,w*.5);c.scale(scale,scale);c.translate(-x0,-z0);c.drawImage(chart,-50,-50,100,100);
+ if(observation&&!observation.p.dead){
+  c.beginPath();c.arc(observation.p.x,observation.p.z,1.72,0,TAU);c.strokeStyle='#fff8c0';c.lineWidth=.27;c.stroke()
+ }
+ c.translate(cam.x,cam.z);c.rotate(cam.yaw);
+ const fan=c.createRadialGradient(0,0,0,0,0,13);fan.addColorStop(0,'#fff4c995');fan.addColorStop(1,'#ffffd800');
+ c.fillStyle=fan;c.beginPath();c.moveTo(0,0);c.arc(0,0,13,-2.36,-.78);c.fill();
+ c.beginPath();c.moveTo(0,-3.3);c.lineTo(2.05,2.1);c.lineTo(0,1.21);c.lineTo(-2.05,2.1);c.closePath();
+ c.shadowColor='#142719b5';c.shadowBlur=6;c.lineWidth=.45;c.strokeStyle='#334a39';c.stroke();c.fillStyle='#fffde9';c.fill();
+ c.restore();
+ if(zoom){
+  let sh=c.createRadialGradient(w/2,w/2,w*.28,w/2,w/2,w*.5);
+  sh.addColorStop(0,'#1c362200');sh.addColorStop(1,'#102e22a8');c.fillStyle=sh;c.fillRect(0,0,w,w);
+  c.fillStyle='#fff6d7';c.textAlign='center';c.font='bold 34px Georgia';c.fillText('N',w/2,44);
+  for(let i=1;i<32;i++){
+   c.save();c.translate(w/2,w/2);c.rotate(i*PI/16);c.fillRect(-1.5,-w/2+5,3,i%8===0?15:7);c.restore()
+  }
+ }
+}
+function closePanel(){
+ mode='';observation=null;$('panel').hidden=true;$('content').innerHTML='';$('mapbtn').hidden=false;
+ $('marker').hidden=true
+}
+function panel(m,html){
+ freeCursor();
+ if(m!=='plant')observation=null;
+ $('hud').classList.remove('hide');$('panel').hidden=false;$('mapbtn').hidden=true;
+ $('content').innerHTML=html;$('panel').scrollTop=0;mode=m;
+}
+const row=(k,v)=>'<div class="row"><span>'+k+'</span><strong>'+v+'</strong></div>';
+const title=(type,name)=>'<div class="kicker">'+type+'</div><h2>'+name+'</h2>';
+const action=(text,name)=>'<button class="btn" data-act="'+name+'">'+text+'</button>';
+const swatch=c=>'<i class="swatch" style="background:'+colorCSS(c)+'"></i>';
+function openMap(){
+ if(mode==='map'){closePanel();return}
+ panel('map',title('1 hectare · 100 × 100 m','Carte du pré')+'<canvas id="bigmap" width="640" height="640"></canvas><div id="census"></div><p class="note">Le nord est en haut. La flèche blanche indique votre position et votre regard.</p>');
+ census()
+}
+function coord(n,pos,neg){return fmt(abs(n),0)+' m '+(n<0?neg:pos)}
+function census(){
+ $('census').innerHTML=row('Fleurs',flowers.length.toLocaleString('fr-FR'))+row('Arbres',trees.length)+row('Naissances par croisement',births)+row('Fins de vie',deaths)+row('Position',coord(cam.x,'E','O')+' · '+coord(-cam.z,'N','S'));
+ drawMap($('bigmap'),false)
+}
+function help(){
+ if(mode==='help'){closePanel();return}
+ panel('help',title('Guide de terrain','Explorer le pré')+
+ '<p>Marchez avec <b>ZQSD</b> ou <b>WASD</b>. Maintenez <b>Maj</b> pour courir. Glissez la souris ou utilisez les flèches pour regarder. Un clic applique l’outil.</p>'+
+ '<p><b>F</b> capture la souris en vue FPS. Visez au centre et cliquez ou appuyez sur <b>E</b>. <b>Échap</b> libère la souris ou ferme le panneau.</p>'+
+ '<h3>Les cinq outils</h3><p><b>1 · Loupe</b> — Suivez la croissance d’un individu.</p>'+
+ '<p><b>2 · ADN</b> — Visez une tige, un tronc ou une branche. Chaque tronçon copie les deux allèles de son parent, avec 17,5 % de risque de mutation.</p>'+
+ '<p><b>3 · Semences</b> — Choisissez une graine, puis cliquez dans le pré. Appuyez à nouveau sur 3 pour changer de variété.</p>'+
+ '<p><b>4 · Arrosoir</b> — Arrosez une zone pour accélérer la croissance des jeunes pousses.</p>'+
+ '<p><b>5 · Pinceau</b> — Prélevez le pollen sur une plante adulte puis touchez une autre fleur ou un autre arbre du même groupe. Semez ensuite l’hybride.</p>'+
+ '<h3>Le temps et la vie</h3><p>Une journée dure quatre minutes à vitesse normale. Chaque saison dure sept jours. Les plantes adultes se croisent aussi spontanément. Chaque parent fournit un allèle par caractère.</p>'+
+ row('Pause / reprise','Espace')+row('Vitesse du temps','T')+row('Carte et population','C')+row('Ambiance sonore','M')+row('Masquer l’interface','I')+row('Guide','H')+
+ '<p class="note">Le pré revient à son état initial au rechargement de la page.</p>')
+}
+function seedName(index){
+ return index<species.length?species[index][0]:'Hybride '+(index-species.length+1)
+}
+function seedBag(){
+ let html=title('Collection','Semences')+'<p>Choisissez une variété, puis cliquez sur le sol pour la semer.</p>';
+ function block(label,start,end){
+  html+='<h3>'+label+'</h3><div class="selects">';
+  for(let i=start;i<end;i++){
+   let c=i<species.length?hsl(...species[i].slice(3,6)):geneticColor(express(hybrids[i-species.length].dna));
+   html+='<button class="choice '+(i===seedIndex?'on':'')+'" data-seed="'+i+'">'+swatch(c)+seedName(i)+'</button>'
+  }
+  html+='</div>'
+ }
+ if(hybrids.length){
+  block('Croisements',species.length,species.length+hybrids.length);
+  const hybrid=hybrids[seedIndex-species.length];
+  if(hybrid)html+='<p class="note">'+species[hybrid.kind][0]+' hybride · Gén. '+hybrid.generation+'<br>'+hybrid.parents.join(' × ')+'</p>'
+ }
+ block('Fleurs',0,6);block('Arbres',6,species.length);
+ html+='<p class="note">Les graines classiques varient à chaque semis. Les graines hybrides conservent les deux héritages du croisement.</p>';
+ panel('seeds',html)
+}
+function labelTool(){
+ $('tooltitle').textContent=tool===2?'Semer · '+seedName(seedIndex):tool===4&&donor?'Pollen '+donor.label:slotNames[tool];
+ buttons.forEach((b,i)=>{b.classList.toggle('active',tool===i);b.setAttribute('aria-pressed',String(tool===i))})
+}
+function choose(i,open=true){
+ closePanel();tool=i;labelTool();
+ if(tool===2&&open)seedBag();
+ if(tool===4&&open)notify(donor?'Choisissez un second parent adulte.':'Prélevez le pollen d’une fleur ou d’un arbre adulte.')
+}
+const marker=document.createElement('div');
+marker.id='marker';marker.hidden=true;
+marker.style.cssText='position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border:2px solid #fff9d6;border-radius:50%;box-shadow:0 0 0 1px #715824a8,0 0 9px #ffe699bb';
+$('hud').insertBefore(marker,$('dock'));
+const trace=document.createElementNS('http://www.w3.org/2000/svg','svg');
+trace.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 1px 3px #502300a6)';
+trace.innerHTML='<polyline stroke="#fdd269" stroke-width="8" opacity=".47"/><polyline stroke="#fff9d6" stroke-width="2"/><circle r="4" fill="#ffdc86"/><circle r="4" fill="#ffdc86"/>';
+$('hud').insertBefore(trace,marker);
+function jointMid(s){
+ return add(lerp(s.a,s.b,.5),mul(sub(s.mid,lerp(s.start,s.end,.5)),s.amount))
+}
+function bentHead(f){
+ const q=f.head;
+ let breeze=sin(1.6*windTime+.86*q[2]+.54*q[0])+.43*sin(2.6*windTime+1.85*q[0]-.9*q[2]);
+ return [q[0]+.088*f.h*(.14+.54*breeze),q[1],q[2]+.088*f.h*.32*breeze]
+}
+function updateMarker(){
+ const show=observation&&!observation.p.dead;
+ if(!show){marker.hidden=true;trace.style.display='none';return}
+ let {p,s}=observation;
+ function project(pt){
+  let v=sub(pt,eye),z=dot(v,front);
+  if(z<.1)return null;
+  return [innerWidth*.5*(1+dot(v,rightV)*focal/z/cam.aspect),innerHeight*.5*(1-dot(v,topV)*focal/z)]
+ }
+ let mid=project(s?add(p.base,jointMid(s)):bentHead(flowerForm(p)));
+ marker.hidden=!mid;
+ if(mid){marker.style.left=mid[0]+'px';marker.style.top=mid[1]+'px'}
+ if(s&&mid){
+  let a=project(add(p.base,s.a)),b=project(add(p.base,s.b));
+  if(a&&b){
+   trace.style.display='';
+   let points=[a,mid,b].join(' ');
+   for(let i=0;i<2;i++){
+    trace.children[i].setAttribute('points',points);
+    trace.children[i+2].setAttribute('cx',i?b[0]:a[0]);
+    trace.children[i+2].setAttribute('cy',i?b[1]:a[1])
+   }
+   return
+  }
+ }
+ trace.style.display='none'
+}
+function inspect(p,s,genes){
+ if(p.dead){closePanel();notify('Cette plante a terminé son cycle.');return}
+ if(p.tree&&!s)s=p.segs[0];
+ observation={p,s,genes,ready:mature(p),children:s?s.children.filter(b=>b.amount>0).length:0};
+ let g=s?s.g:p.g,d=s?s.dna:p.dna;
+ let html=title((p.tree?'Arbre':'Fleur')+'  ·  N° '+p.id+'  ·  Gén. '+p.generation,p.name);
+ html+='<div id="live"></div>';
+ if(genes){
+  const def=schema(p.tree),mut=s&&s.prev?s.mutation:p.mutation;
+  if(s){
+   let changed=p.segs.filter(b=>b.mutation&&b.amount>0);
+   html+='<h3>Tronçon '+s.id+' / '+p.segs.length+'</h3>';
+   if(!s.prev)html+='<p>Tronc issu de la graine.'+(mut?' Mutation · '+def[mut][0]:'')+'</p>';
+   else if(mut){
+    const show=v=>mut==='hue'?fmt(v,1)+'°':mut==='width'||mut==='height'?measure(v):fmt(v,3);
+    html+='<p class="hot">Mutation · '+def[mut][0]+'</p><p class="note">T'+s.prev.id+' → T'+s.id+' &nbsp; '+show(s.prev.g[mut])+' → '+show(g[mut])+'</p>'
+   }else html+='<p>Copie fidèle du tronçon '+s.prev.id+'.</p>';
+   html+='<div class="flow">';
+   if(s.prev)html+=action('↑ T'+s.prev.id,'branch'+s.prev.id);
+   for(let b of s.children)if(b.amount>0)html+=action('↓ T'+b.id+(b.mutation?' ✧':''),'branch'+b.id);
+   html+='</div>';
+   if(changed.length)html+=action('Mutation suivante · '+changed.length+' visibles','mutant')
+  }else if(mut)html+='<p class="hot">Mutation · '+def[mut][0]+'</p>';
+  html+='<h3>ADN &nbsp; '+signature(d)+'</h3>';
+  html+=row(s?'Teinte du feuillage':'Teinte des pétales',swatch(geneticColor(g))+round(g.hue)+'°');
+  if(s){
+   html+=row('Longueur à maturité',measure(hypot(...sub(s.end,s.start))))+row('Diamètre à la base',measure(s.radius*2))+
+   row('Embranchements',s.children.length)+row('Angle génétique',round(g.angle*180/PI)+'°')+row('Conicité',fmt(g.taper,2))
+  }else{
+   html+=row('Pétales',g.count)+row('Motif',['Uni','Veiné','Bord clair','Œil sombre'][g.pattern])+row('Diamètre floral',measure(2*g.size))+
+    row('Hauteur adulte',measure(g.height))+row('Diamètre de tige',fmt(g.width*2000)+' mm')
+  }
+  html+='<details><summary style="margin-top:14px;cursor:pointer;color:#ffdf91">Paires d’allèles</summary>';
+  for(const k in d)html+=row(def[k][0],d[k].map(a=>fmt(a,integer(k)?0:3)).join('  ·  '));
+  html+='</details>'+action('Retour à la loupe','observe')
+ }else{
+  html+='<h3>Portrait</h3>'+row('Longévité',fmt(p.g.life)+' j')+row('Origine',p.parents?'Croisement':p.sown?'Semis manuel':'Semis initial');
+  if(p.tree)html+=row('Tronçons',p.segs.length)+row('Mutations de branches',p.segs.filter(b=>b.mutation).length);
+  else html+=row('Corolle',swatch(p.color)+g.count+' pétales');
+  html+=action('Examiner l’ADN'+(s?' du tronçon '+s.id:''),'analyse')
+ }
+ if(p.parents)html+='<h3>Parents</h3><p>'+p.parents.join(' &nbsp;×&nbsp; ')+'</p>';
+ if(mature(p))html+=action(donor?'Féconder avec le pollen '+donor.label:'Prélever le pollen','pollen');
+ panel('plant',html);liveInfo()
+}
+function liveInfo(){
+ const {p,s,ready,children,genes}=observation;
+ if(p.dead){closePanel();notify('Fin du cycle de vie de la plante n° '+p.id);return}
+ if(ready!==mature(p)||s&&children!==s.children.filter(b=>b.amount>0).length){
+  const scroll=$('panel').scrollTop;inspect(p,s,genes);$('panel').scrollTop=scroll;return
+ }
+ let height=p.tree?max(...p.segs.map(b=>b.b[1])):flowerForm(p).h;
+ $('live').innerHTML='<p>'+stateName(p)+(p.water>0?' · Arrosage actif':'')+'</p><div class="life"><div style="width:'+100*stage(p)+'%"></div></div>'+
+ row('Âge',fmt(p.age)+' j')+row('Hauteur',measure(max(0,height)))
+}
+$('content').addEventListener('click',e=>{
+ const item=e.target.closest('button');
+ if(!item)return;
+ if(item.dataset.seed!==undefined){
+  seedIndex=Number(item.dataset.seed);labelTool();closePanel();
+  notify('Cliquez dans l’herbe pour semer.');return
+ }
+ let a=item.dataset.act;
+ if(!observation)return;
+ let {p,s}=observation;
+ if(a==='observe'||a==='analyse'){
+  tool=a==='analyse'?1:0;labelTool();inspect(p,s,tool===1)
+ }else if(a.startsWith('branch'))inspect(p,p.segs[Number(a.slice(6))-1],true);
+ else if(a==='mutant'){
+  const changed=p.segs.filter(b=>b.mutation&&b.amount>0);
+  inspect(p,changed.find(b=>b.id>s.id)||changed[0],true)
+ }else if(a==='pollen'){choose(4,false);pollinate(p,s)}
+});
+
+
+// Intersection d'un rayon avec le sol et les axes des tiges / branches.
+function aimRay(x=innerWidth*.5,y=innerHeight*.5){
+ return unit(along(along(front,rightV,(2*x/innerWidth-1)*cam.aspect/focal),topV,(1-2*y/innerHeight)/focal))
+}
+function hit(ray){
+ let soil=null,d=0;
+ for(;d<36;d+=.14){
+  let pt=along(eye,ray,d);
+  if(pt[1]>terrain(pt[0],pt[2]))continue;
+  for(let i=0,step=.07;i<6;i++,step*=.5){
+   d+=pt[1]>terrain(pt[0],pt[2])?step:-step;pt=along(eye,ray,d)
+  }
+  if(max(abs(pt[0]),abs(pt[2]))<49.95)soil=pt;
+  break
+ }
+ let best=null,score=d+.2;
+ function test(p,s,a,b,r,penalty=0){
+  let v=sub(b,a),w=sub(a,eye),u=dot(v,ray),j=dot(w,ray);
+  let t=clamp((u*j-dot(w,v))/max(1e-8,dot(v,v)-u*u)),alongRay=j+u*t;
+  if(alongRay<.05||alongRay>d+.3||alongRay>score+r) return;
+  let m=along(w,v,t),dist2=dot(m,m)-alongRay*alongRay;
+  let tolerance=r+alongRay*.005;
+  if(dist2>tolerance*tolerance)return;
+  let k=alongRay+penalty+sqrt(max(0,dist2))*.75;
+  if(k<score){score=k;best={p,s,pt:along(eye,ray,alongRay)}}
+ }
+ for(let p of trees){
+  if(hypot(cam.x-p.x,cam.z-p.z)>d+10)continue;
+  for(let s of p.segs){
+   if(s.amount<.001)continue;
+   let a=add(p.base,s.a),b=add(p.base,s.b);
+   let mid=add(p.base,jointMid(s));
+   test(p,s,a,mid,s.r+.03);test(p,s,mid,b,s.r*s.g.taper+.03);
+   if(s.depth>=3)test(p,s,b,b,s.g.leaf*.84*s.amount*(1-smooth(.88,.996,stage(p))),.05)
+  }
+ }
+ for(let c of cells.values()){
+  if(hypot(c.x-cam.x,c.z-cam.z)>min(d+4,20))continue;
+  for(let p of c.list){
+   const dx=p.x-cam.x,dz=p.z-cam.z;
+   if(abs(dx*ray[2]-dz*ray[0])>.72)continue;
+   const f=flowerForm(p),q=bentHead(f);
+   test(p,null,q,q,max(.065,p.g.size*f.bloom*1.08));
+   test(p,null,p.base,q,.068,.025)
+  }
+ }
+ return {target:best,soil}
+}
+function pollinate(p,s){
+ if(!mature(p)||p.dead){notify('Choisissez une plante adulte pour le croisement.');return}
+ const src=gameteSource(p,s);
+ if(!donor){
+  donor=src;labelTool();notify('Pollen prélevé · Visez un autre '+(p.tree?'arbre adulte.':'plant en fleur.'));
+  burst(p.tree?add(p.base,s.b):flowerForm(p).head,[1,.84,.29]);return
+ }
+ if(donor.id===p.id){notify('Sélectionnez un autre individu.');return}
+ if(donor.tree!==p.tree){notify('Croisez deux fleurs ou deux arbres.');return}
+ const seed=mate(donor,src);
+ hybrids.push(seed);seedIndex=species.length+hybrids.length-1;
+ donor=null;choose(2,false);
+ burst(p.tree?add(p.base,s.b):flowerForm(p).head,[1,.94,.46],46);
+ notify('Croisement réussi · Cliquez sur le sol pour semer la génération '+seed.generation+'.')
+}
+function interact(ray){
+ const {target,soil}=hit(ray);
+ if(tool===2){
+  if(!soil){notify('Visez le sol du pré à proximité.');return}
+  let [x,y,z]=soil;
+  const hybrid=hybrids[seedIndex-species.length];
+  let seed=hybrid?{...hybrid,dna:inheritExact(hybrid.dna)}:{kind:seedIndex};
+  if(pathDist(x,z)<.06){notify('Choisissez de l’herbe à côté du sentier.');return}
+  if(!vacant(x,z,seed.kind>=6)){notify(seed.kind>=6?'Laissez au moins 4,5 m entre les arbres.':'Cette place est déjà occupée.');return}
+  closePanel();
+  const p=plant(x,z,seed,.013);p.sown=true;
+  burst(soil,[.82,1,.46]);notify(p.name+' n° '+p.id+' · Graine semée');
+  return
+ }
+ if(tool===3){
+  let pt=target?target.p.base:soil;
+  if(!pt){notify('Visez une plante ou le sol du pré.');return}
+  closePanel();
+  let n=0;
+  for(let a of [trees,flowers])for(let p of a){
+   if((p.x-pt[0])**2+(p.z-pt[2])**2>2.56||stage(p)>(p.tree?.27:.23))continue;
+   p.water=p.tree?4:.7;n++
+  }
+  burst(along(pt,up,.64),[.47,.85,1],56);
+  notify(n?(n===1?'Une pousse arrosée':n+' pousses arrosées')+' · Croissance ×4':'Arrosage terminé · Aucune jeune pousse ici.');
+  return
+ }
+ if(!target){if(mode)closePanel();else notify('Visez une fleur, un tronc ou une branche.');return}
+ if(tool===4){closePanel();pollinate(target.p,target.s);return}
+ inspect(target.p,target.s,tool===1)
+}
+function updateHUD(){
+ const time=pad(floor(hour))+':'+pad(floor(hour*60)%60);
+ if($('time').textContent!==time)$('time').textContent=time;
+ const dayText='Jour '+(floor(day+.375)+1);
+ if($('day').textContent!==dayText){
+  $('day').textContent=dayText;
+  $('season').textContent=['Printemps','Été','Automne','Hiver'][season]
+ }
+ $('moonicon').style.display=daylight<.44?'':'none';
+ $('sunicon').style.display=daylight<.44?'none':'';
+ if(mapDirty&&(sceneTime-lastChart>.6||paused)){updateMap();lastChart=sceneTime}
+ drawMap($('mini'),true);
+ if(mode==='map')census();
+ if(mode==='plant')liveInfo();
+ const target=locked()&&tool!==2?hit(front).target:null;
+ $('sight').classList.toggle('focus',!!target);
+ $('hint').hidden=!target;
+ if(target)$('hint').textContent=target.p.name+(target.s?' · T'+target.s.id:'')+'  ·  E'
+}
+const keys=new Set();
+let joyX=0,joyY=0,bob=0,walking=0,drag=null;
+const held=(...codes)=>Number(codes.some(k=>keys.has(k)));
+function move(dt){
+ if(softFPS){cam.yaw+=edgeX*dt*1.88;cam.pitch-=edgeY*dt*1.32}
+ const {yaw}=cam;
+ let x=held('KeyD')-held('KeyA','KeyQ')+joyX,z=held('KeyW','KeyZ')-held('KeyS')+joyY;
+ let motion=hypot(x,z),pace=held('ShiftLeft','ShiftRight')?6.6:3.26;
+ const step=dt*pace/max(1,motion);
+ cam.yaw+=(held('ArrowRight')-held('ArrowLeft'))*dt*1.65;
+ cam.pitch=clamp(cam.pitch+(held('ArrowUp')-held('ArrowDown'))*dt*1.19,-1.51,1.51);
+ let nx=cam.x+(x*cos(yaw)+z*sin(yaw))*step,nz=cam.z+(x*sin(yaw)-z*cos(yaw))*step;
+ for(let p of trees){
+  let dx=nx-p.x,dz=nz-p.z,d=hypot(dx,dz),l=p.segs[0].r+.24;
+  if(d<l&&d>0){nx=p.x+dx/d*l;nz=p.z+dz/d*l}
+ }
+ cam.x=clamp(nx,-49.56,49.56);cam.z=clamp(nz,-49.56,49.56);
+ walking=mix(walking,min(motion,1),min(1,dt*9));bob+=dt*pace*2.7;
+ cam.y=mix(cam.y,terrain(cam.x,cam.z)+1.55+walking*sin(bob)*.029,1-Math.exp(-dt*19))
+}
+function rotate(dx,dy,dragging=false){
+ const scale=dragging?2.16/innerHeight:.00235;
+ cam.yaw+=dx*scale;cam.pitch=clamp(cam.pitch-dy*scale,-1.51,1.51);
+ updateCamera()
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==0&&e.button!==2)return;
+ if(locked()){if(e.button===0)interact(front);else freeCursor();return}
+ canvas.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0,button:e.button}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!drag||locked()||drag.id!==e.pointerId)return;
+ let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+ drag.moved+=abs(dx)+abs(dy);
+ if(drag.moved>3)rotate(-dx,-dy,true)
+});
+canvas.addEventListener('pointerup',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ if(drag.moved<=3){
+  if(drag.button===0)interact(aimRay(e.clientX,e.clientY));
+  else{closePanel();donor=null;labelTool()}
+ }
+ drag=null
+});
+canvas.onpointercancel=()=>drag=null;
+canvas.oncontextmenu=e=>e.preventDefault();
+document.addEventListener('mousemove',e=>{
+ if(!locked())return;
+ if(softFPS){
+  edgeX=clamp((abs(e.clientX/innerWidth-.5)-.38)/.11)*Math.sign(e.clientX-innerWidth*.5);
+  edgeY=clamp((abs(e.clientY/innerHeight-.5)-.38)/.11)*Math.sign(e.clientY-innerHeight*.5);
+ }
+ if(captured()||abs(e.movementX)+abs(e.movementY)<.7*innerWidth)rotate(e.movementX,e.movementY)
+});
+document.addEventListener('mouseleave',()=>{edgeX=edgeY=0});
+function fps(){
+ if(locked()){freeCursor();return}
+ closePanel();
+ const fallback=()=>{
+  softFPS=true;syncMouse();
+  notify('Vue FPS · Approchez la souris des bords pour tourner. Échap pour sortir.')
+ };
+ if(!canvas.requestPointerLock)return fallback();
+ try{canvas.requestPointerLock()?.catch(fallback)}catch(e){fallback()}
+}
+document.addEventListener('pointerlockchange',syncMouse);
+function syncMouse(){
+ if(captured())softFPS=false;
+ drag=null;keys.clear();edgeX=edgeY=0;
+ canvas.style.cursor=locked()?'none':'crosshair';
+ $('hud').classList.toggle('aiming',locked());
+ $('keys').innerHTML=locked()?'<div><kbd>E</kbd> Utiliser l’outil</div><div><kbd>Échap</kbd> Libérer la souris</div>':initialKeys;
+ if(!locked())$('hint').hidden=true
+}
+const initialKeys=$('keys').innerHTML;
+$('touch').onpointerdown=e=>{$('touch').setPointerCapture(e.pointerId);joystick(e)};
+$('touch').onpointermove=e=>{if($('touch').hasPointerCapture(e.pointerId))joystick(e)};
+function joystick(e){
+ let rect=$('touch').getBoundingClientRect();
+ joyX=clamp((e.clientX-rect.left-47)/30,-1,1);joyY=clamp((47-e.clientY+rect.top)/30,-1,1);
+ $('touch').firstElementChild.style.transform='translate('+joyX*25+'px,'+(-joyY*25)+'px)'
+}
+$('touch').onlostpointercapture=()=>{joyX=joyY=0;$('touch').firstElementChild.style.transform='none'};
+function pause(){
+ paused=!paused;$('pause').firstElementChild.innerHTML=paused?'<path d="M6 4L20 12L6 20Z"/>':'<path d="M6 4H10V20H6ZM15 4H19V20H15Z"/>';
+ $('pause').title=paused?'Reprendre (Espace)':'Pause (Espace)';
+ $('pause').setAttribute('aria-label',paused?'Reprendre':'Pause')
+}
+function accelerate(){
+ if(paused)pause();
+ const rates=[1,5,30,120];speed=rates[(rates.indexOf(speed)+1)%rates.length];
+ $('speed').firstElementChild.textContent=speed+'×'
+}
+function resetKeys(){keys.clear();drag=null;joyX=joyY=edgeX=edgeY=0}
+addEventListener('blur',resetKeys);
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const key=e.code;
+ if(key==='Space'||key.startsWith('Arrow'))e.preventDefault();
+ keys.add(key);
+ if(e.repeat)return;
+ if(/^(Digit|Numpad)[1-5]$/.test(key))choose(Number(key.slice(-1))-1);
+ switch(key){
+  case 'Escape':if(locked())freeCursor();else if(mode)closePanel();else if(donor){donor=null;labelTool();notify('Pollen déposé.')}else $('hud').classList.remove('hide');break;
+  case 'KeyF':fps();break;
+  case 'KeyE':interact(front);break;
+  case 'KeyT':accelerate();break;
+  case 'Space':pause();break;
+  case 'KeyC':openMap();break;
+  case 'KeyH':help();break;
+  case 'KeyM':toggleSound();break;
+  case 'KeyI':closePanel();$('hud').classList.toggle('hide');break
+ }
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+$('close').onclick=closePanel;$('help').onclick=help;$('mapbtn').onclick=openMap;
+$('pause').onclick=pause;$('speed').onclick=accelerate;
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+canvas.onwheel=e=>{
+ e.preventDefault();choose((tool+(e.deltaY>0?1:4))%5,false)
+};
+// Souffle filtré et appels d'oiseaux synthétisés, uniquement après activation.
+let sound=null,playing=false,master,chirpTimer;
+function bird(){
+ if(!playing)return;
+ let r=Math.random,at=sound.currentTime,base=daylight>.3?1680+r()*1040:3080;
+ for(let i=0;i<2+floor(r()*4);i++){
+  let osc=sound.createOscillator(),vol=sound.createGain(),t=at+i*.19;
+  osc.frequency.setValueAtTime(base*(.84+r()*.13),t);
+  osc.frequency.linearRampToValueAtTime(base*1.31,t+.069);
+  osc.frequency.exponentialRampToValueAtTime(base*(.91+r()*.17),t+.151);
+  vol.gain.setValueAtTime(0,t);vol.gain.linearRampToValueAtTime(.017,t+.037);vol.gain.exponentialRampToValueAtTime(.0001,t+.17);
+  osc.connect(vol);vol.connect(master);osc.start(t);osc.stop(t+.18)
+ }
+ chirpTimer=setTimeout(bird,2400+r()*6400)
+}
+function toggleSound(){
+ if(!sound){
+  sound=new AudioContext();master=sound.createGain();master.gain.value=0;master.connect(sound.destination);
+  let b=sound.createBuffer(1,sound.sampleRate*6,sound.sampleRate),data=b.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*.4-.2;
+  let src=sound.createBufferSource(),filter=sound.createBiquadFilter();filter.type='lowpass';filter.frequency.value=470;
+  let lfo=sound.createOscillator(),g=sound.createGain();lfo.frequency.value=.093;g.gain.value=218;lfo.connect(g);g.connect(filter.frequency);lfo.start();
+  src.buffer=b;src.loop=true;src.connect(filter);filter.connect(master);src.start()
+ }
+ playing=!playing;
+ if(playing){sound.resume();bird()}else clearTimeout(chirpTimer);
+ master.gain.setTargetAtTime(playing?.72:0,sound.currentTime,.18);
+ $('waves').setAttribute('d',playing?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15');
+ $('sound').setAttribute('aria-pressed',String(playing))
+}
+$('sound').onclick=toggleSound;
+let prevTime=performance.now(),hudTime=-1,remainder=0;
+function frame(now){
+ const dt=clamp((now-prevTime)/1000,0,.14);prevTime=now;sceneTime+=dt;
+ if(!paused){
+  windTime+=dt;
+  remainder+=dt*speed/240;
+  const quantum=speed>10?.0125:.0025;
+  if(remainder>=quantum){simulate(remainder);remainder=0}
+ }
+ move(dt);updateCamera();render();
+ compass();updateMarker();
+ if(sceneTime-hudTime>.125){updateHUD();hudTime=sceneTime}
+ requestAnimationFrame(frame)
+}
+document.addEventListener('visibilitychange',()=>{prevTime=performance.now();resetKeys()});
+labelTool();updateHUD();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
