@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090f1c">
+<title>Lunaris · La meute des étoiles</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090f1b;--panel:#101a2b;--line:#25354a;--fg:#f1f3fc;--soft:#a0b2ca;--gold:#ffda8b;--gold2:#e8ae60;--mint:#8fe0bc;--serif:Georgia,'Times New Roman',serif;--gap:clamp(16px,1.55vw,26px);--round:16px;--head:88px;--margin:clamp(18px,2.7vh,32px);--gameH:clamp(684px,calc(100svh - var(--head) - 2 * var(--margin)),990px)}
+body{margin:0;min-height:100svh;color:var(--fg);background:radial-gradient(ellipse at 38% 19%,#14223985,transparent 58%),var(--bg);font:15px/1.35 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;touch-action:manipulation;padding:0;transition:background .16s,color .16s,box-shadow .16s,border-color .16s,transform .15s,filter .16s;-webkit-tap-highlight-color:transparent;user-select:none}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+button:disabled{cursor:default}
+button svg,button span{pointer-events:none}
+[hidden]{display:none!important}
+svg{display:block;flex-shrink:0;overflow:visible}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:500;line-height:1.16}
+h2{font-size:25px}h3{font-size:20px}
+small,.small{font-size:13px;font-weight:450;color:var(--soft)}
+.row,.center,.price,.yield,.tool,.tabs button,.mult{display:flex;align-items:center}
+.center,.tool,.price,.tabs button{justify-content:center}
+.spread{justify-content:space-between}
+.fill{flex:1;min-width:0}
+.gold{color:var(--gold)}.mint{color:var(--mint)}.muted{color:var(--soft)}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:2.1px;text-transform:uppercase;color:var(--gold)}
+.page{width:min(93%,1460px);margin:auto}
+header{background:#0b1220e0;border-bottom:1px solid #263349}
+nav{height:var(--head);gap:20px}
+.brand{font:normal clamp(23px,2vw,33px) var(--serif);letter-spacing:.145em;color:#ffedc8;gap:14px}
+.brand svg{height:57px;width:55px;filter:drop-shadow(0 1px 9px #fbcb6925)}
+#resources{justify-content:center;gap:clamp(20px,3vw,56px)}
+.resource{gap:12px;min-width:126px}
+.resource .resIcon{width:45px;height:45px}
+.resource small{display:block;font-size:13px;color:#b1bed3;line-height:1.3}
+.stock{font-size:22px;line-height:1.25;font-weight:650;letter-spacing:-.4px}
+.rate{font-size:12px;color:var(--mint);margin-left:8px;white-space:nowrap;letter-spacing:0;font-weight:500}
+.sep{width:1px;height:36px;background:linear-gradient(transparent,#38445b 20%,#38445b 80%,transparent)}
+.tools{gap:10px}
+.tool{background:#141f31;border:1px solid #2a384e;width:41px;height:41px;border-radius:11px;color:#c6d3e6;position:relative}
+.tool:hover,.secondary:hover{color:#fff;border-color:#63789a;background:#22324c}
+main.page{display:grid;grid-template-columns:1.44fr 1fr;gap:var(--gap);margin:var(--margin) auto;min-height:var(--gameH)}
+.left,.right{min-width:0;display:flex;flex-direction:column}
+.right{gap:clamp(14px,2vh,22px)}
+.panel,.scene,.trip{border-radius:var(--round);box-shadow:0 6px 24px #0002,inset 0 1px #ffffff04;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.scene{width:100%;position:relative;isolation:isolate;flex:1;background:#0d284c;min-height:420px;user-select:none;cursor:pointer;border-color:#344563;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sky,.fx,.thumb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene:before,.scene:after,.trip:after{content:'';position:absolute;inset:0;pointer-events:none}
+.scene:before{background:linear-gradient(128deg,#070e23a3,transparent 35%);z-index:1}
+.scene:after{background:linear-gradient(0deg,#060d1ff0 0%,#08112598 13%,transparent 34%);z-index:1}
+.location{position:absolute;top:clamp(21px,2vw,35px);left:clamp(20px,2.1vw,36px);color:#fff;z-index:3;text-align:left;text-shadow:0 2px 6px #0008}
+.location .eyebrow{gap:9px;letter-spacing:2.4px}
+.location h1{font-size:clamp(27px,2.5vw,41px);margin-top:5px}
+.location:hover{filter:brightness(1.15)}
+.diamond{display:inline-block;width:6px;height:6px;transform:rotate(45deg);background:currentColor}
+.rule{height:1px;width:36px;background:linear-gradient(90deg,currentColor,transparent)}
+#fury{position:absolute;z-index:3;top:clamp(14px,2.1vh,24px);right:clamp(14px,1.5vw,24px);gap:9px;background:#0a1427b8;border:1px solid #a4d5ff47;border-radius:30px;padding:8px 14px 8px 10px;color:#e5f4ff;font-size:13px;backdrop-filter:blur(8px)}
+#fury.active{background:#45301ee6;border-color:var(--gold);color:var(--gold);box-shadow:0 0 28px #ffcf6a77}
+#beast{position:absolute;width:58%;height:58%;left:11%;bottom:25%;transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 2px 3px #08163577)}
+#beast svg{height:100%;width:100%;animation:breathe 5s ease-in-out infinite;transform-origin:60% 100%}
+@keyframes breathe{50%{transform:scaleY(1.008) rotate(-.21deg)}}
+.fx{z-index:2}
+.huntbar{position:absolute;bottom:7.6%;left:0;right:0;z-index:2;pointer-events:none;gap:19px}
+.primary{border:1px solid #ffebac;background:linear-gradient(178deg,#ffe9aa 0%,#ffda88 48%,#ebb25b);border-radius:11px;color:#38250f;font-weight:700;box-shadow:inset 0 0 0 2px #f8c970,inset 0 0 0 3px #ad6e294d,0 3px 12px #080c18a8,0 0 28px #efb85c26;min-height:46px;padding:10px 24px}
+.primary:hover:not(:disabled){filter:brightness(1.09);box-shadow:0 0 30px #ffc05155}
+.primary:disabled{filter:saturate(.38);opacity:.55}
+#hunt{pointer-events:auto;font: bold 22px var(--serif);letter-spacing:.2px;height:clamp(54px,6.6vh,68px);padding:0 30px;gap:12px;min-width:clamp(238px,20vw,298px);position:relative;touch-action:none}
+#hunt .yield{color:#44290d;font:700 17px 'Segoe UI',sans-serif;gap:6px;padding-left:17px;border-left:1px solid #80541f60;margin-left:5px}
+#hunt.pressed{transform:scale(.97);filter:brightness(1.15)}
+.wing{height:1px;width:14%;max-width:100px;background:linear-gradient(90deg,transparent,#e9bf77);justify-content:flex-end;color:var(--gold)}
+.wing:last-child{transform:rotate(180deg)}
+.wing:before{content:'';height:4px;width:4px;background:currentColor;transform:rotate(45deg);margin-right:7px}
+.wing:after{content:'';width:8px;height:8px;transform:rotate(45deg);background:#bb904e;border:1px solid currentColor;box-shadow:0 0 10px #f4cb69a1}
+#bonus{position:absolute;z-index:3;color:#ffeca6;filter:drop-shadow(0 0 6px #fea400);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-13px);filter:drop-shadow(0 0 12px #ffcf4d) brightness(1.3)}}
+.float{position:absolute;z-index:4;font-size:21px;font-weight:700;text-shadow:0 2px 4px #010817,0 1px 10px #060e18;gap:4px;pointer-events:none;animation:rise 1s ease-out forwards;white-space:nowrap}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}to{opacity:0;transform:translate(-50%,-90px)}}
+.sectionTitle{gap:12px;height:clamp(60px,7.7vh,84px)}
+.sectionTitle:after{content:'';height:1px;flex:1;margin-left:5px;background:linear-gradient(90deg,#36455e,transparent)}
+.trips{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1vw,18px)}
+.trip{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;height:clamp(159px,21vh,235px);position:relative;text-align:left;padding:14px 16px 16px;isolation:isolate;border-color:#354259;border-radius:14px}
+.trip .thumb,.trip:after{z-index:-1}
+.trip:after{background:linear-gradient(0deg,#070e1dfc 1%,#080f20d6 23%,#0000 66%)}
+.trip:hover,.unit:hover,.talent:hover,.region:hover{border-color:#6d849e;filter:brightness(1.1)}
+.trip:hover canvas{transform:scale(1.05)}
+.trip canvas{transition:transform .65s}
+.trip h3{margin-bottom:7px;font-size:clamp(17px,1.45vw,23px)}
+.trip .pill{gap:6px;font-size:12px;font-weight:550;padding:5px 9px;border-radius:8px;background:#080e1eb8;border:1px solid #a9c5eb3d;backdrop-filter:blur(6px)}
+.tripfoot{width:100%}
+.tripline{gap:5px;font-weight:550;font-size:13px;color:#d9e3f2}
+.tripline .amt{margin-right:4px}
+.trip.locked .thumb{filter:saturate(.67) brightness(.77)}
+.trip.locked .tripline{color:#b4c3db}
+.trip .bar{position:absolute;bottom:0;left:0;width:100%}
+.panel{display:flex;flex-direction:column}
+.shop{flex:1;min-height:0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);background:#0c1525}
+.tabs button{position:relative;font-size:15px;gap:8px;color:var(--soft);font-weight:600;height:clamp(56px,6.8vh,71px)}
+.tabs button:hover{background:#172439;color:#fff}
+.tabs button.on{color:var(--gold);background:linear-gradient(0deg,#e9b65a14,transparent);box-shadow:inset 0 -2px var(--gold)}
+.tabs button.on:after{content:'';position:absolute;bottom:-4px;width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
+.dot:before{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#ffcb6e;right:8px;top:8px;box-shadow:0 0 8px #ffcf72}
+.shopTop{height:clamp(57px,7vh,75px);padding:0 20px;gap:6px}
+#summary{gap:8px;font-size:14px;color:#b5c5de;font-weight:500}
+.mult{border-radius:8px;border:1px solid #2a394f;background:#0c1422;padding:3px;gap:1px}
+.mult button{border-radius:5px;font-size:12px;color:var(--soft);font-weight:600;padding:4px 11px}
+.mult .on{background:#31415b;box-shadow:inset 0 1px 0 #ffffff17;color:#fff}
+.mult button:hover{color:white}
+.mult .enabled{background:#225444;color:#acfeda}
+@media(max-width:415px){.shopTop .mult button{padding:4px 6px}.shopTop:has([data-auto]) #summary svg{display:none}}
+.surge #beast{filter:drop-shadow(0 0 12px #fff3b370) sepia(.35) brightness(1.13)}
+.surge .sky{filter:saturate(1.25) hue-rotate(12deg)}
+.surge #hunt{box-shadow:0 0 32px #ffb642ad}
+#beast,.sky{transition:filter .6s}
+.tripline{min-height:20px}
+.tripline:not(.rewards){line-height:1.3}
+.tripline.rewards .amt{display:inline-flex}
+.tripline .amt{gap:4px}
+.tripline .lootCount{letter-spacing:.25px}
+.trip.ready{border-color:var(--gold);box-shadow:0 0 15px #e9b65a22}
+.trip.ready .pill{color:var(--gold)}
+.fee{font-size:14px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;margin:9px 0}
+.fee .bar{height:4px}
+.fee.mint .bar i{background:var(--mint)}
+@media(max-width:350px){
+ .fee{font-size:12px}
+ .price{min-width:65px}
+ .unit:not(.complex) .portrait{width:20%}
+ .unit:not(.complex) .yield{font-size:10px}
+ .unit .yield .amt{gap:2px}
+ .item .name{font-size:15px}
+ .unit .info{overflow-wrap:anywhere}
+}
+@media(min-width:851px) and (max-width:1180px){
+ #fury{padding:6px 9px;right:13px;top:14px}
+}
+.trips .trip{container-type:inline-size}
+@container(max-width:194px){
+ .trip .tripline.rewards{gap:4px}
+ .trip .tripline.rewards .resIcon{width:24px;height:24px}
+ .trip .tripline .lootCount{display:none}
+}
+@container(max-width:105px){
+ .trip .tripline.rewards .resIcon{width:20px;height:20px}
+}
+.scroll{flex:1;position:relative;margin:0 clamp(12px,1.12vw,20px) clamp(13px,1.7vh,22px)}
+#list{position:absolute;inset:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#374761 transparent;display:flex;flex-direction:column;gap:var(--s);--s:clamp(8px,1.25vh,14px)}
+.item{position:relative;overflow:hidden;flex-shrink:0;gap:10px;padding:0 15px 0 0;border-radius:12px;border:1px solid #2a3a51;background:linear-gradient(108deg,#1b2c44,#152135 72%);text-align:left}
+.unit{height:calc((100% - var(--s)*4) / 5);min-height:82px}
+.unit.complex{min-height:116px}
+.unit.complex .yield{gap:2px 6px;font-size:13px;margin-top:3px}
+.unit.complex .amt+.amt{margin-left:0}
+.unit.complex .price{min-width:102px}
+.unit.complex .portrait svg{max-height:106px}
+.unit.complex .name{font-size:18px}
+.item .name{flex-wrap:wrap}
+#hunt{flex-shrink:0;white-space:nowrap}
+#hunt .yield{margin-top:0}
+#hunt .amt{font-size:inherit}
+#hunt .amt, .tripline .amt{gap:4px}
+.wing{min-width:0}
+.tripline{flex-wrap:wrap}
+.trip .tripline .resIcon{width:18px;height:18px}
+.navBig .rate{display:block;margin-left:0}
+.navBig .stock{font-size:19px}
+.navBig #resources{gap:clamp(10px,2vw,36px)}
+.portrait{height:100%;align-self:flex-end;width:23.5%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex-shrink:0;position:relative}
+.portrait:before{mask-image:linear-gradient(90deg,black 45%,transparent);content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 100% at 45% 80%,var(--halo),transparent);opacity:.56}
+.portrait svg{width:100%;height:100%;z-index:1}
+.info{text-align:left;align-self:stretch}
+.name{font:500 clamp(18px,1.36vw,22px) var(--serif);gap:10px}
+.num{padding:1px 7px;background:#263750;border:1px solid #34465f;color:#c4d2e6;font:600 12px/1.4 'Segoe UI',sans-serif;border-radius:6px}
+.yield{gap:5px;flex-wrap:wrap;font-size:14px;font-weight:500;color:#b8cbe2;margin-top:7px}
+.yield .amt+.amt{margin-left:4px}
+.price{border-radius:9px;border:1px solid #805f38;background:linear-gradient(#493925,#3d2c20);color:#ffdc91;gap:6px;font-weight:650;min-width:clamp(96px,8.2vw,127px);min-height:43px;padding:6px 9px;font-size:15px}
+.talent:enabled:hover .price,.price:hover:enabled{background:#644a2b;border-color:#e4b867}
+.talent:disabled .price,.price:disabled{background:#101a2c99;border-color:#304259;color:#9daec6}
+.talent:disabled .resIcon,.price:disabled .resIcon{filter:saturate(.7) brightness(.86)}
+.price.multi{flex-direction:column;gap:1px;padding:4px 9px;font-size:13px}
+.amt{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.amt .resIcon{width:1.46em;height:1.46em}
+.lockedRow{background:linear-gradient(100deg,#152034,#111c2c);color:#9eafc9}
+.lockedRow .portrait{filter:brightness(.49) saturate(.72)}
+.lockedRow .yield{font-size:13px;color:#8fa4bf}
+.lockbox{color:#90a4bf;margin-right:6%}
+#quest{min-height:clamp(104px,12.6vh,134px);border-color:#534736;border-radius:var(--round);position:relative;gap:17px;background:linear-gradient(105deg,#28252a,#191e2a 50%,#171e2e);padding:16px clamp(15px,1.5vw,24px);text-align:left;overflow:hidden;border:1px solid #514435}
+#quest:hover{border-color:#bf975c}
+#quest .eyebrow{font-size:11px;letter-spacing:1.8px}
+#questName{font-weight:550;font-size:16px;margin:6px 0 9px}
+.bar{height:5px;border-radius:6px;background:#334056;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#c9944e,#ffda88);border-radius:6px;transition:width .25s}
+#claim{gap:5px;font-weight:650;font-size:17px;color:#e3c9ff;padding:8px 11px;border:1px solid #574872;background:#2c2544;border-radius:10px}
+#quest.ready,#quest.ready #claim{border-color:#d6a858;background-color:#49372a;color:var(--gold)}
+#quest.ready #claim{font-size:14px}
+#progress{color:#e4c693;font-size:13px;letter-spacing:0}
+#veil{position:fixed;inset:0;z-index:20;background:#020715ad;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:15px}
+#modal{position:relative;border-radius:19px;max-width:495px;width:100%;max-height:92svh;overflow:auto;background:linear-gradient(140deg,#1b2b43,#0e1728 68%);border:1px solid #415473;box-shadow:0 18px 80px #0009;padding:27px;scrollbar-width:thin;scrollbar-color:#465574 transparent}
+#modal h2{padding-right:36px;margin-bottom:20px;font-size:27px}
+#modal h3{margin:22px 0 8px;color:#f5d399}
+#modal p{margin:12px 0;font-size:15px;color:#c8d6ed;line-height:1.55}
+#modal b{color:#fff3d8}
+#close{position:absolute;top:18px;right:18px;width:34px;height:34px}
+#modal .primary,#modal .secondary{width:100%;margin-top:12px}
+#modal .primary .amt{margin-left:7px}
+#modalArt{height:155px;border-radius:12px;overflow:hidden;position:relative;margin-bottom:15px}
+.secondary,.setting,select{border:1px solid #34445c;background:#172439;border-radius:10px;padding:11px 15px;font-size:14px;min-height:44px}
+.setting{width:100%;margin:7px 0;text-align:left;gap:10px}
+.danger{color:#ffa197}
+#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;background:#142238f7;border:1px solid #6c6b66;padding:13px 22px;border-radius:14px;box-shadow:0 6px 25px #040811ad;max-width:94%;width:max-content;color:#fff0c7;font-weight:550;text-align:center}
+.talent,.region{min-height:90px;padding:12px;gap:13px}
+.talent .sigil,.sigil{width:49px;height:49px;border:1px solid #49577b;flex-shrink:0;color:#d1beff;border-radius:12px;background:radial-gradient(#534376,#292e4a)}
+.talent:disabled .sigil{filter:saturate(.6) brightness(.77)}.talent .gold{color:var(--gold)}.desc{display:block;color:#aabed9;font-size:13px;margin-top:5px}
+.region{isolation:isolate;min-height:99px;background:#132037}
+.region .thumb{width:65%;mask-image:linear-gradient(to right,#0008,transparent);z-index:-1}
+.region .fill{text-shadow:0 1px 5px #000}
+.region.current{border-color:#ceaa6d}
+.region .name{margin-top:4px}
+.region .desc{color:#d8e6fa}
+.link{font-size:13px;font-weight:600;color:var(--gold);gap:5px}
+.split{gap:7px;display:flex;flex-wrap:wrap;margin:15px 0}
+.split>*{flex:1;white-space:nowrap}
+.split button.on{border-color:#e7bc6c;color:var(--gold)}
+.award{border-bottom:1px solid var(--line);padding:10px 0;gap:10px}
+.award:last-child{border-bottom:0}
+.award:not(.gold){color:#abbdd9}
+body.quiet *,body.quiet *:after{animation:none!important;transition:none!important}
+@media(min-width:1051px) and (max-height:825px){
+:root{--head:75px;--margin:16px;--gameH:clamp(622px,calc(100svh - 107px),740px)}
+.brand svg{height:49px}.scene{min-height:385px}.trip{height:clamp(147px,20.5vh,170px);padding:11px 13px}.sectionTitle{height:54px}.tabs button{height:52px}.shopTop{height:51px}.unit{min-height:71px}.right{gap:13px}.yield{margin-top:4px}.scroll{margin-bottom:13px}#quest{min-height:92px;padding:12px 17px}#questName{margin:3px 0 7px}#list{--s:8px}
+}
+@media(max-width:1220px){
+.page{width:95%}main.page{grid-template-columns:1.29fr 1fr}.resource{min-width:106px;gap:7px}.brand{gap:9px}#resources{gap:2vw}.tools{gap:7px}
+.item{gap:7px;padding-right:10px}.trip{padding:10px}.tripline{font-size:12px}.yield{font-size:13px}.name{gap:6px}.navBig #resources{gap:12px}.navBig .stock{font-size:17px}.navBig .resource .resIcon{width:35px;height:35px}.price{min-width:86px}.tabs button{font-size:14px}.rate{margin-left:5px}.trip h3{font-size:17px}
+}
+@media(max-width:1050px){
+:root{--head:76px;--gap:13px;--margin:15px}
+main.page{grid-template-columns:1.14fr 1fr;--gameH:clamp(640px,calc(100svh - 106px),780px)}
+.tool{width:35px;height:35px}.resource .resIcon{width:35px;height:35px}.resource{min-width:86px}.brand{font-size:19px}.brand svg{width:42px}
+.stock{font-size:18px}.rate{font-size:11px}.tabs button{height:52px;gap:5px}.shopTop{padding:0 13px;height:54px}.scroll{margin:0 10px 10px}.unit{min-height:74px}
+#quest{gap:9px;min-height:94px;padding:12px}.medal{width:38px}#questName{font-size:14px}.item .name{font-size:17px}
+#list{--s:8px}.trip{height:155px}.trips{gap:7px}.trip h3{font-size:16px}.sectionTitle{height:56px}.tripline{gap:2px;font-size:11px}.tripline>svg:last-child{display:none}.scene{min-height:404px}.location h1{font-size:24px}#fury{right:13px;top:16px;padding:6px 9px}.rate{display:block;margin-left:0}.resource small{font-size:11px}.stock{line-height:1.2}
+}
+@media(max-width:850px){
+:root{--head:auto;--margin:12px;--gap:14px;--round:14px}
+.page{width:min(95%,680px)}
+main.page{display:contents}body{display:flex;flex-direction:column;padding-bottom:18px}.left,.right{display:contents}
+header{margin-bottom:var(--margin)}nav{flex-wrap:wrap;gap:7px;padding:9px 2px 11px}.brand svg{height:38px;width:37px}.brand{font-size:19px}.tools{gap:9px}
+#resources{width:100%;order:3;justify-content:space-around;gap:3px;padding-top:8px;border-top:1px solid #1e2b42}
+.resource{gap:6px}.resource .resIcon{width:34px;height:34px}.stock{font-size:17px}.rate{font-size:11px}
+.scene,.shop,#quest,.sectionTitle,.trips{width:min(95%,680px);margin:0 auto}
+.scene{flex:none;min-height:0;height:clamp(302px,71vw,433px);order:1}
+#quest{order:2;margin:11px auto;min-height:80px;padding:10px 14px;gap:13px}.shop{order:3;flex:none}.sectionTitle{order:4}.trips{order:5}
+.sectionTitle h2{font-size:22px}.shopTop{height:51px}#list{height:auto;max-height:555px;position:relative}.unit{height:88px}.portrait{width:24%;max-width:125px}.item{gap:10px;padding-right:13px}.item .name{font-size:19px}.price{min-width:100px}
+.trip{height:clamp(138px,28vw,184px)}.trip h3{font-size:18px}.tripline{font-size:12px}
+.huntbar{bottom:6%;gap:13px}#hunt{height:48px;min-width:205px;font-size:20px;padding:0 18px;gap:9px}#hunt .yield{margin:0;font-size:15px;padding-left:10px}.eyebrow,.location .eyebrow{font-size:10px;letter-spacing:1.5px}
+.location{top:16px;left:16px}.location h1{font-size:24px}.portrait svg{max-width:115px}#fury{font-size:12px}
+#questName{margin:4px 0 7px}#claim{padding:7px;font-size:15px}.medal{width:41px;height:48px}
+}
+@media(max-width:520px){
+.scene{height:clamp(288px,78vw,360px)}.location h1{font-size:21px}.location .eyebrow{font-size:9px}.location{top:13px;left:13px}
+#beast{left:8%;width:61%}#fury{font-size:11px;right:10px;top:12px;gap:5px;padding:4px 7px}#fury svg{width:18px;height:18px}
+.item .name{font-size:17px}.tabs button{font-size:13px}.tabs svg{width:17px}.price{min-width:79px;font-size:13px;padding:6px 7px}.item{padding-right:8px;gap:6px}.yield,.desc{font-size:12px}.unit{height:78px}.num{font-size:11px;padding:1px 5px}.trip{padding:7px;height:140px;border-radius:10px}.trip .pill{font-size:11px;padding:3px 6px}.trip h3{font-size:16px;margin-bottom:5px}.tripline{flex-wrap:wrap;font-size:11px;gap:2px}.tripline .amt{gap:1px;margin:0}.tripline .amt .resIcon{width:15px}
+#modal{padding:21px}#modal h2{font-size:24px}.tools .tool{width:31px;height:32px}.tool svg{width:17px}
+.talent .sigil{width:36px;height:42px}.talent{padding-left:7px}.mult button{padding:4px 9px}.sectionTitle{height:54px}.resource .resIcon{width:28px;height:28px}.resource{min-width:0;gap:4px}
+#quest.ready #claim{font-size:12px}#quest{gap:9px;padding:10px}#summary{font-size:13px}
+}
+@media(max-width:385px){.brand{font-size:16px}.item .name{font-size:16px}.price{min-width:68px}.tabs button{font-size:12px}.medal{display:none}.trip h3{font-size:15px}.num{padding:0 3px}.item .yield{font-size:11px}}
+@media(max-width:1050px){
+ .navBig .stock{font-size:16px}.navBig .resource{gap:4px}
+ .navBig .resource .resIcon{width:27px;height:27px}.navBig #resources{gap:9px}
+ .unit.complex .name{font-size:17px}.unit.complex .yield{font-size:12px}
+ .unit.complex{min-height:119px}
+}
+@media(min-width:851px) and (max-width:980px){
+ .navBig .stock{font-size:15px}.navBig nav{gap:10px}
+ .navBig .rate{font-size:10px}.navBig .brand{gap:5px}
+}
+@media(max-width:520px){
+ .unit.complex .name{font-size:16px;gap:4px}
+ .unit.complex .yield{font-size:11px;gap:1px 5px}
+ .unit.complex .price{min-width:85px;font-size:12px}
+ .unit.complex .portrait{width:22%;align-items:center}
+ .unit.complex .portrait svg{max-height:76px}
+ .unit.complex{min-height:122px}
+ .unit.complex .price .amt{gap:3px}
+ .navBig #resources{gap:3px;justify-content:space-between}
+ .navBig .rate{font-size:10px}.navBig .stock{font-size:14px}
+ .navBig .resource .resIcon{width:22px;height:22px}
+ #hunt{padding:0 12px}.huntbar{gap:9px}
+ .trip{height:153px}.trip .tripline .resIcon{width:14px;height:14px}
+ .tripline .amt{gap:3px}.tripline{line-height:1.1}
+}
+@media(max-width:380px){
+ .navBig .stock{font-size:13px}.navBig .rate{font-size:9px}
+ .navBig .resource .resIcon{width:18px;height:18px}
+ .unit.complex .name{font-size:15px}
+ .unit.complex{min-height:128px}
+ .unit.complex .portrait{width:17%}
+ #hunt{font-size:18px}#hunt .yield{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+<nav class="page row spread">
+<div class="brand row"><svg viewBox="0 0 64 66" aria-hidden="true">
+<defs><linearGradient id="emblem" x2="0" y2="1"><stop stop-color="#fff5d5"/><stop offset="1" stop-color="#e6ab5e"/></linearGradient></defs>
+<g fill="url(#emblem)"><path d="M32 0l2 7 5 2-5 2-2 7-2-7-5-2 5-2Z"/>
+<path id="half" fill-rule="evenodd" d="M31 65 21 55 6 46 12 45 1 43 9 28 5 3 24 16 31 16 28 29 22 21 9 11 14 29 9 39 15 36 13 42 21 46 17 40 24 43 28 55 32 57ZM13 16 24 26 30 35 31 50 26 37 15 32 23 32ZM19 35 26 38 26 40 22 39Z"/>
+<use href="#half" transform="translate(64 0) scale(-1 1)"/><path d="m32 20 3 12-3 15-3-15Zm0 32 4 1-4 3-4-3Z"/></g></svg>LUNARIS</div>
+<div class="row" id="resources"></div>
+<div class="tools row">
+<button class="tool" id="audio"></button>
+<button class="tool" id="book" title="Chroniques et guide" aria-label="Chroniques et guide" data-icon="book"></button>
+<button class="tool" id="settings" title="Réglages" aria-label="Réglages" data-icon="gear"></button>
+</div>
+</nav>
+</header>
+<main class="page">
+<div class="left">
+<div class="scene" id="scene">
+<canvas class="sky" id="sky"></canvas>
+<div id="beast"></div>
+<canvas class="fx" id="fx"></canvas>
+<button class="location" id="location" title="Voir les territoires">
+<span class="row eyebrow"><i class="diamond"></i><span id="territory"></span><i class="rule"></i></span>
+<h1 id="area"></h1></button>
+<button id="fury" class="row"></button>
+<button id="bonus" hidden aria-label="Attraper l'étoile filante"></button>
+<div class="huntbar center"><i class="wing row"></i><button class="primary center" id="hunt" aria-keyshortcuts="Space"></button><i class="wing row"></i></div>
+</div>
+<div class="row sectionTitle"><span class="gold" data-icon="compass" data-size="27"></span><h2>Expéditions</h2></div>
+<div class="trips" id="trips"></div>
+</div>
+<div class="right">
+<section class="panel shop">
+<div class="tabs" id="tabs"></div>
+<div class="shopTop row spread"><span class="row" id="summary"></span><div id="actions"></div></div>
+<div class="scroll"><div id="list"></div></div>
+</section>
+<button id="quest" class="row"><svg viewBox="0 0 64 70" width="56" height="62" class="medal">
+<g fill="none" stroke="#e5b467" stroke-width="1.4"><path d="M32 4 59 19V48L32 65 5 48V19Z"/><path d="M32 10 54 22V45L32 59 10 45V22Z" opacity=".6" fill="#58412d"/><circle cx="32" cy="34" r="15"/><circle cx="32" cy="34" r="8"/><path d="M32 34 52 14l1-6 7-6-1 7 5-1-6 6Z" fill="#ffd88b" stroke="none"/><circle cx="32" cy="34" r="2" fill="#ffe1a0"/></g></svg>
+<div class="fill"><div class="row spread eyebrow">Objectif <span id="progress"></span></div><div id="questName"></div><div class="bar"><i id="qbar"></i></div></div><span class="row" id="claim"></span></button>
+</div>
+</main>
+<div id="notice" role="status" hidden></div>
+<div id="veil" hidden><section id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></section></div>
+<input type="file" id="import" accept=".json,application/json" hidden>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function html(el,str){if(typeof el==='string')el=$(el);if(el.__old!==str){el.innerHTML=str;el.__old=str}}
+function txt(id,str){const el=$(id);if(el.textContent!==String(str))el.textContent=str}
+const shapes={
+ paw:'<g fill="currentColor" stroke="none"><ellipse cx="4" cy="10" rx="2.35" ry="3.6" transform="rotate(-24 4 10)"/><ellipse cx="9" cy="6" rx="2.35" ry="3.65" transform="rotate(-9 9 6)"/><ellipse cx="15" cy="6" rx="2.35" ry="3.65" transform="rotate(9 15 6)"/><ellipse cx="20" cy="10" rx="2.35" ry="3.6" transform="rotate(24 20 10)"/><path d="M4.6 18.4c0-2.7 3.2-4.1 4.2-6.1 1.5-2.5 4.9-2.4 6.4 0 1.3 2.2 4.2 3.5 4.2 6.1 0 3.5-3.1 3.8-5.3 2.8a5.3 5.3 0 0 0-4.2 0c-2.7 1-5.3.4-5.3-2.8Z"/></g>',
+ star:'<path d="m12 1 2.6 8.3L23 12l-8.4 2.7L12 23l-2.7-8.3L1 12l8.3-2.7Z" fill="currentColor" stroke="none"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="m17 7-3.3 6.7L7 17l3.3-6.7ZM12 1v3m0 16v3M1 12h3m16 0h3"/><path d="m17 7-3.3 6.7-3.4-3.4Z" fill="currentColor"/>',
+ arrow:'<path d="m9 6 6 6-6 6"/>',
+ up:'<path d="m4 12 8-8 8 8M4 20l8-8 8 8"/>',
+ map:'<path d="m2 6 6.7-3 6.6 3L22 3v15l-6.7 3-6.6-3L2 21zm6.7-3v15m6.6-12v15"/>',
+ moon:'<path d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.3 9.3 0 1 0 11 11.1Z"/><path d="m17 1 1.2 3.7L22 6l-3.8 1.3L17 11l-1.3-3.7L12 6l3.7-1.3Z" fill="currentColor" stroke="none"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ book:'<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="m10 2-.7 2.2-2.2 1.3-2.2-.4-2 3.4 1.6 1.7v3.6l-1.6 1.7 2 3.4 2.2-.4 2.2 1.3L10 22h4l.7-2.2 2.2-1.3 2.2.4 2-3.4-1.6-1.7v-3.6l1.6-1.7-2-3.4-2.2.4-2.2-1.3L14 2Z"/>',
+ sound:'<path d="M12 3 6 8H2v8h4l6 5ZM16 8q4 4 0 8m3-11q6 7 0 14"/>',
+ mute:'<path d="M12 3 6 8H2v8h4l6 5Zm4 7 5 5m0-5-5 5"/>',
+ close:'<path d="M6 6l12 12M6 18 18 6"/>',
+ claw:'<path d="M10 2 4 11 2 22l5-10Zm6 0-6 9-2 11 5-10Zm6 0-6 9-2 11 5-10Z" fill="currentColor" stroke-width=".6"/>',
+ trophy:'<path d="M7 3h10v7a5 5 0 1 1-10 0ZM7 5H2q0 7 5 7m10-7h5q0 7-5 7m-5 3v6m-5 0h10"/>',
+ heart:'<path d="M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z"/>',
+ check:'<path d="m4 13 5 5L20 6"/>',
+ pack:'<circle cx="10" cy="8" r="4"/><path d="M2 21v-2q0-5 8-5t8 5v2M17 4q6 4 0 8m2 3q4 1 3 6"/>',
+ cycle:'<path d="M20 5v5h-5m5 0a8.4 8.4 0 1 0-.8 7"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/>'
+};
+function icon(name,size=20){return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${shapes[name]}</svg>`}
+document.querySelectorAll('[data-icon]').forEach(e=>html(e,icon(e.dataset.icon,e.dataset.size)));
+const resources=['Viande','Fourrure','Éclats'];
+const artIcons=[
+`<path fill="#edcda2" d="M22 17 33 8Q31 3 35 2q4-2 5 4 6 0 5 4-1 5-7 3L28 24Z"/><path fill="#fff3cd" d="M24 18 35 8q-2-4 0-5 4-1 4 4 6-1 5 3l-6-1-12 13Z"/>
+<path fill="#8a3440" d="M4 23C7 16 21 9 28 11q10 3 10 14c-2 10-17 19-25 18-8-1-13-13-9-20Z"/>
+<path fill="#c74a49" d="m25 14 9 4 3 8-7 8-4-7-8 9 2 6-9-1Z"/>
+<path fill="#ffb987" d="M4 23C6 17 19 9 26 10 36 11 39 22 31 29 24 35 11 43 5 36 2 32 2 27 4 23Z"/>
+<path fill="#e75a50" d="M6 24C10 17 22 11 27 12 35 14 35 22 29 27 22 33 11 39 7 34 4 31 4 27 6 24Z"/>
+<path fill="#ff8060" d="M8 22Q20 11 27 13c6 2 5 9 1 11l-9-1-10 6Z"/>
+<path fill="#b83241" d="M6 30q4-7 13-7-2 8-10 5 1 7 13 0-11 12-16 2m12-11q6-7 10-5l-4 2Z"/>
+<ellipse cx="22" cy="21" rx="5" ry="3.9" fill="#ffe1a3" transform="rotate(-25 22 21)"/><ellipse cx="22" cy="21" rx="2.8" ry="2" fill="#b8463d"/>`,
+`<path fill="#754a3e" d="M2 28Q10 7 24 8l17-5-4 10 8-3-7 12 5-2-8 11 6-1-15 9 1 3-11-3-9 5 3-9-8 2 5-10Z"/>
+<path fill="#ba7a50" d="m3 32 7-14L24 9l-3 5L40 4l-6 13 10-6-10 14 7-4-11 11 6 0-14 6 2-6-16 10 6-12Z"/>
+<path fill="#e9b77d" d="m3 29 9-13L26 8l-5 7L40 4 26 19l10-4-19 14 3-8Zm7 10 15-12-3 6 14-9-12 12 1-4Z"/>
+<path fill="#ffe0a4" d="M5 26 15 13l10-5-13 13 4-2Zm12-4L38 6 23 20l5-3Z"/><path fill="#87533b" d="m9 34 15-15-6 11 16-9-9 8 1-3Z"/>`,
+`<path fill="#6445b1" d="M3 27 9 14l8 9L29 2l9 8-3 18 10-4-6 14-17 7-14-6Z"/>
+<path fill="#b18afc" d="M3 27 9 14l8 9L29 2l9 8-9 17-11 15-7-15Z"/>
+<path fill="#e4ccff" d="M29 2 18 23l7-5 13-8Zm-20 12 2 13-8 0Z"/>
+<path fill="#8b54ea" d="M25 18 38 10l-6 21-10 14-5-12Z"/>
+<path fill="#6d43bf" d="m25 18-3 27-9-10 5-12Z"/><path fill="#d9a8ff" d="m25 18 13-8-9 12-7 23Z"/>
+<path fill="#b17ffe" d="m22 45 12-19 11-2-11 12Z"/><path fill="#f3d9ff" d="m34 26 11-2-12 7-11 14Z"/>
+<path fill="#f3eaff" d="m14 4 1 5 5 1-5 1-1 5-1-5-5-1 5-1Zm19 10 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>`];
+function pic(i){return `<svg class="resIcon" aria-hidden="true" width="24" height="24" viewBox="0 0 48 48">${artIcons[i]}</svg>`}
+const coats=[
+ ['#34212a','#6f4339','#ad6745','#e7a969','#ffe2ab','#ffb347'],
+ ['#0d162a','#233759','#516d95','#93adcb','#e2f2ff','#68ebff'],
+ ['#273650','#556b87','#9daebb','#d7e0e1','#fffce9','#ffc14a'],
+ ['#261e2b','#613638','#ae5135','#f49751','#ffda86','#ffd551'],
+ ['#171633','#42356a','#7562b4','#b48eea','#f6e1ff','#adfdff'],
+ ['#0c2127','#1b484e','#317579','#77cdb7','#c5ffe1','#edffaf'],
+ ['#281a2c','#56334f','#9f4165','#f18388','#fee1b1','#fff1a7'],
+ ['#272544','#415593','#8289ff','#80e6fc','#fffcfa','#ffdeac'],
+ ['#291333','#73304a','#dd724d','#fcdc85','#ffffdd','#ffffff']
+];
+function portrait(i){
+ const [a,b,c,d,e,f]=coats[i],cub=i===0,wh=i===2;
+ return `<svg viewBox="0 0 120 108" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>
+ <linearGradient id="coat${i}" x1=".7" x2=".2" y2="1"><stop stop-color="${d}"/><stop offset=".54" stop-color="${c}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs>
+ <g transform="${cub?'translate(6 18) scale(.9 .86)':i===3?'translate(0 1) scale(1.02 1)':'translate(0 1)'}">
+ <path fill="${b}" d="M56 31Q69 11 83 3Q87 12 85 43Z"/><path fill="${d}" d="M65 26Q74 11 83 3L77 22 65 34Z"/>
+ <path fill="url(#coat${i})" d="M2 112 18 89l-13 5 21-26-12 5 16-25-3 1 7-12Q27 14 31 3 47 7 57 23L67 20 64 24Q77 23 85 37L89 49 90 55 108 65Q105 80 94 82L78 87 69 102 73 91 61 113Z"/>
+ <path fill="${a}" d="M22 107 42 79 31 86 43 65 58 72 92 70 87 82 75 84 69 98 68 88 54 109Z"/>
+ <path fill="${b}" d="M8 108 31 80 21 86 39 61 24 69 44 43 61 57 53 73 33 95 36 85 22 108Z"/>
+ <path fill="${d}" d="M19 77 37 53 31 56 41 37 58 25 46 53 29 70 36 59ZM8 92l25-19-9 12 6-3Z"/>
+ <path fill="${a}" d="M39 48Q26 19 31 3 48 9 57 33L53 42 50 31Z"/>
+ <path fill="${c}" d="M40 43 34 20 43 27 41 21 53 38 46 36 46 44Z"/>
+ <path fill="${e}" d="M34 14 44 28 40 22 46 35 41 30 43 39 38 32Z"/>
+ <path fill="${d}" d="M30 5Q42 3 56 23L61 21 51 35Q45 13 30 5"/>
+ <path fill="${e}" d="M30 4Q45 5 56 24L52 22Q42 9 30 4M57 25 68 20 65 24Q79 23 86 40L74 29 77 34 67 28Z"/>
+ <path fill="${b}" d="M50 46 65 34 62 39 77 49 88 44 84 56 75 66 66 61 51 63 58 57 44 59 59 49Z"/>
+ <path fill="${a}" d="M55 49 79 51 75 60 60 56 64 55Z"/>
+ <path fill="${d}" d="M58 48 65 43 75 50 65 47 66 49Z"/>
+ <path fill="${f}" d="${cub?'M65 50q6-2 10 3-2 8-8 3Z':'M64 50 76 53Q72 60 64 50'}"/>
+ <ellipse cx="71" cy="53.5" rx="${cub?2.8:1}" ry="${cub?3.7:2.1}" fill="#101426"/><circle cx="69" cy="52" r="1.1" fill="#fff"/>
+ <path fill="${d}" d="M38 81 53 64l-12 4 16-10 16 5 12-10 22 13-6 10-24 8-19 26 4-15-14 10 11-22-17 11 11-17Z"/>
+ <path fill="${e}" d="M51 67 62 61 71 64 68 67 86 56 106 67 102 76 78 81 65 94 70 82 55 97 64 74 53 81 62 69Z"/>
+ <path fill="${wh?e:d}" d="M75 41 79 45 79 39 84 48 89 49 85 55 100 61 93 66 79 60 72 65 76 57 81 55Z"/>
+ <path fill="${a}" d="M97 63 109 63 111 66 106 73 101 72 98 68 93 66Z"/><path fill="#cdeaff" opacity=".8" d="M98 64 105 63 109 65 103 65Z"/>
+ <path fill="${a}" d="M78 69Q90 75 105 71L103 75Q87 77 78 69Z"/>
+ <path fill="${b}" d="M76 78 89 81 76 85 69 96Z"/>
+ <path fill="${e}" d="M34 43 23 60 31 54 15 71 32 47ZM19 82 4 95 12 84 9 87 27 70Z"/>
+ ${i>=3?`<path fill="${f}" d="m65 30 6 1 8 15-11-12Zm-9 31-4 8-13 12 9-12Z" opacity=".8"/>`:''}
+ ${i>=4?`<path fill="${e}" d="m74 34 3-7 4 9-2 4Z"/><path fill="${f}" d="m74 33 3-6 1 9Z"/><g fill="${d}"><path d="m17 18 1 5 5 1-5 1-1 5-1-5-5-1 5-1Zm81 5 1 6 5 1-5 1-1 5-1-5-5-1 5-1Z"/></g>`:''}</g></svg>`
+}
+$('beast').innerHTML=`<svg aria-hidden="true" viewBox="0 0 510 422" preserveAspectRatio="xMidYMax meet">
+<defs>
+ <linearGradient id="silver" x1=".7" x2=".35" y2="1"><stop stop-color="#f6fbf7"/><stop offset=".25" stop-color="#b5dafa"/><stop offset=".54" stop-color="#668ac3"/><stop offset=".82" stop-color="#32507f"/><stop offset="1" stop-color="#13284b"/></linearGradient>
+ <linearGradient id="chest" x1=".95" x2=".17" y2=".8"><stop stop-color="#fffbe1"/><stop offset=".26" stop-color="#e7f8ff"/><stop offset=".6" stop-color="#a1cef6"/><stop offset="1" stop-color="#42629a"/></linearGradient>
+ <linearGradient id="back" x1=".55" y1=".05" x2=".4" y2="1"><stop stop-color="#a1c9f1"/><stop offset=".17" stop-color="#587daf"/><stop offset=".48" stop-color="#283f6b"/><stop offset="1" stop-color="#0b1c39"/></linearGradient>
+ <linearGradient id="limb"><stop stop-color="#1a3158"/><stop offset=".56" stop-color="#486ba1"/><stop offset=".92" stop-color="#88b8ee"/><stop offset="1" stop-color="#dfecfd"/></linearGradient>
+ <linearGradient id="shadow" x2=".9" y2=".3"><stop stop-color="#0b1830"/><stop offset="1" stop-color="#2c4d7b"/></linearGradient>
+</defs>
+<!-- Les pattes arrière et le panache -->
+<path fill="url(#shadow)" d="M182 287 203 323l-3 16 6-7 22 38q6 9 2 17l-2 10 5 5h39l4-5c0-7-8-12-19-12l-17-35-9-33 1-30-13-46Z"/>
+<path fill="#557eb2" d="M218 300 225 332l-5-7 21 42 5 18 11 2q10 0 17 10h3q-2-12-18-14l-17-36-11-43 1-14Z"/>
+<path fill="url(#shadow)" d="M289 248 289 285l-5 16 5-6 4 38-7 44-5 14 2 9h43l4-3q-1-12-18-14l-1-8 9-51 8-65Z"/>
+<path fill="#4770ad" d="M306 300 308 321l-13 65 10 9 8-1 16 4q-3-13-17-14l8-70Z"/>
+<path fill="url(#back)" d="M177 169Q109 162 89 231l-2-13-11 38-2-12Q55 289 37 301l12-4Q20 320 6 319l14 8-17 2 28 15-12 1q43 16 80-21l-5 14 24-33-2 14 22-50Z"/>
+<path fill="#486896" d="M161 175Q104 176 85 245l14-17-16 35 6-25-24 47 6-27-19 41 22-19-12 21 29-34-4 18 19-28 1 11Z"/>
+<path fill="#86b2e2" d="M140 179Q105 185 90 231l14-19-7 16 16-28 24-12ZM74 246Q54 297 20 315l30-13-19 17 29-17-10 3Z"/>
+<path fill="#162844" d="M45 336 17 334 47 344 37 346 69 340 51 346Q109 337 126 258L102 283 109 265 87 305 88 290 62 321 71 306 34 328 50 326Z"/>
+<!-- La ligne du dos et le ventre -->
+<path fill="url(#back)" d="M358 76 331 91 331 85 303 112 310 98 286 126 287 120 258 145 242 149 258 149Q181 161 155 160L165 163Q120 166 112 218l10-17-5 29 43 26 39-12 19 14-4-10 24 11-2-7 28 17-4-9 24 12-4-7Q320 284 347 261l20-85Z"/>
+<path fill="#1e3457" d="M313 127 279 150 288 134 249 164 203 173 229 172 178 194 204 193 171 207 215 210 196 218 250 235 242 224 279 244 263 224 309 236 279 205Z"/>
+<path fill="#3c5985" d="M187 171 220 165 212 169 239 168 203 182 216 181 174 200 200 178 165 185Z"/>
+<path fill="#95badc" d="M197 237 244 244 232 239 264 248 252 239 293 249 311 266 287 262 290 268 265 257 271 266 241 250 246 257 218 246 220 253Z"/>
+<path fill="url(#limb)" d="M169 202Q197 210 209 238l-4 14-24 46-22 32-16 46q-1 10 12 13 13 1 16 12l-3 4h-43l-6-4 1-17 17-52 3-32 19-56Z"/>
+<path fill="url(#back)" d="M179 163Q128 154 115 207l6-8-13 36 8-12-7 43 7-14-2 24 6-10Q135 289 128 315l-9 25 8-10-2 17 8-9 1 16 20-29 17-23-8 5 20-21-9 3Q212 264 215 220L201 233l9-29-12 11 9-28Z"/>
+<path fill="#162947" d="M149 210 151 232 144 218 143 253 135 240 147 285 138 275 140 304 130 327 147 301l-1 9 23-39-5 5 15-47-19 24Z"/>
+<path fill="#3b5f90" d="M133 191 119 227l9-18-7 28 19-37 4 11 18-21-8 18 24-22 18-12-21-3Z"/>
+<path fill="#7fa7d6" d="M120 226 112 258l6-10-2 22 7-14-1 12 9 10-6-22 7 11Z"/>
+<path fill="#b5dafa" d="M192 271 165 316 144 372 143 391 158 394 162 400 160 394Q167 397 169 405h4q-3-16-19-18l-8-6 19-55 27-43Z"/>
+<path fill="#122742" d="M127 347 120 386l-5 10 4 9 32 1-10-6-10-2 6-28-9 18 6-51Z"/>
+<!-- Épaule, crinière et reflets du pelage -->
+<path fill="url(#limb)" d="M303 244 315 280l7 55-1 35-6 20q-4 12 6 16l44-1 4-6q-2-11-20-15-6-9-4-46l4-54 9-45Z"/>
+<path fill="#274379" d="M312 275 328 292 329 332l4-12-3 24 7-4-3 9-2 30 3 12-9 9 24 5-28 1-7-10 8-36Z"/>
+<path fill="#e1f4ff" d="M350 272l1 27-5 47 2 30 6 9q13 2 16 15l-5 3q0-9-9-11 5 4 4 11l-5-1q-2-10-13-11l7-1-9-12 1-33 2-46Z"/>
+<path fill="url(#silver)" d="M349 83 331 95 330 90 300 121 311 103 273 140 278 130 241 159 257 157 218 176 238 174 213 193 254 178 231 204 255 194 245 215 273 195 262 227 276 216 269 247 279 236 281 253 288 241 304 284 306 272 323 302 324 291 337 309 334 282 365 245 393 174 404 119Z"/>
+<path fill="#314e7b" d="M322 123 278 156 282 144 246 173 269 164 234 192 275 170 260 195 279 180 271 202 286 191 282 221 291 207 292 243 297 230 311 262 306 239 332 261 317 217 356 155Z"/>
+<path fill="#21375f" d="M345 118 302 161 316 134 289 164 301 159 279 184 310 165 293 191 307 179 296 205 302 202 301 222 323 207Z"/>
+<path fill="#7ea7d7" d="M239 164 265 147 232 153 256 146 248 147 280 132 293 120 276 142 300 125 270 157 279 144Z"/>
+<path fill="#dbf2ff" d="M337 87 303 114 313 98 284 128 291 117 258 143 230 149 244 149 180 158 225 155 208 160 248 151 239 155 273 142 260 144 300 120 287 134Z"/>
+<path fill="#c6e5ff" d="M112 217Q125 164 170 161l-16-2 69-3-57 12 9-4-29 9 11-9-22 15 3-5Z"/>
+<path fill="url(#chest)" d="M434 80 414 124 416 118 402 166 408 156 391 201 398 191 376 229 381 225 354 284 354 268 339 302 338 279 329 284 319 247 319 263 305 219 307 231 302 199 297 206 319 158 314 162 348 101Z"/>
+<path fill="#6589bb" d="M348 116 313 165 328 154 307 192 318 184 307 220 318 202 320 237 330 212 333 241 360 183 341 202 355 159 341 167 370 123Z"/>
+<path fill="#c3e1ff" d="M372 117 331 147 355 133 325 177 347 158 330 199 341 188 333 220 361 174 345 189 370 153 349 171Z"/>
+<path fill="#f2fcff" d="M400 122 360 166 387 143 362 197 370 189 352 227 367 212 347 260 382 216 375 217 398 185 389 193 407 156 397 166 418 112Z"/>
+<path fill="#fff9dd" d="M424 101 401 143 416 127 400 167 411 149 389 196 401 182 367 237 385 206 363 225 384 184 378 190 400 137Z"/>
+<!-- Le masque du loup -->
+<path fill="#668ec5" d="M341 85 346 26Q365 35 381 75Z"/>
+<path fill="#f2faff" d="M346 25 361 37 376 61 355 43 349 54Z"/>
+<path fill="url(#silver)" d="M455 16 433 32 410 42Q395 48 386 47L376 56 368 54Q352 58 338 84l-18 17 9-4-20 27 16-8-15 25 17-11-4 10 38-21 23 14 33-27 21-42 26-28Z"/>
+<path fill="#314e78" d="M346 95Q322 78 318 42 353 49 370 75L361 83 353 73 362 97Z"/>
+<path fill="#182e55" d="M343 87Q329 78 322 48 346 55 360 77L349 71 354 88Z"/>
+<path fill="#7c9fce" d="M345 86 331 63 342 72 338 64 355 81 347 78 352 91Z"/>
+<path fill="#e1f5ff" d="M317 41Q352 48 372 73L360 67 366 77 346 57 350 63 331 50 334 56Z"/>
+<path fill="#4a679c" d="M368 88 384 66 381 77 403 70 396 85 371 106 375 96 337 121 359 98 339 104 360 86Z"/>
+<path fill="#243b63" d="M384 82 405 69 398 84 391 86 365 99 376 86 362 90Z"/>
+<path fill="#101d32" d="M380 82Q399 80 402 70L400 79 392 83Z"/>
+<path fill="#ffe89b" d="M387 82 400 76 397 80Z"/>
+<path fill="#edf8ff" d="M376 73 388 62 406 62 390 67 389 65Z"/>
+<path fill="#fffae4" d="M367 57 387 45 383 50 402 42 400 46 437 29 452 16 456 23 427 45 415 48 422 49 402 58 407 53 391 55Z"/>
+<path fill="#13243b" d="M409 85Q436 55 462 32L456 45 443 69 470 44 470 58 422 93Z"/>
+<path fill="#af8898" d="M434 77Q451 52 464 52L451 75Z"/>
+<path fill="#e2ecfe" d="m452 40 4 12 3-15Zm-15 17 3 7 2-12Z"/>
+<path fill="url(#chest)" d="M388 104 408 78 401 80 428 52 422 63 456 26 464 33 438 58 430 69 410 87 414 86 449 65 469 45 476 50 475 57 450 78 432 89 411 128 409 123 379 154 389 137 364 150 386 123 360 135 378 116 351 127Z"/>
+<path fill="#fffdea" d="M475 48 480 52 471 64 437 85 428 98 430 103 406 132 417 106 408 112 428 87 446 76Z"/>
+<path fill="#2b4268" d="M448 25 451 17 461 10 469 13 469 25 462 36 456 34 458 28Z"/>
+<path fill="#091a31" d="M450 22 459 17 466 16 468 22 462 33 459 27 464 22Z"/>
+<path fill="#fffde7" d="M449 19 460 9 469 12 469 16 463 12Z"/>
+<path fill="#22426c" d="M424 79 417 84 404 87 414 82 422 73 440 57Z"/>
+<path fill="#d0edff" d="M402 92 380 107 391 97 374 107 390 87Z"/>
+<path fill="#fffbea" d="M106 204 120 185 114 197ZM214 157 266 143 264 146 310 106 276 141ZM335 93 316 107 343 83ZM396 176 420 125 412 153Z"/>
+</svg>`;
+// Palettes du ciel, des montagnes, de la brume et de la forêt.
+const palettes=[
+ ['#07152f','#173e79','#629ed9','#baddea','#345b98','#173967','#0b2245','#050f22','#fff6cd'],
+ ['#141329','#553b78','#ef957f','#ffe4b2','#774f81','#392e61','#232346','#0e1326','#ffedb9'],
+ ['#061f35','#0c5865','#4cccbc','#d2ffd5','#286d80','#104764','#0b3047','#061827','#efffe6'],
+ ['#210f25','#73254b','#f66946','#ffda86','#9c3e4a','#58243a','#280f2c','#110d1d','#ffecad'],
+ ['#11143d','#413981','#a47cfc','#edc7ff','#594795','#36276d','#201946','#0e0b26','#ffebfd'],
+ ['#091a3d','#2060a2','#9ce6f6','#fffde8','#5090b6','#235484','#153663','#051525','#fffce5'],
+ ['#220e32','#612752','#df72a1','#ffd4c5','#a5497d','#642557','#351640','#170c27','#ffe3e1'],
+ ['#0f1239','#3146a6','#48a9c5','#ffe49f','#625995','#253e77','#1b2351','#0a102c','#fff9da'],
+ ['#25142f','#723d59','#ffac53','#fff8c0','#a4515a','#592c4f','#301a35','#170e26','#ffffdb'],
+ ['#082036','#125151','#88bd72','#ffe8a5','#427f68','#1c5452','#0c323b','#061726','#fff6b8'],
+ ['#100f37','#353085','#9170c7','#faafa6','#493c87','#292d65','#1a1740','#0b1021','#fff1d2'],
+ ['#051a34','#114d85','#68bee4','#e4fbff','#417cac','#1b4975','#0d254c','#06152b','#ecf9ff']
+];
+function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+const mapCache=new Map();
+function painted(canvas,zone,hero=false){
+ const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+ const tile=canvas.parentElement.classList.contains('region');
+ const scale=tile?1.1:Math.min(2.5,Math.max(1.5,devicePixelRatio)),w=Math.floor(r.width*scale),h=Math.floor(r.height*scale);
+ const key=zone+'_'+w+'_'+h;if(canvas.dataset.key===key)return;
+ canvas.dataset.key=key;
+ canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d'),R=rng(zone*1489+381),p=palettes[zone],W=1000,H=1000*h/w,mini=!hero;
+ if(tile&&mapCache.get(zone)?.key===key){ctx.drawImage(mapCache.get(zone).buffer,0,0);return}
+ ctx.scale(w/W,h/H);
+ const grad=(stops,y1=0,y2=H)=>{
+   let g=ctx.createLinearGradient(0,y1,0,y2);
+   stops.forEach(([pos,col])=>g.addColorStop(pos,col));return g
+ };
+ function fill(col,x=0,y=0,ww=W,hh=H){ctx.fillStyle=col;ctx.fillRect(x,y,ww,hh)}
+ function poly(points,col){ctx.beginPath();for(let i=0;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+ function disc(x,y,r,col){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()}
+ function glow(x,y,r,col,str=.6,frac=1){
+   ctx.save();ctx.translate(x,y);ctx.scale(1,frac);
+   let g=ctx.createRadialGradient(0,0,0,0,0,r);
+   g.addColorStop(0,col);g.addColorStop(.52,col+'5a');g.addColorStop(1,col+'00');ctx.globalAlpha=str;fill(g,-r,-r,r*2,r*2);ctx.restore()
+ }
+ const mx=hero?(H>720?790:755):(zone===9?490:zone===10?550:678),my=H*(hero?(H>720?.306:.275):.32),mr=Math.min(H*(hero?.125:.098),hero?90:81);
+ fill(grad([[0,p[0]],[.24,p[1]],[.49,p[2]],[.64,p[3]],[1,p[0]]]));
+ glow(mx,my,W*.52,p[2],.54);
+ if([2,4,7,10,11].includes(zone)){
+   for(let j=0;j<3;j++){
+    ctx.save();ctx.globalCompositeOperation='screen';
+    for(let i=0;i<=W;i+=2){
+     const y=(.22+Math.sin(i/174+j)*.09+.09*j+.016*Math.sin(i/41))*H;
+     const c=[p[2],p[3],'#39d8b8'][j];
+     const t=H*(.15+R()*.16);
+     fill(grad([[0,c+'00'],[.76,c+'26'],[.96,c+'50'],[1,c+'00']],y-t,y),i,y-t,2.2,t)
+    }
+    ctx.restore()
+   }
+ }
+ for(let i=0;i<(tile?100:550);i++){
+   const x=R()*W,y=R()*H*.55,r=R()**3*1.35+.3,alpha=R()*.8*(1-y/H);
+   ctx.globalAlpha=alpha;disc(x,y,r,'#ecfbff');
+   if(i%23===0){poly([x-1,y-1,x,y-6,x+1,y-1,x+5,y,x+1,y+1,x,y+6,x-1,y+1,x-5,y],'#fff9e3');glow(x,y,10,'#c4f3ff',.23);ctx.globalAlpha=.78;poly([x-.76,y-.76,x,y-5.8,x+.76,y-.76,x+4,y,x+.76,y+.76,x,y+5.8,x-.76,y+.76,x-4,y],'#fff9e3')}
+ }
+ ctx.globalAlpha=1;
+ // Nuages en longues traînées.
+ function mist(y0,dy,n,col){
+   if(tile)n=Math.ceil(n/3);
+   for(let j=0;j<n;j++){
+    let x=R()*1250-125,y=y0+dy*R(),ww=R()**2*240+30;
+    for(let k=0;k<8;k++){
+     x+=R()*ww*.36;y+=R()*6-3;
+     glow(x,y,ww*(.3+R()*.8),col,.04+R()*.1,.015+R()*.052)
+    }
+   }
+ }
+ mist(.25*H,.32*H,22,p[3]);
+ glow(mx,my,mr*2.75,p[8],.38);glow(mx,my,mr*1.45,p[8],.49);
+ disc(mx,my,mr,p[8]);
+ ctx.save();ctx.clip();
+ fill(grad([[0,'#ffffffaa'],[1,p[2]+'33']],my-mr,my+mr));
+ for(let k=0;k<52;k++){
+   let x=mx+(R()*2-1)*mr,y=my+(R()*2-1)*mr,t=R()**3*mr*.21;
+   for(let j=0;j<8;j++){
+    disc(x,y,t*R(),R()>.25?p[4]+'06':'#ffffff41');
+    x+=t*(R()-.55);y+=t*(R()-.5)
+   }
+ }
+ if(zone===4||zone===7)disc(mx-mr*.36,my-mr*.24,mr*.99,p[1]);
+ ctx.restore();
+ ctx.beginPath();ctx.arc(mx,my,mr,0,Math.PI*2);ctx.strokeStyle='#ffffe8cc';ctx.lineWidth=2;ctx.stroke();
+ for(let i=0;i<14;i++)glow(mx+mr*(R()*4-2),my+mr*(.6+R()*.6),60+R()*170,p[8],.28,R()*.05+.014);
+ // Crêtes fractales et versants éclairés
+ function ridge(points,rough){
+  let a=[];
+  function cut(x,y,u,v,s){
+   if(u-x<2){a.push([x,y]);return}
+   let nx=(x+u)/2,ny=(y+v)/2+(R()-.5)*s;
+   cut(x,y,nx,ny,s*.59);cut(nx,ny,u,v,s*.59)
+  }
+  for(let i=0;i<points.length-2;i+=2)cut(points[i],points[i+1]*H,points[i+2],points[i+3]*H,rough);
+  return a
+ }
+ const water=H*(zone===11?.59:.708);
+ function range(pts,co,li,far){
+   if(zone===9)pts=pts.map((v,i)=>i%2?.485+v*.19:v);
+   if(zone===11)pts=pts.map((v,i)=>i%2?.53-1.6*(.61-v)*Math.min(1,Math.abs(370-pts[i-1])/500):v);
+   const a=ridge(pts,far?42:49);
+   const v=a.flat();poly([...v,1005,water+6,0,water+6],grad([[0,co],[1,far?p[2]:p[4]]],.41*H,water));
+   for(let i=1;i<a.length-8;i+=3){
+     const [x,y]=a[i],[u,b]=a[i+5];
+     let right=x<mx?1:-1;
+     const lit=(b-y)*right>0,dy=R()**2*H*.15+9,dx=dy*(right*.52+R()-.5);
+     poly([x,y,u,b,u+dx*.7,b+dy*.45,x+dx*1.2,y+dy,u+dx*.3,b+dy*.33,x+dx*.22,y+dy*.25],lit?li+'54':p[1]+'33');
+     if((lit||R()>.6)&&y<.56*H)poly([x,y,u,b,u+dx*.4,b+dy*.18,x+dx*.89,y+dy*.63,x+dx*.18,y+dy*.16],li+(lit?'92':'45'))
+   }
+ }
+ range([-4,.58,152,.39,310,.51,455,.33,613,.53,680,.445,735,.495,820,.375,893,.472,945,.40,1010,.5],p[4],p[3],true);
+ mist(.51*H,.11*H,26,p[3]);
+ range([-5,.53,81,.34,216,.52,296,.456,385,.566,442,.51,557,.59,647,.488,747,.6,882,.442,939,.5,1008,.39],p[5],p[2],false);
+ glow(mx,H*.6,370,p[3],.65,.21);
+ // Lac et éclats de lumière
+ fill(grad([[0,p[2]],[.16,p[4]],[.5,p[5]],[1,p[7]]],water,H),0,water);
+ glow(mx,water,130,p[3],.64,.72);
+ for(let i=0;i<430;i++){
+   const y=water+R()**2*H*.27,x=R()*W,t=R()**2*52;
+   fill(R()>.5?p[3]+'4f':p[7]+'47',x,y,t,1+R()*1.7)
+ }
+ for(let i=0;i<90;i++)fill(p[8]+'66',mx+(R()-.5)*(.1+R())*169-8,water+R()**1.5*H*.2,R()*20,1+R()*1.6);
+ function pine(x,y,t,col,wide=1){
+   const k=t*wide*(.13+R()*.072),top=y-t;
+   poly([x,top,x-t*.014,y,x+t*.014,y],col);
+   const count=t>92?21:10;
+   ctx.beginPath();
+   for(let j=0;j<count;j++){
+    const f=(j+1)/count*.87+.022;
+    for(let s of [-1,1]){
+     const z=top+t*f+t*(R()-.7)*.043,l=k*s*(.17+.84*f)*(.59+R()*.65),q=t*(.02+.039*f);
+     ctx.moveTo(x,z-q*1.6);ctx.lineTo(x+l*.37,z-q*.36);ctx.lineTo(x+l*.26,z-q*.9);
+     ctx.lineTo(x+l*.7,z+q*.5);ctx.lineTo(x+l*.63,z-q*.06);ctx.lineTo(x+l,z+q*(R()+.34));
+     ctx.lineTo(x+l*.66,z+q*.98);ctx.lineTo(x+l*.82,z+q*1.37);
+     ctx.lineTo(x+l*.33,z+q*.72);ctx.lineTo(x+l*.53,z+q*1.41);ctx.lineTo(x,z+q*.56)
+    }
+   }
+   ctx.fillStyle=col;ctx.fill()
+ }
+ function forest(y,depth,ht,col,space){
+   let shore=x=>H*(y-depth*(Math.abs(x-mx)/600)**1.25+.009*Math.sin(x/47)+.009*Math.sin(x/83));
+   const a=[];for(let x=-10;x<1020;x+=5)a.push(x,shore(x));
+   poly([...a,1020,y*H+ht*.2,-10,y*H+ht*.2],col);
+   for(let x=-5;x<1020;x+=space*(.4+R()))pine(x,shore(x)+ht*.12,ht*(.35+R()*.84),col);
+ }
+ if(zone!==11){
+ forest(.636,.147,30,p[4],5);mist(.58*H,.065*H,16,p[3]);
+ forest(.666,.112,49,p[5],7);mist(.65*H,.03*H,12,p[2]);
+ forest(.70,.123,64,p[6],10);
+ }else forest(.57,.042,27,p[5],5);
+ for(let j=0;j<3;j++){
+   let x=hero?628+j*26:300+j*32,y=H*(.318+R()*.07),s=3+R()*5;
+   ctx.beginPath();ctx.moveTo(x-s,y-s*.45);ctx.quadraticCurveTo(x-s*.2,y-s*.49,x,y);ctx.quadraticCurveTo(x+s*.5,y-s*.82,x+s*1.17,y-s*.72);ctx.lineWidth=1.6;ctx.strokeStyle=p[6];ctx.stroke()
+ }
+ function bank(side,n,c,near){
+    ctx.save();if(side){ctx.translate(1000,0);ctx.scale(-1,1)}
+    const base=H*(near?.93:.79),len=near?(side?264:572):(side?208:604);
+    poly([0,H*.59,len*.6,base-22,len,base+8,len*.56,base+5,0,base+20],c);
+    for(let i=0;i<n;i++){
+      const x=R()*len*.87,t=(.07+R()*.24)*H*(1-x/len);
+      pine(x,base+5-(1-x/len)*35,t*(near?1.52:1),c)
+    }
+    ctx.restore()
+ }
+ bank(false,43,p[6],false);bank(true,28,p[6],false);
+ glow(660,H*.77,250,p[2],.32,.11);
+ bank(true,22,p[7],true);bank(false,49,p[7],true);
+ if(hero){
+  // Promontoire
+  const lip=H*.72;
+  ctx.save();ctx.translate(0,lip);
+  const a=[-12,31,104,27,166,19,198,26,291,6,340,8,400,-2,456,3,477,-2,536,5,583,1,636,7,638,15,682,19,675,23,690,25,673,33,627,40,611,53,617,65,557,88,571,104,521,124,489,166,462,300,-20,340];
+  poly(a,grad([[0,p[5]],[.44,p[7]],[1,'#040c1c']],-10,149));ctx.save();ctx.clip();
+  poly([679,26,563,36,522,85,516,60,491,71,466,115,532,83,511,119,630,87],p[6]);
+  poly([537,16,427,30,366,97,279,130,476,124],p[7]);
+  poly([528,46,462,55,449,91,468,68,446,111],p[4]+'77');
+  poly([628,26,578,47,554,75,586,53,571,71,614,59],p[4]+'80');
+  for(let i=0;i<148;i++){
+    let x=R()*700,y=R()*R()*90,dx=R()*60+7;
+    poly([x,y,x-dx,y+R()*12,x-dx*1.8,y+dx*.75,x-dx*.8,y+10],R()>.3?p[7]+'99':p[4]+'4f')
+  }
+  ctx.restore();
+  poly([...a.slice(0,34),611,28,602,25,510,38,478,32,396,47,353,42,267,57,105,73,0,64],p[6]);
+  poly([...a.slice(0,34),592,18,532,23,426,12,322,25,348,18,202,50,5,33],p[4]);
+  poly([...a.slice(0,32),649,22,615,14,493,9,382,12,322,18,307,13,157,33],p[2]);
+  poly([498,6,581,0,633,6,636,11,569,7,501,12,527,9],p[3]);
+  for(let j=0;j<124;j++){
+   let x=R()*642,y=R()*22+Math.abs(x-464)*.059;
+   poly([x,y,x+4+R()*32,y-R()*4,x+R()*18,y+R()*4],R()>.36?p[6]:p[3]+'b3')
+  }
+  ctx.restore()
+ }
+ // Sous-bois et lisières
+ for(let side of [0,1]){
+   ctx.save();if(side){ctx.translate(W,0);ctx.scale(-1,1)}
+   const c=p[7];
+   pine(98,H*.89,H*(side?.38:.5),p[6]);
+   pine(47,H*.94,H*(side?.56:.69),c);pine(4,H*.92,H*(side?.69:.79),c);
+   pine(139,H*.99,H*(side?.35:.43),c);
+   poly([0,H*.74,102,H*.805,263,H*.94,510,H,0,H],c);
+   for(let i=0;i<220;i++){
+    const x=R()*400,y=H*(.81+x*.00053+R()*.06);
+    poly([x-3,y,x+R()*23-10,y-R()**3*55,x+8,y],c)
+   }
+   ctx.restore()
+ }
+ if(zone===9){
+   // Clairière dorée
+   glow(480,H*.49,420,'#fff59d',.87);
+   for(let j=0;j<3;j++){
+    const c=p[5+j];
+    for(let i=0;i<20;i++){
+     let x=R()*1150-60;if(Math.abs(x-500)<80+j*97)continue;
+     pine(x,H*.84,(.5+R()*.65)*H,c,1.3);
+     if(j===2)fill(c,x,H*.12,5,H*.75)
+    }
+   }
+   for(let i=0;i<9;i++){
+     let x=155+R()*565;
+     poly([430,H*.24,516,H*.24,x+R()*53,H*.85,x,H*.85],'#fffab118')
+   }
+   poly([0,H*.52,210,H*.62,438,H*.6,780,H*.67,1010,H*.51,1000,H,0,H],p[6]);
+   for(let i=0;i<390;i++){
+    let x=R()*W,y=H*(.623+R()*.07);
+    poly([x-2,y,x+R()*20-10,y-R()*39,x+4,y],p[6])
+   }
+   ctx.save();ctx.translate(530,H*.613);ctx.scale(.8,.8);ctx.fillStyle=p[7];ctx.strokeStyle=p[7];ctx.lineWidth=7;
+   ctx.fill(new Path2D('M0 0 -7-68 -16-89 -65-89 -79-68 -92 0 -85 0 -70-52 -62-66 -58-29 -64 0 -57 0 -50-28 -49-61 -24-55 -17-34 -12 0 -6 0 -11-56 4-65 16-114 37-118 25-132 9-132 3-149 2-130 -9-134 -2-122 -12-98 -41-93 -71-95 -84-106 -78-84 -62-66 -12-51Z'));
+   ctx.stroke(new Path2D('M12-123 Q-17-149 -10-181 M5-129 Q-35-132 -38-177 M-4-151 -23-171 M10-126 19-163 M16-143 30-157'));
+   ctx.restore();
+   for(let i=0;i<75;i++){
+    const x=R()*W,y=H*.78-R()*93;disc(x,y,R()*8,'#ffc752');glow(x,y,28,'#ffb13a',.6)
+   }
+ }
+ if(zone===10){
+   for(let i=0;i<2;i++){
+    const x=i?763:211,t=H*(i?.31:.24);
+    ctx.save();ctx.translate(x,0);if(i)ctx.scale(-1,1);
+    poly([-240,t-121,-153,t-78,-117,t-77,-69,t,-17,t+19,27,t+128,55,t+131,76,H*.51,135,H*.58,192,H*.62,303,H*.71,317,H,-265,H],p[6]);
+    poly([-17,t+19,27,t+128,55,t+131,76,H*.51,135,H*.58,192,H*.62,303,H*.71,87,H*.69,-59,H*.54,-12,H*.55,18,H*.59,-2,H*.39,16,H*.46],p[4]);
+    poly([-17,t+19,27,t+128,55,t+131,76,H*.51,135,H*.58,31,H*.53,12,H*.41,17,H*.47],p[2]);
+    for(let j=0;j<14;j++){let q=R()*280;pine(q,H*(.46+.001*q),R()*123+43,p[6])}
+    ctx.restore();
+    mist(.51*H,.14*H,12,p[3])
+   }
+ }
+ if(zone===11){
+   glow(440,H*.613,445,'#d7faff',.78,.07);
+   for(let i=0;i<125;i++){
+    const x=R()*W,y=H*(.59+R()*.4);
+    poly([x,y,x+R()*72,y+R()*5,x+R()*113,y+8,x+R()*62,y+2],p[3]+'8e')
+   }
+   for(let i=0;i<21;i++){
+    const x=i%2?R()*191:840+R()*210,y=H*(.61+R()*.24),t=R()*149;
+    poly([x-20,y,x+13,y-t,x+45,y-52,x+87,y+3,x,y+9],p[5]);
+    poly([x-20,y,x+13,y-t,x+25,y-31],p[3]);
+    poly([x+13,y-t,x+45,y-52,x+25,y-31],p[2])
+   }
+ }
+ if(tile){
+   const buffer=document.createElement('canvas');
+   buffer.width=w;buffer.height=h;buffer.getContext('2d').drawImage(canvas,0,0);
+   mapCache.set(zone,{key,buffer});return
+ }
+ // Grain discret et reproductible
+ const data=ctx.getImageData(0,0,w,h),u=data.data;
+ for(let i=0;i<u.length;i+=4){const d=(R()-.5)*8;u[i]+=d;u[i+1]+=d;u[i+2]+=d}
+ ctx.putImageData(data,0,0)
+}
+
+// Toutes les valeurs suivent l'ordre viande, fourrure, éclats.
+const wolves=[
+ ['Louveteau',[10],[.2],'Il apprend à débusquer les lièvres au bord de la tanière.'],
+ ['Chasseuse',[60],[1.4],'Dans la neige profonde, elle sait isoler une proie.'],
+ ['Pisteur',[145],[0,.24],'Il rapporte les peaux sur les pistes oubliées.'],
+ ['Gardien',[550,12],[12],'Le cerf ne lui échappe jamais deux fois.'],
+ ['Oracle',[4200,115],[0,2,.055],'Au clair de lune, elle décèle les éclats logés dans la glace.'],
+ ['Chef de clan',[70000,2400,66],[110,4.5],'Il coordonne les grandes chasses de la vallée.'],
+ ['Loup des ombres',[4.5e6,1.5e5,2000],[2000,22,1.25],'Il suit des traces que nul autre ne peut voir.'],
+ ['Loup céleste',[5e8,2e7,7e5],[3e4,160,8],'Il court entre les constellations.'],
+ ['Primordial',[6e10,1.5e9,2.5e7],[6e5,600,88],'Sa mémoire remonte à la première aube.'],
+ ['Astre polaire',[1.6e13,6e11,5e10],[1.1e7,1.2e4,1600],'Son regard guide la meute au-delà du monde connu.'],
+ ['Solaire',[7e15,5e14,5e13],[2e8,2e5,2.5e4],'Il porte le feu du soleil sous son pelage.'],
+ ['Loup éternel',[5e17,1e17,4e15],[4e9,3e6,4e5],'De sa course naît le prochain cycle des étoiles.']
+];
+coats.push(['#072535','#124670','#2699ba','#89efff','#fcffec','#baffff'],['#481f25','#9b4333','#e68839','#ffd767','#fffbd5','#ffffbf'],['#19132c','#43397d','#ab78d7','#facbfe','#fffde8','#affaff']);
+const roman=['I','II','III','IV','V','VI','VII','VIII','IX'];
+const lands=[
+ ['Vallée des Pins',[],0,'Le premier hurlement traverse le lac.'],
+ ['Crêtes du Crépuscule',[3000,95],18,'La neige prend la couleur des braises.'],
+ ['Forêt boréale',[4.4e5,2.4e4,520],90,'Les aurores dévoilent une clairière sacrée.'],
+ ['Cimes de Feu',[8e7,9e6,95000],240,'La meute retrouve la voie de la renaissance.'],
+ ['Brumes astrales',[1.8e10,2.2e9,6e7],430,'Les esprits du ciel marchent à vos côtés.'],
+ ['Fjord de Cristal',[3e12,4e11,1.3e10],720,'Même les vagues se sont figées dans leur élan.'],
+ ['Bois des Songes',[6e14,8e13,6e12],1000,'La nuit réveille les mémoires de la forêt.'],
+ ['Voûte étoilée',[2.4e17,6e16,4e15],1350,'La frontière entre les mondes s’efface.'],
+ ['Aube éternelle',[2e19,7e18,2e17],1800,'La dernière étoile cède la place au soleil.']
+];
+// Libellé, icône, ressource, prix, croissance, rang maximal, territoire requis, effet
+const skills=[
+ ['Crocs acérés','claw',0,25,3.4,32,0,'Double la viande de base par chasse.'],
+ ['Esprit de meute','paw',1,15,5,16,0,'Multiplie tous les gains de chasse et la production par 1,23.'],
+ ['Instinct sauvage','moon',2,3,3.5,10,0,'Ajoute 2 secondes de frénésie.'],
+ ['Odorat fin','compass',1,40,9,10,0,'Ajoute 25 % au butin des expéditions.'],
+ ['Traque','up',0,3500,7,18,1,'Ajoute 3 % de la production de viande par seconde à chaque chasse.'],
+ ['Cuir épais','heart',0,8000,10,16,1,'Multiplie la production de fourrure par 1,5.'],
+ ['Clair de lune','star',1,8000,12,12,2,'Multiplie la production d’éclats par 1,5.'],
+ ['Sang ancien','cycle',2,1200,10,10,3,'Ajoute 50 % au multiplicateur de frénésie.'],
+ ['Longue veille','clock',2,4000,15,8,3,'Prolonge la production hors ligne de 2 heures.']
+];
+const trips=[
+ ['Sous-bois',1,60,'Suivez la piste du cerf jusqu’au ruisseau.'],
+ ['Col des brumes',5,300,'Explorez les gorges sous la lumière des deux pics.'],
+ ['Lac gelé',15,1200,'Bravez le vent du nord pour atteindre le sanctuaire.']
+];
+const thresholds=[10,25,50,100,150,200,250,300,350,400,450,500];
+const rate=1.155, maxWolves=500, limit=1e90, KEY='lunaris.astra.1';
+const initial=()=>({
+ v:1,stamp:Date.now(),bag:[10,0,0],units:wolves.map(()=>0),ranks:skills.map(()=>0),
+ zone:0,view:0,quest:0,fury:0,charge:0,jobs:[null,null,null],
+ stars:0,cycles:0,auto:false,records:{hunts:0,food:0,joins:0,trips:0,bursts:0,zones:0,objectives:0,seconds:0,peak:0,wishes:0},
+ trophies:[],won:false,sound:false,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches
+});
+const milestones=[
+ ['Premier sang','Chasser 25 fois','hunts',25],['Une famille','Réunir 10 loups','peak',10],
+ ['À l’aventure','Terminer 3 expéditions','trips',3],['Pleine lune','Déclencher 10 frénésies','bursts',10],
+ ['Tête dans les étoiles','Attraper 5 étoiles','wishes',5],['Grand veneur','Produire un million de viande','food',1e6],
+ ['Au-delà du col','Atteindre le territoire IV','zones',3],['La grande meute','Réunir 100 loups','peak',100],
+ ['Sans relâche','Chasser 1 000 fois','hunts',1000],['Héritage','Accomplir 30 objectifs','objectives',30],
+ ['Nomades','Terminer 50 expéditions','trips',50],['Entre deux mondes','Atteindre le territoire VII','zones',6],
+ ['Constellation','Réunir 700 loups','peak',700],['Légende','Atteindre l’Aube éternelle','zones',8]
+];
+function parseSave(raw){
+ const s=JSON.parse(raw),empty=initial();
+ function ok(x,cap=limit){return Number.isFinite(x)&&x>=0&&x<=cap}
+ function int(x,cap){return Number.isInteger(x)&&ok(x,cap)}
+ function array(a,n,fn){return Array.isArray(a)&&a.length===n&&a.every(fn)}
+ if(!s||s.v!==1||!int(s.stamp,1e15)||!array(s.bag,3,x=>ok(x))||
+ !array(s.units,wolves.length,x=>int(x,maxWolves))||!array(s.ranks,skills.length,(x,i)=>int(x,skills[i][5]))||
+ !int(s.zone,8)||!int(s.view,s.zone)||!int(s.quest,1e7)||!ok(s.fury,32)||!int(s.charge,29)||
+ !array(s.jobs,3,x=>x===null||(int(x.end,1e15)&&int(x.length,86400)&&x.length>0&&array(x.loot,3,z=>ok(z))))||
+ !int(s.stars,1e12)||!int(s.cycles,1e9)||!Object.keys(empty.records).every(k=>ok(s.records[k]))||
+ !Array.isArray(s.trophies)||s.trophies.length>milestones.length||!s.trophies.every(x=>int(x,milestones.length-1))||
+ (s.auto!=null&&typeof s.auto!=='boolean')||['sound','quiet','won'].some(k=>typeof s[k]!=='boolean'))throw Error('Sauvegarde illisible');
+ return s
+}
+let state=initial(),saveError=false,loadError=false,imported=null;
+try{const raw=localStorage.getItem(KEY);if(raw)state=parseSave(raw)}catch{loadError=true}
+function save(){
+ if(loadError)return;
+ try{localStorage.setItem(KEY,JSON.stringify(state));saveError=false}
+ catch{if(!saveError)notify('Stockage indisponible. Exportez votre partie depuis les réglages.');saveError=true}
+}
+const sum=a=>a.reduce((x,y)=>x+y,0),pack=()=>sum(state.units),level=i=>state.ranks[i];
+const formatters=[0,1,2,3,4].map(maximumFractionDigits=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits}));
+function fmt(x,prec=1){
+ if(x>=999999.5){
+   const suffix=['','k','M','Md','Bn','Bd','Tn','Td','Qa','Qd','Qi'];
+   let power=Math.floor(Math.log10(x)/3);if(x/1000**power>=999.995)power++;
+   if(power>=suffix.length)return x.toExponential(2).replace('.',',');
+   return formatters[2].format(x/1000**power)+' '+suffix[power]
+ }
+ if(x>=1e4)return formatters[1].format(x/1e3)+' k';
+ return formatters[prec].format(x)
+}
+const time=s=>s>=3600?Math.floor(s/3600)+' h'+(s%3600>=60?' '+Math.floor(s%3600/60)+' min':''):s>=60?Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':''):s+' s';
+const leftTime=s=>s>3599?time(s):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const wolfCount=n=>n+(n>1?' loups':' loup');
+function amt(i,n,prefix='',suffix='',prec=1){return `<span class="amt" aria-label="${prefix+fmt(n,prec)} ${resources[i]}${suffix}">${pic(i)}${prefix}${fmt(n,prec)}${suffix}</span>`}
+function amounts(a,pre='',post='',prec=1){return a.map((v,i)=>v>0?amt(i,v,pre,post,prec):'').join(' ')}
+const territoryBonus=()=>1.8**state.zone;
+const legacy=()=>1+.25*state.stars;
+const bonus=()=>territoryBonus()*legacy()*(1+.05*state.trophies.length)*1.23**level(1);
+const furyBonus=()=>3+.5*level(7),duration=()=>12+2*level(2);
+const frenzy=()=>state.fury>0?furyBonus():1;
+const unitBuff=n=>2**thresholds.filter(t=>n>=t).length;
+const boosts=()=>[1,1.5**level(5),1.5**level(6)];
+function production(){
+ const tot=[0,0,0],multi=bonus(),spec=boosts();
+ state.units.forEach((n,i)=>{if(n)wolves[i][2].forEach((v,k)=>tot[k]+=v*n*unitBuff(n))});
+ return tot.map((v,i)=>v*multi*spec[i])
+}
+function singleWolf(i){
+ const factor=bonus()*unitBuff(state.units[i])*frenzy(),spec=boosts();
+ return wolves[i][2].map((x,k)=>x*factor*spec[k])
+}
+const power=(prod=production())=>Math.max(1,Math.round((2**level(0)*bonus()+prod[0]*(.1+.03*level(4)))*frenzy()));
+const can=a=>a.every((x,k)=>x<=state.bag[k]);
+function pay(a){if(!can(a))return false;a.forEach((v,i)=>state.bag[i]-=v);return true}
+function gain(a){
+ a.forEach((v,i)=>state.bag[i]=Math.min(limit,state.bag[i]+v));
+ state.records.food=Math.min(limit,state.records.food+(a[0]||0))
+}
+const offlineLimit=()=>3600*(8+2*level(8));
+function tick(now=Date.now()){
+ const dt=Math.max(0,(now-state.stamp)/1000);
+ state.stamp=now;
+ if(!dt)return;
+ const elapsed=Math.min(dt,offlineLimit()),t=elapsed+Math.min(state.fury,elapsed)*(furyBonus()-1);
+ const earnings=production().map(v=>v*t);
+ state.fury=Math.max(0,state.fury-dt);
+ gain(earnings);
+ state.records.seconds+=elapsed;
+ if(dt>=60&&sum(earnings)>0)return {dt:Math.floor(elapsed),earnings}
+}
+const maxUnits=()=>Math.min(wolves.length,4+state.zone);
+const unitCost=(i,q)=>wolves[i][1].map(x=>Math.ceil(x*rate**state.units[i]*(rate**q-1)/(rate-1)-1e-7));
+const talentCost=i=>{const s=skills[i],a=[0,0,0];a[s[2]]=Math.ceil(s[3]*s[4]**level(i));return a};
+const available=i=>i<maxUnits()&&state.units[i]<maxWolves;
+let bulk=1,tab=0;
+const scrollPositions=[0,0,0];
+function quantity(i){
+ const cap=maxWolves-state.units[i];if(!cap)return 0;
+ if(bulk)return Math.min(bulk,cap);
+ let lo=0,hi=cap;
+ while(lo<hi){const q=Math.ceil((lo+hi)/2);if(can(unitCost(i,q)))lo=q;else hi=q-1}
+ return lo||1
+}
+function recruit(i){
+ tick();const q=quantity(i);
+ if(available(i)&&pay(unitCost(i,q))){
+   const n=state.units[i];state.units[i]+=q;state.records.joins+=q;
+   state.records.peak=Math.max(state.records.peak,pack());tone('buy');
+   if(unitBuff(n)!==unitBuff(n+q))notify(wolves[i][0]+' · Production par loup ×'+fmt(unitBuff(n+q)));
+   else if(bulk!==1)notify('+'+q+' · '+wolves[i][0]);
+   done()
+ }
+}
+// Après la première renaissance, la meute peut recruter sans vider les réserves.
+function autoRecruit(){
+ if(!state.auto||!state.cycles||document.hidden||!$('veil').hidden)return;
+ const budget=state.bag.map(x=>x*.035);
+ let added=0;
+ for(let i=0;i<maxUnits();i++){
+   if(!available(i))continue;
+   let q=Math.min(10,maxWolves-state.units[i]);
+   while(q>0&&!unitCost(i,q).every((v,k)=>v<=budget[k]))q--;
+   if(q&&pay(unitCost(i,q))){state.units[i]+=q;added+=q}
+ }
+ if(added){
+   state.records.joins+=added;state.records.peak=Math.max(state.records.peak,pack());checkTrophies();render()
+ }
+}
+function toggleAuto(){
+ if(!state.cycles)return;
+ function toggle(){
+  state.auto=!state.auto;const top=$('list').scrollTop;
+  closeModal();rebuild();$('list').scrollTop=top;save();
+  notify(state.auto?'Recrutement automatique activé':'Recrutement automatique en pause')
+ }
+ if(state.auto)return toggle();
+ show('Recrutement automatique',`<p>Toutes les 5 secondes, la meute recrute jusqu’à 10 loups de chaque type. Chaque type peut utiliser au maximum <b>3,5 % de vos réserves</b> par passage.</p>
+ <p>Le recrutement se limite aux moments où l’onglet du jeu est visible, sans fenêtre de dialogue. Appuyez à nouveau sur Auto pour le suspendre.</p>
+ <button class="primary" id="startAuto">Activer le recrutement</button>`);
+ $('startAuto').onclick=toggle
+}
+function learn(i){
+ tick();const sk=skills[i];
+ if(sk[6]<=state.zone&&level(i)<sk[5]&&pay(talentCost(i))){
+   state.ranks[i]++;tone('buy');done()
+ }
+}
+function checkTrophies(){
+ let newOne;
+ milestones.forEach(([label,,key,n],i)=>{
+  if(state.records[key]>=n&&!state.trophies.includes(i)){state.trophies.push(i);newOne=label}
+ });
+ if(newOne){notify('Succès · '+newOne+' · +5 % de production');tone('win')}
+}
+function done(){checkTrophies();save();render()}
+
+// Les premiers objectifs guident la découverte, puis les défis suivent les territoires.
+function objective(){
+ const s=state,r=s.records;
+ const own=(i,n)=>['Recruter '+n+' '+(n>1&&i===6?'Loups des ombres':n>1&&i===7?'Loups célestes':n>1&&i===8?'Primordiaux':n>1&&i===9?'Astres polaires':n>1&&i===11?'Loups éternels':wolves[i][0]+(n>1?'s':'')),s.units[i],n];
+ const clan=n=>['Réunir '+wolfCount(n),pack(),n];
+ const land=n=>['Atteindre le territoire '+roman[n],s.zone+1,n+1];
+ const talent=n=>['Apprendre '+n+' rangs de talents',sum(s.ranks),n];
+ const goals=[['Recruter 3 loups',pack(),3],['Chasser 20 fois',r.hunts,20],own(1,1),own(2,1),talent(3),
+ ['Lancer une expédition',r.trips+s.jobs.filter(Boolean).length,1],own(3,1),clan(15),land(1),own(4,1),
+ own(0,25),talent(12),clan(60),land(2),own(5,3),talent(20),clan(110),land(3)];
+ for(let z=3;z<=8;z++){
+   goals.push(own(3+z,10),clan(lands[z][2]+60),talent(25+(z-3)*9));
+   if(z<8)goals.push(land(z+1))
+ }
+ const extras=Math.max(0,s.quest-goals.length);
+ const [label,value,target]=goals[s.quest]||['Terminer '+(extras+1)*5+' expéditions',r.trips,(extras+1)*5];
+ return {label,value:Math.min(value,target),target,reward:Math.ceil(3*1.35**Math.min(s.quest,46)*3**Math.max(0,Math.floor((Math.min(s.quest,42)-10)/4))),ready:value>=target}
+}
+function doQuest(){
+ const o=objective();
+ if(!o.ready)return show('Objectif actuel',`<h3>${o.label}</h3><p>${o.value} / ${o.target} • Récompense &nbsp; ${amt(2,o.reward,'+')}</p>
+ <p>${['Chassez en cliquant sur le loup ou en maintenant le bouton Chasser. Utilisez ensuite la viande dans l’onglet Meute.','Maintenez Espace ou le bouton Chasser pour enchaîner les chasses.','Utilisez le bouton de prix de la Chasseuse dans l’onglet Meute.','Le Pisteur fournit la fourrure nécessaire aux grands recrutements.','Ouvrez les Talents. Chaque achat compte, même pour un talent déjà acquis.','Sélectionnez le Sous-bois sous la scène et envoyez une patrouille.'][state.quest]||'Les recrutements, les talents et les territoires acquis avant cet objectif comptent déjà dans sa progression.'}</p>`);
+ gain([0,0,o.reward]);state.quest++;state.records.objectives++;
+ notify('Objectif accompli · +'+fmt(o.reward)+' éclats');tone('win');done()
+}
+function journey(i,len){
+ const p=production(),daily=bonus(),q=len/trips[i][2],f=1+.25*level(3);
+ const a=[
+   [40*daily+45*p[0],0,1+15*p[2]],
+   [100*daily+90*p[0],15*daily+240*p[1],5+90*p[2]],
+   [900*daily+900*p[0],60*daily+720*p[1],25+1100*p[2]]
+ ][i];
+ return a.map(x=>Math.ceil(x*q*f))
+}
+function remaining(j){return Math.max(0,Math.ceil((j.end-Date.now())/1000))}
+function cardArt(zone){return `<div id="modalArt"><canvas class="thumb" data-zone="${zone}"></canvas></div>`}
+function adventure(i,n=1){
+ const j=state.jobs[i],t=trips[i],len=n*t[2],choices=[1,4,12,24];
+ if(j&&!remaining(j)){
+  gain(j.loot);state.jobs[i]=null;state.records.trips++;tone('win');done();
+  show('Retour de patrouille',cardArt(i+9)+`<p>La meute a rapporté ce butin du lieu « ${t[0]} ».</p><div class="yield">${amounts(j.loot,'+')}</div><button class="primary" id="again">Repartir · ${time(j.length)}</button>`);
+  $('again').onclick=()=>startTrip(i,j.length);return
+ }
+ const cost=journey(i,len);
+ show(t[0],cardArt(i+9)+`<p>${t[3]}</p>`+
+ (j?`<p>La patrouille rentre dans <b id="timer">${leftTime(remaining(j))}</b>.</p><div class="yield">${amounts(j.loot,'+')}</div>`:
+ pack()<t[1]?`<p>Réunissez <b>${wolfCount(t[1])}</b> pour débloquer cette expédition.</p>`:
+ `<div class="eyebrow">Durée de la sortie</div>
+ <div class="split">${choices.map(q=>`<button class="secondary ${n===q?'on':''}" data-trip="${q}">${time(t[2]*q)}</button>`).join('')}</div>
+ <div class="yield">${amounts(cost,'+')}</div>
+ <p>Le butin dépend de votre production au départ. La meute continue de produire pendant l’expédition.</p>
+ <button class="primary" id="go">Partir · ${time(len)}</button>`));
+ if(j){$('timer').dataset.job=i;return}
+ $('modal').querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>adventure(i,+b.dataset.trip));
+ if($('go'))$('go').onclick=()=>startTrip(i,len,cost)
+}
+function startTrip(i,len,loot=journey(i,len)){
+ if(state.jobs[i]||pack()<trips[i][1])return;
+ state.jobs[i]={end:Date.now()+len*1000,length:len,loot};
+ closeModal();tone('buy');done()
+}
+const canTravel=i=>i<lands.length&&i===state.zone+1&&pack()>=lands[i][2]&&can(lands[i][1]);
+function refreshDialog(){
+ if($('landCost')){
+   const i=+$('landCost').dataset.zone;
+   html('landCost',lands[i][1].map((n,k)=>{
+    const have=state.bag[k];
+    return `<div class="fee ${have>=n?'mint':'muted'}">${pic(k)}<span class="bar"><i style="width:${Math.min(100,100*have/n)}%"></i></span>
+    <span>${fmt(Math.floor(have),0)} / ${fmt(n)}</span></div>`
+   }).join(''));
+   $('travel').disabled=!canTravel(i)
+ }
+ if($('hire')){
+   const i=+$('hire').dataset.owner,q=quantity(i),cost=unitCost(i,q);
+   $('hire').disabled=!can(cost);
+   html('hire','Recruter ×'+q+' &nbsp; '+amounts(cost))
+ }
+}
+function visit(i){
+ const [name,cost,need,story]=lands[i],owned=i<=state.zone;
+ show(name,cardArt(i)+`<p>${story}</p><p>Territoire ${roman[i]} · Bonus cumulé <b>×${fmt(1.8**i,2)}</b><br>${owned?'Recrue de la région':'Recrue à débloquer'} · <b>${wolves[3+i][0]}</b></p>`+
+ (owned?`<p>Les bonus du territoire le plus avancé restent actifs quel que soit le paysage choisi.</p><button id="travel" class="primary">${state.view===i?'Revenir au jeu':'Afficher ce paysage'}</button>`:
+ `<p>Requiert ${wolfCount(need)} (${pack()} réunis) et le territoire précédent. Seules les ressources seront dépensées.</p>
+ <div id="landCost" data-zone="${i}"></div>
+ <button id="travel" class="primary" ${canTravel(i)?'':'disabled'}>Conquérir · Production ×1,8</button>`));
+ refreshDialog();
+ $('travel').onclick=()=>{
+  tick();
+  if(!owned){
+    if(!canTravel(i)||!pay(cost))return;
+    state.zone=i;state.records.zones=Math.max(i,state.records.zones);tone('win')
+  }
+  state.view=i;scrollPositions[2]=$('list').scrollTop;
+  tab=0;closeModal();rebuild();done();
+  if(!owned){
+    $('list').scrollTop=$('list').scrollHeight;
+    notify(lands[i][0]+' · '+wolves[i+3][0]+' débloqué')
+  }
+  if(!owned&&i===8&&!state.won){
+    state.won=true;save();
+    show('L’Aube éternelle',cardArt(8)+`<p>Le jour se lève enfin. Derrière vous, ${wolfCount(pack())} entonnent le chant qui a commencé seul dans la vallée.</p><p>Vous avez conquis les neuf territoires en ${time(Math.floor(state.records.seconds))} de production. Le Loup éternel rejoint les rangs disponibles.</p><p>La meute peut encore grandir. Les succès et les renaissances restent accessibles.</p>`)
+  }
+ }
+}
+const starReward=()=>[0,0,0,4,12,32,90,250,700][state.zone];
+function rebirth(){
+ const stars=starReward();
+ show('Renaissance',`<div class="row spread setting"><span>Astres permanents</span><strong class="gold">✦ ${fmt(state.stars)}</strong></div>
+ <p>Chaque astre ajoute <b>25 %</b> au bonus permanent de production et de chasse. Ce bonus se cumule au fil des renaissances.</p>
+ <p>La première renaissance débloque aussi le <b>recrutement automatique</b> dans l’onglet Meute.</p>
+ <p>À partir du territoire IV, revenez à la vallée avec de nouveaux astres. Plus vous allez loin, plus vous en gagnez.</p>
+ <p class="gold">IV · 4 &nbsp; V · 12 &nbsp; VI · 32 &nbsp; VII · 90 &nbsp; VIII · 250 &nbsp; IX · 700</p>
+ ${stars?`<p>Bonus permanent &nbsp; <b>×${fmt(legacy(),2)} → ×${fmt(legacy()+.25*stars,2)}</b></p>
+ <p>La renaissance réinitialise vos loups, talents, territoires, objectifs, expéditions et ressources. Vos succès, astres et statistiques sont conservés.</p>
+ <button class="primary" id="confirmCycle">Renaître avec ${stars} astres</button>`:'<p>Rejoignez les Cimes de Feu pour renaître.</p>'}`);
+ if(stars)$('confirmCycle').onclick=()=>{
+   show('Confirmer la renaissance',`<p>Abandonner cette meute et ses ressources pour gagner <b>${stars} astres</b> ?</p><button class="primary" id="yesCycle">Commencer un nouveau cycle</button><button class="secondary" id="noCycle">Annuler</button>`);
+   $('noCycle').onclick=closeModal;
+   $('yesCycle').onclick=()=>{
+    const {sound,quiet,trophies,stars:old,records,cycles,won}=state;
+    state={...initial(),sound,quiet,trophies,stars:old+stars,records,cycles:cycles+1,won};
+    restartUI();tone('win')
+   }
+ }
+}
+
+// Construction des vues et mises à jour des compteurs.
+let paintedZone=-1,noticeTimer=0,previousFocus;
+function notify(msg){
+ clearTimeout(noticeTimer);txt('notice',msg);$('notice').hidden=false;
+ noticeTimer=setTimeout(()=>$('notice').hidden=true,2900)
+}
+function thumbnails(parent){
+ parent.querySelectorAll('canvas[data-zone]').forEach(c=>painted(c,+c.dataset.zone))
+}
+function landscape(){
+ painted($('sky'),state.view,true);paintedZone=state.view;
+ thumbnails(document);
+ const c=$('fx'),r=c.getBoundingClientRect();c.width=Math.round(r.width*1.6);c.height=Math.round(r.height*1.6)
+}
+function show(title,content){
+ release();
+ if($('veil').hidden)previousFocus=document.activeElement;
+ $('veil').hidden=false;
+ $('modal').innerHTML=`<button id="close" class="tool" aria-label="Fermer">${icon('close')}</button><h2 id="modalTitle">${title}</h2>${content}`;
+ $('close').onclick=closeModal;$('close').focus({preventScroll:true});$('modal').scrollTop=0;thumbnails($('modal'))
+}
+function closeModal(){
+ $('veil').hidden=true;$('modal').replaceChildren();previousFocus?.focus({preventScroll:true})
+}
+$('veil').onclick=e=>{if(e.target===$('veil'))closeModal()};
+function unitSheet(i){
+ const n=state.units[i],next=thresholds.find(k=>k>n),w=wolves[i],a=singleWolf(i),q=quantity(i);
+ show(w[0],`<div class="row"><div style="width:125px">${portrait(i)}</div><p class="fill">${w[3]}</p></div>
+ <div class="setting">Par loup · ×${fmt(unitBuff(n))}<div class="yield">${amounts(a,'+','/s',3)}</div></div>
+ <div class="setting">Ensemble · ${wolfCount(n)}<div class="yield">${amounts(a.map(x=>n*x),'+','/s',2)||'—'}</div></div>
+ ${next?`<p>À <b>${next} loups</b> de ce type, leur production double. Paliers à 10, 25, 50, puis tous les 50 loups.</p>
+ <div class="bar"><i style="width:${n/next*100}%"></i></div>
+ <button class="primary" id="hire" data-owner="${i}" ${can(unitCost(i,q))?'':'disabled'}>Recruter ×${q} &nbsp; ${amounts(unitCost(i,q))}</button>`:'<p>Meute complète pour ce type de loup.</p>'}`);
+ if($('hire'))$('hire').onclick=()=>{if(can(unitCost(i,quantity(i)))){recruit(i);closeModal()}}
+}
+function rowWolf(i){
+ const locked=i>=maxUnits(),w=wolves[i];
+ const face=`<div class="portrait" style="--halo:${coats[i][2]}">${portrait(i)}</div>`;
+ if(locked)return `<button class="item unit lockedRow row" data-land="${i-3}">${face}
+ <span class="fill"><span class="name row">${w[0]}</span><span class="yield">Territoire ${roman[i-3]} requis</span></span><span class="lockbox">${icon('lock',22)}</span></button>`;
+ return `<div class="item unit row ${i>=5?'complex':''}">${face}
+ <button class="info fill" title="Détails et paliers" data-unit="${i}"><span class="name row">${w[0]} <span class="num" id="qty${i}"></span></span><span id="yield${i}" class="yield"></span></button>
+ <button class="price ${w[1].length>1?'multi':''}" id="price${i}" data-buy="${i}"></button></div>`
+}
+function rebuild(){
+ const list=$('list');
+ html('tabs',['Meute','Talents','Territoires'].map((name,i)=>`<button aria-pressed="${tab===i}" data-tab="${i}" id="tab${i}" class="${tab===i?'on':''}">${icon(['paw','up','map'][i],21)}${name}</button>`).join(''));
+ if(tab===0){
+   html('actions',`<div class="mult">${state.cycles?`<button data-auto="1" class="${state.auto?'enabled':''}" aria-pressed="${!!state.auto}">Auto</button>`:''}${[1,10,0].map(n=>`<button aria-pressed="${bulk===n}" class="${bulk===n?'on':''}" data-qty="${n}">${n?'×'+n:'Max'}</button>`).join('')}</div>`);
+   list.innerHTML=wolves.slice(0,maxUnits()+1).map((w,i)=>rowWolf(i)).join('');
+   list.querySelectorAll('.unit:not(.lockedRow) .portrait').forEach((el,i)=>{el.style.cursor='pointer';el.onclick=()=>unitSheet(i)})
+ }
+ if(tab===1){
+   html('actions',`<button class="link row" data-help="1">${icon('info',16)} Bonus</button>`);
+   list.innerHTML=skills.map(([label,mark,,,,cap,z,desc],i)=>`<button class="item talent row" data-skill="${i}">
+   <span class="sigil center">${icon(mark,25)}</span><span class="fill"><span class="name row">${label}</span>
+   <span class="desc">${desc}</span><span class="desc gold" id="rank${i}"></span></span>
+   <span class="price" id="skillCost${i}"></span></button>`).join('')
+ }
+ if(tab===2){
+   html('actions',`<button class="link row" id="cycle" data-cycle="1">${icon('cycle',17)} Renaissance ${starReward()?'(+'+starReward()+')':''}</button>`);
+   list.innerHTML=lands.map(([name,,need],i)=>`<button class="item region row ${i===state.view?'current':''}" data-land="${i}">
+   <canvas class="thumb" data-zone="${i}"></canvas><span class="fill"><span class="eyebrow">Territoire ${roman[i]}</span>
+   <span class="name row">${name}</span><span class="desc">${i<=state.zone?'Conquis · ×'+fmt(1.8**i,2):wolfCount(need)+' requis'}</span></span>
+   <span id="region${i}"></span></button>`).join('');
+   thumbnails(list)
+ }
+ list.scrollTop=0;render()
+}
+function mount(){
+ html('resources',resources.map((name,i)=>`<div class="resource row" id="res${i}">${pic(i)}<div><small>${name}</small>
+ <div class="stock"><span id="total${i}"></span><span class="rate" id="flow${i}"></span></div></div></div>`).join('<i class="sep"></i>'));
+ html('trips',trips.map(([label],i)=>`<button id="trip${i}" data-id="${i}" class="trip">
+ <canvas class="thumb" data-zone="${i+9}"></canvas>
+ <span class="pill row" id="badge${i}"></span>
+ <div class="tripfoot"><h3>${label}</h3><div class="row tripline" id="foot${i}"></div></div>
+ <div class="bar" id="tbar${i}" hidden><i></i></div></button>`).join(''));
+ html('bonus',icon('star',48));
+ rebuild();new ResizeObserver(landscape).observe($('scene'))
+}
+function switchTab(i){
+ if(tab===i)return;
+ scrollPositions[tab]=$('list').scrollTop;tab=i;rebuild();
+ $('list').scrollTop=scrollPositions[tab]
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(+b.dataset.tab)};
+$('actions').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.auto)return toggleAuto();
+ if(b.dataset.cycle)return rebirth();
+ if(b.dataset.help)return showStats();
+ const top=$('list').scrollTop;bulk=+b.dataset.qty;rebuild();$('list').scrollTop=top
+};
+$('list').onclick=e=>{
+ const el=e.target.closest('button');if(!el)return;
+ const d=el.dataset;
+ if(d.buy!=null)recruit(+d.buy);
+ if(d.unit!=null)unitSheet(+d.unit);
+ if(d.land!=null)visit(+d.land);
+ if(d.skill!=null)learn(+d.skill)
+};
+$('location').onclick=()=>{switchTab(2);if(innerWidth<=850)$('tabs').scrollIntoView({block:'start'})};
+$('quest').onclick=doQuest;
+$('trips').onclick=e=>{const b=e.target.closest('button');if(b)adventure(+b.dataset.id)};
+function render(){
+ if(!$('veil').hidden)refreshDialog();
+ const p=production(),total=pack(),s=state;
+ document.body.classList.toggle('navBig',Math.max(...s.bag,...p)>=1e5);
+ for(let i=0;i<3;i++){
+   txt('total'+i,fmt(Math.floor(s.bag[i]),0));txt('flow'+i,'+'+fmt(p[i]*frenzy(),i===2?3:2)+'/s');
+   $('res'+i).title=formatters[2].format(s.bag[i])+' '+resources[i]
+ }
+ txt('area',lands[s.view][0]);txt('territory','Territoire '+roman[s.view]);
+ if(s.view!==paintedZone)landscape();
+ html('hunt',icon('paw',25)+' Chasser <span class="yield">'+amt(0,power(p),'+')+'</span>');
+ const active=s.fury>0,ratio=active?s.fury/duration():s.charge/30;
+ $('fury').classList.toggle('active',active);
+ $('scene').classList.toggle('surge',active);
+ html('fury',`<svg width="23" height="23" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" stroke="#90b5e04d" stroke-width="2" fill="none"/><circle cx="13" cy="13" r="11" fill="none" stroke="#ffdb85" stroke-width="2" stroke-dasharray="${ratio*69.12} 70" transform="rotate(-90 13 13)"/><path d="M17 16A6.5 6.5 0 0 1 11 8a5.6 5.6 0 1 0 6 8" fill="currentColor"/></svg>`+(active?'×'+fmt(furyBonus())+' · '+Math.ceil(s.fury)+' s':'Frénésie · '+s.charge+'/30'));
+ $('tab1').classList.toggle('dot',tab!==1&&skills.some((sk,i)=>s.zone>=sk[6]&&level(i)<sk[5]&&can(talentCost(i))));
+ $('tab2').classList.toggle('dot',tab!==2&&lands.some((l,i)=>canTravel(i)));
+ if(tab===0){
+   html('summary',icon('pack',18)+wolfCount(total));
+   for(let i=0;i<maxUnits();i++){
+    const q=quantity(i),cost=unitCost(i,q),btn=$('price'+i),usable=!!q&&can(cost);
+    txt('qty'+i,s.units[i]);
+    html('yield'+i,amounts(singleWolf(i),'+','/s',3));
+    btn.disabled=!usable;btn.title=q?'Recruter ×'+q+' · '+wolves[i][0]:'Complet';
+    btn.setAttribute('aria-label',btn.title+' '+cost.map((a,j)=>fmt(a)+' '+resources[j]).join(', '));
+    html(btn,q?(bulk===0&&usable?`<span>×${q}</span>`:'')+amounts(cost):'Max')
+   }
+ }
+ if(tab===1){
+   html('summary',icon('up',17)+sum(s.ranks)+(sum(s.ranks)>1?' rangs':' rang'));
+   skills.forEach((sk,i)=>{
+     const btn=$('skillCost'+i),done=level(i)>=sk[5],locked=s.zone<sk[6];
+     txt('rank'+i,'Rang '+level(i)+' / '+sk[5]);
+     html(btn,locked?icon('lock',16)+' '+roman[sk[6]]:done?'Max':amounts(talentCost(i)));
+     btn.parentNode.disabled=locked||done||!can(talentCost(i));
+     btn.classList.toggle('off',btn.parentNode.disabled);
+   })
+ }
+ if(tab===2){
+   html('summary',icon('map',17)+(s.zone+1)+' / 9');
+   lands.forEach((land,i)=>html('region'+i,i===s.view?'<span class="gold">Ici</span>':i<=s.zone?icon('check'):canTravel(i)?'<span class="gold">Conquérir</span>':icon('lock')))
+ }
+ const o=objective();
+ txt('questName',o.label);txt('progress',o.value+' / '+o.target);
+ $('qbar').style.width=o.value/o.target*100+'%';$('quest').classList.toggle('ready',o.ready);
+ html('claim',o.ready?'Réclamer':amt(2,o.reward,'+'));
+ trips.forEach(([label,need,len],i)=>{
+  const j=s.jobs[i],locked=total<need,t=j?remaining(j):0;
+  $('trip'+i).classList.toggle('locked',locked);
+  html('badge'+i,locked?icon('lock',15):j&&!t?icon('check',16)+' Retour':icon('clock',15)+(j?leftTime(t):time(len)));
+  const loot=journey(i,len);
+  $('trip'+i).classList.toggle('ready',!!j&&!t);
+  const preview=loot.map((n,k)=>n?pic(k):'').join('');
+  $('foot'+i).classList.toggle('rewards',!locked&&!j);
+  html('foot'+i,locked?wolfCount(need)+' requis':j&&!t?'<span class="gold">Récolter</span>':(j?'En expédition':preview+'<span class="lootCount">Butin</span>')+'<span class="fill"></span>'+icon('arrow',15));
+  $('tbar'+i).hidden=!j;if(j)$('tbar'+i).firstChild.style.width=(1-t/j.length)*100+'%';
+  if(j&&$('timer')&&+$('timer').dataset.job===i){
+   if(t)txt('timer',leftTime(t));else{closeModal();notify('Votre expédition est de retour · '+label)}
+  }
+ });
+ syncSettings()
+}
+
+// Entrées, particules, sons synthétiques
+let audioCtx,lastChime=0;
+function tone(type){
+ if(!state.sound)return;
+ try{
+  audioCtx??=new AudioContext();
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  const t=audioCtx.currentTime;
+  if(type==='hunt'&&t-lastChime<.14)return;lastChime=t;
+  const notes={hunt:[147],buy:[392,587],win:[392,493.88,587,784],fury:[220,329,440]}[type];
+  notes.forEach((v,i)=>{
+   const at=t+i*.085,o=audioCtx.createOscillator(),a=audioCtx.createGain(),d=type==='hunt'?.16:.53;
+   o.type='sine';o.frequency.setValueAtTime(v,at);
+   if(type==='hunt')o.frequency.exponentialRampToValueAtTime(56,at+d);
+   a.gain.setValueAtTime(.0001,at);a.gain.exponentialRampToValueAtTime(.075,at+.013);a.gain.exponentialRampToValueAtTime(.0001,at+d);
+   o.connect(a);a.connect(audioCtx.destination);o.start(at);o.stop(at+d)
+  })
+ }catch{}
+}
+function puff(x,y,str){
+ if(state.quiet)return;
+ const b=document.createElement('span');
+ b.className='float row';b.innerHTML=str;
+ b.style.left=clamp(x,65,$('scene').clientWidth-65)+'px';b.style.top=Math.max(80,y)+'px';
+ $('scene').append(b);setTimeout(()=>b.remove(),1100)
+}
+let hold=0,repeat=0,lastHunt=-Infinity,down=false;
+function hunt(x,y){
+ if(performance.now()-lastHunt<74||!$('veil').hidden)return;
+ lastHunt=performance.now();tick();
+ const v=power(),r=$('scene').getBoundingClientRect();
+ gain([v]);state.records.hunts++;
+ if(state.fury<=0&&++state.charge>=30){
+  state.fury=duration();state.charge=0;state.records.bursts++;tone('fury');
+  notify('Frénésie · Chasse et production ×'+fmt(furyBonus())+' pendant '+duration()+' s')
+ }else tone('hunt');
+ puff((x||r.width*.5)+Math.random()*94-47,y||r.height*.69,amt(0,v,'+'));
+ checkTrophies();render()
+}
+function release(){
+ clearTimeout(hold);clearInterval(repeat);down=false;$('hunt').classList.remove('pressed')
+}
+function begin(x,y){
+ if(down)return;
+ down=true;hunt(x,y);$('hunt').classList.add('pressed');
+ hold=setTimeout(()=>{if(down)repeat=setInterval(()=>hunt(x,y),160)},300)
+}
+$('scene').addEventListener('pointerdown',e=>{
+ if(e.button!==0||e.target.closest('button:not(#hunt)')||!e.isPrimary)return;
+ const a=$('scene').getBoundingClientRect(),atButton=e.target.closest('#hunt');
+ if(atButton)begin();else begin(e.clientX-a.x,e.clientY-a.y)
+});
+$('hunt').onclick=e=>{if(e.detail===0)hunt()};
+['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,release));
+document.addEventListener('keydown',e=>{
+ if(!$('veil').hidden){
+  if(e.key==='Escape')closeModal();
+  if(e.key==='Tab'){
+   const a=[...$('modal').querySelectorAll('button:enabled')],end=a[a.length-1];
+   if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();end.focus()}
+   else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();a[0].focus()}
+  }
+  return
+ }
+ if(e.code==='Space'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+   if(e.target.matches('button:focus-visible')&&e.target!==$('hunt'))return;
+   e.preventDefault();if(!e.repeat)begin()
+ }
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space')release()});
+$('fury').onclick=()=>show('Frénésie',`<p>Chaque chasse remplit la jauge. Après <b>30 chasses</b>, vos gains de chasse et la production de toute la meute sont multipliés par <b>${fmt(furyBonus())}</b> pendant <b>${duration()} secondes</b>.</p><p>Cliquez dans le paysage, maintenez le bouton Chasser ou utilisez la touche Espace. La jauge se recharge après la frénésie.</p>`);
+let nextStar=Date.now()+50000;
+function wish(){
+ const el=$('bonus');
+ if(Date.now()<nextStar||!$('veil').hidden||document.hidden)return;
+ if(el.hidden){
+   el.style.left=15+Math.random()*65+'%';el.style.top=25+Math.random()*32+'%';
+   el.hidden=false;nextStar=Date.now()+14500
+ }else{el.hidden=true;nextStar=Date.now()+65000+Math.random()*60000}
+}
+$('bonus').onclick=()=>{
+ const loot=production().map((n,i)=>Math.ceil(25*n+[35*bonus(),0,1][i]));
+ gain(loot);state.records.wishes++;tone('win');
+ notify('Étoile filante · +'+fmt(loot[0])+' viande et +'+fmt(loot[2])+' éclats');
+ $('bonus').hidden=true;nextStar=Date.now()+70000+Math.random()*50000;done()
+};
+const dots=Array.from({length:68},()=>[Math.random(),Math.random(),Math.random()*2,Math.random()*6]);
+let lastFrame=0;
+function animate(t){
+ requestAnimationFrame(animate);
+ if(t-lastFrame<33||state.quiet||document.hidden)return;lastFrame=t;
+ const c=$('fx'),ctx=c.getContext('2d'),w=c.width,h=c.height;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle=state.fury?'#ffde84':'#d7f0ff';
+ for(let i=0;i<dots.length;i++){
+  const [x,y,size,r]=dots[i],isLow=i>27;
+  const a=(x+.02*Math.sin(t*.0004+r))*w,b=(isLow?.84-((y+t*.000025*(state.fury?4:1))%1)*.52:y*.45)*h;
+  ctx.globalAlpha=(.56+Math.sin(r+t*.0015)*.44)*(isLow||state.fury?.94:.6);
+  const rad=size*(state.fury?1.6:1);
+  ctx.beginPath();ctx.arc(a,b,rad,0,Math.PI*2);ctx.fill();
+  if(size>1.3){ctx.globalAlpha*=.2;ctx.beginPath();ctx.arc(a,b,rad*2.7,0,Math.PI*2);ctx.fill()}
+ }
+ ctx.globalAlpha=1
+}
+function showStats(){
+ const s=state,r=s.records;
+ show('Chroniques',`<div class="split"><button id="guide" class="secondary">Guide de jeu</button><button id="awards" class="secondary">Succès · ${s.trophies.length}/${milestones.length}</button></div>
+ ${[['Chasses',fmt(r.hunts)],['Viande produite',fmt(r.food)],['Plus grande meute',wolfCount(r.peak)],['Loups recrutés',fmt(r.joins)],['Expéditions terminées',fmt(r.trips)],['Frénésies',fmt(r.bursts)],['Temps de production',time(Math.floor(r.seconds))],['Renaissances',fmt(s.cycles)],['Astres',fmt(s.stars)],['Bonus permanent','×'+fmt(legacy(),2)],['Bonus de territoire','×'+fmt(territoryBonus(),2)],['Bonus des succès','+'+s.trophies.length*5+' %'],['Multiplicateur commun','×'+fmt(bonus(),2)]].map(([k,v])=>`<div class="award row spread">${k}<b>${v}</b></div>`).join('')}`);
+ $('awards').onclick=()=>show('Succès',`<p>Chaque succès ajoute définitivement 5 % au bonus des succès. Bonus actuel <b>+${state.trophies.length*5} %</b>.</p>`+milestones.map(([title,text],i)=>`<div class="award row ${state.trophies.includes(i)?'gold':''}">${icon(state.trophies.includes(i)?'trophy':'lock')} <div>${title}<div class="small">${text}</div></div></div>`).join(''));
+ $('guide').onclick=guide
+}
+function guide(){
+ show('Guide de la meute',`<h3>La chasse</h3><p>Maintenez Chasser ou la touche Espace. Toutes les 30 chasses, la frénésie multiplie vos gains. Une étoile dorée apparaît parfois dans le ciel. Touchez-la pour recevoir son butin.</p>
+ <h3>Faire grandir la meute</h3><p>Le prix de chaque loup est son bouton de recrutement. Le montant sous son nom est la production <b>par individu</b>. Cliquez sur le portrait pour voir les paliers. Chaque chasse rapporte aussi 10 % de votre production de viande par seconde.</p>
+ <p>Les Pisteurs fournissent la fourrure. Les objectifs, les expéditions puis les Oracles rapportent des éclats. Pensez à réclamer chaque objectif.</p>
+ <h3>Atteindre l’Aube éternelle</h3><p>Utilisez les ressources dans Talents et Territoires. Conquérir une région multiplie la production par 1,8 et débloque un nouveau loup. Dès le territoire IV, une renaissance permet de gagner des astres permanents.</p>
+ <h3>Pendant votre absence</h3><p>Votre meute produit jusqu’à ${offlineLimit()/3600} heures. Les expéditions progressent en temps réel. Leur butin est fixé au départ et doit être récolté à leur retour.</p>
+ <p>Les montants élevés sont abrégés. k, M, Md, Bn et Bd désignent mille, million, milliard, billion et billiard. Chaque abréviation suivante multiplie la précédente par mille.</p>`)
+}
+function syncSettings(){
+ if(state.quiet&&!document.body.classList.contains('quiet'))$('fx').getContext('2d').clearRect(0,0,$('fx').width,$('fx').height);
+ document.body.classList.toggle('quiet',state.quiet);
+ html('audio',icon(state.sound?'sound':'mute'));
+ $('audio').title=state.sound?'Couper les sons':'Activer les sons';$('audio').setAttribute('aria-label',$('audio').title)
+}
+$('audio').onclick=()=>{state.sound=!state.sound;tone('buy');save();syncSettings()};
+$('book').onclick=showStats;
+$('settings').onclick=settings;
+function settings(){
+ show('Réglages',`<button class="setting row spread" id="sound">Sons <b>${state.sound?'Activés':'Désactivés'}</b></button>
+ <button class="setting row spread" id="motion">Animations <b>${state.quiet?'Réduites':'Activées'}</b></button>
+ <button class="setting row spread" id="guide">Guide de jeu ${icon('book')}</button>
+ <h3>Sauvegarde</h3><p>${loadError||saveError?'Sauvegarde locale indisponible. Exportez votre partie pour la conserver.':'Sauvegarde automatique dans ce navigateur toutes les 5 secondes. Exportez une copie pour changer d’appareil ou de dossier.'}</p>
+ <button class="secondary" id="export">Exporter la partie</button><button class="secondary" id="load">Importer une partie</button>
+ <button class="secondary danger" id="reset">Effacer la partie</button>`);
+ $('sound').onclick=()=>{$('audio').click();settings()};
+ $('motion').onclick=()=>{state.quiet=!state.quiet;save();syncSettings();settings()};
+ $('guide').onclick=guide;
+ $('export').onclick=()=>{
+  tick();save();const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Lunaris-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ };
+ $('load').onclick=()=>$('import').click();
+ $('reset').onclick=()=>{
+  show('Effacer la partie ?',`<p>Toute votre progression locale sera perdue, y compris les succès et les astres. Cette action est irréversible.</p><button class="secondary" id="cancel">Annuler</button><button class="secondary danger" id="confirm">Tout effacer</button>`);
+  $('cancel').onclick=settings;$('confirm').onclick=()=>{state=initial();restartUI();notify('Nouvelle partie')}
+ }
+}
+$('import').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+  if(file.size>50000)throw Error();
+  imported=parseSave(await file.text());
+  show('Importer cette partie ?',`<p>Territoire ${roman[imported.zone]} · ${wolfCount(sum(imported.units))} · ${imported.stars} astres</p><p>Votre progression actuelle sera remplacée.</p><button class="primary" id="replace">Remplacer la partie</button><button class="secondary" id="cancel">Annuler</button>`);
+  $('cancel').onclick=settings;$('replace').onclick=()=>{state=imported;const offline=tick();restartUI();if(offline)welcome(offline)}
+ }catch{notify('Fichier invalide. Votre partie reste intacte.')}
+};
+function restartUI(){
+ loadError=false;tab=0;bulk=1;scrollPositions.fill(0);closeModal();$('bonus').hidden=true;nextStar=Date.now()+50000;
+ rebuild();done()
+}
+function welcome({dt,earnings}){
+ show('La meute vous attend',`<p>Pendant votre absence, vos loups ont chassé pendant <b>${time(dt)}</b>.</p><div class="yield">${amounts(earnings,'+')}</div>
+ ${state.jobs.some(x=>x&&!remaining(x))?'<p>Du butin vous attend dans les expéditions.</p>':''}<button class="primary" id="accept">Retrouver la meute</button>`);
+ $('accept').onclick=closeModal
+}
+function update(){
+ if(document.hidden)return;
+ const offline=tick();checkTrophies();wish();render();
+ if(offline&&$('veil').hidden)welcome(offline)
+}
+const away=tick();
+mount();checkTrophies();render();requestAnimationFrame(animate);
+if(away)welcome(away);
+if(loadError)notify('Sauvegarde locale illisible. Exportez votre partie depuis les réglages.');
+setInterval(update,250);
+setInterval(autoRecruit,5000);
+setInterval(()=>{if(!document.hidden){tick();save()}},5000);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){release();tick();save()}else update()
+});
+window.addEventListener('pagehide',()=>{release();if(!document.hidden)tick();save()});
+</script>
+</body>
+</html>
+
