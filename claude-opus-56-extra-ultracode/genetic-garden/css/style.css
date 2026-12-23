@@ -1,0 +1,40 @@
+/* Genetic Garden — charte commune. Fontes système uniquement (le jeu s'ouvre hors ligne). */
+:root {
+  --ink: #0d140e;                          /* fond des panneaux */
+  --glass: rgba(13, 20, 14, .62);          /* panneau posé sur le paysage */
+  --glass-deep: rgba(11, 17, 12, .86);
+  --line: rgba(222, 235, 205, .16);
+  --line-strong: rgba(222, 235, 205, .34);
+  --text: #edf2e1; --muted: #a5b096; --faint: #869179;
+  --pollen: #f2c84b;                       /* action, sélection */
+  --mother: #ff9f7d; --father: #7fc6ff;    /* allèles maternel et paternel, partout */
+  --mutation: #d592ff;                     /* tout ce qui a muté, partout */
+  --good: #a6d86a; --bad: #ff7a68;
+  --label: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  --latin: "Sitka Text", "Constantia", Georgia, serif;     /* noms d'espèces, en italique */
+  --mono: "Cascadia Mono", Consolas, monospace;            /* séquences d'ADN */
+  --r: 10px; --pad: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--text); font: 400 15px/1.45 var(--label); -webkit-font-smoothing: antialiased; user-select: none; }
+#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#ui .on { pointer-events: auto; }
+.latin { font-family: var(--latin); font-style: italic; }
+.num { font-variant-numeric: tabular-nums; }
+.panel { background: var(--glass); border: 1px solid var(--line); border-radius: var(--r); backdrop-filter: blur(10px) saturate(1.2); }
+.btn { font: inherit; color: var(--text); background: rgba(237, 242, 225, .08); border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 16px; cursor: pointer; pointer-events: auto; transition: background .15s, border-color .15s; }
+.btn:hover { background: rgba(237, 242, 225, .18); }
+.btn:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--pollen); outline-offset: 2px; }
+.btn.primary { background: var(--pollen); color: #1b1705; border-color: transparent; }
+.btn.primary:hover { background: #ffdb6e; }
+.kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; text-align: center; font-size: 12px; line-height: 17px; color: var(--text); background: rgba(0, 0, 0, .25); }
+.mother { color: var(--mother); } .father { color: var(--father); } .mutation { color: var(--mutation); }
+.scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+#boot { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; gap: 18px; text-align: center; background: var(--ink); transition: opacity .9s; }
+#boot.done { opacity: 0; pointer-events: none; }
+#boot h1 { font: italic 400 clamp(34px, 6vw, 64px)/1.05 var(--latin); letter-spacing: -.01em; }
+#boot p { color: var(--muted); min-height: 1.5em; }
+#boot .bar { width: min(340px, 70vw); height: 3px; margin: 0 auto; background: var(--line); border-radius: 2px; overflow: hidden; }
+#boot .bar i { display: block; height: 100%; width: 0; background: var(--pollen); transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
