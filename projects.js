@@ -693,6 +693,19 @@ window.PROJECTS = [
   "model": "claude-opus-56-extra-ultracode",
   "modelName": "Claude Opus 5.6 · extra ultracode",
   "family": "claude",
+  "type": "other",
+  "title": "Anivol",
+  "slug": "anivol",
+  "url": "claude-opus-56-extra-ultracode/anivol.html",
+  "source": "claude-opus-56-extra-ultracode/anivol.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-24"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
   "type": "simulation",
   "title": "Genetic Garden",
   "slug": "genetic-garden",
@@ -714,6 +727,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-12-23"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
+  "type": "solar",
+  "title": "Système solaire",
+  "slug": "solar-system",
+  "url": "claude-opus-56-extra-ultracode/solar-system.html",
+  "source": "claude-opus-56-extra-ultracode/solar-system.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-24"
  },
  {
   "model": "claude-sonnet-5-extra",
