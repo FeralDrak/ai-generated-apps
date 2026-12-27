@@ -732,6 +732,19 @@ window.PROJECTS = [
   "model": "claude-opus-56-extra-ultracode",
   "modelName": "Claude Opus 5.6 · extra ultracode",
   "family": "claude",
+  "type": "other",
+  "title": "Terres Rivales",
+  "slug": "rpg",
+  "url": "claude-opus-56-extra-ultracode/rpg.html",
+  "source": "claude-opus-56-extra-ultracode/rpg.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-26"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
   "type": "solar",
   "title": "Système solaire",
   "slug": "solar-system",
@@ -740,6 +753,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-12-24"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
+  "type": "svg",
+  "title": "Fin d'agglomération",
+  "slug": "werewolf-city",
+  "url": "claude-opus-56-extra-ultracode/werewolf-city.html",
+  "source": "claude-opus-56-extra-ultracode/werewolf-city.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-25"
  },
  {
   "model": "claude-sonnet-5-extra",
@@ -1559,6 +1585,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-12-12"
+ },
+ {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "other",
+  "title": "Instinct — Panthère noire · Wild Music",
+  "slug": "wild-music",
+  "url": "gpt-63-astra-very-high/wild-music.html",
+  "source": "gpt-63-astra-very-high/wild-music.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-24"
  },
  {
   "model": "gpt-oss-120b",
