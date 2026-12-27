@@ -671,6 +671,17 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
     argent: { id: "argent", label: "Revolver aux balles d'argent", ammo: "argent", mag: 6, dmg: 95, pellets: 1, rate: 0.75, reload: 0.7, perShell: true, spread: 2.0, range: 22, speed: 105, noise: 50, two: false, len: 0.28, wdg: 2.4 }
   };
 
+  /* ============ tireurs : adresse et réflexes des habitants, par difficulté (tout se règle ici) ============
+     ecart : erreur de visée, plus haut = moins précis ; retard : secondes de retard sur un loup qui court en travers ;
+     surprise : temps perdu à voir le loup, à l'entendre ou à se réveiller ; visee : temps de mise en joue ; cadence : attente entre deux tirs ;
+     recharge : durée du rechargement ; degaine : secondes pour sortir l'arme ; tour : vitesse pour se tourner vers la cible.
+     Les quatre facteurs surprise, visee, cadence et recharge valent 1 pour des gens vifs. */
+  D.TIREURS = {
+    paisible: { ecart: 4.6, retard: 0.3, surprise: 2.6, visee: 2.3, cadence: 1.5, recharge: 1.3, degaine: 0.7, tour: 0.6 },
+    mefiante: { ecart: 4.4, retard: 0.28, surprise: 1.7, visee: 1.8, cadence: 1.3, recharge: 1.2, degaine: 0.55, tour: 0.7 },
+    armee: { ecart: 4.2, retard: 0.26, surprise: 1.4, visee: 1.45, cadence: 1.05, recharge: 1, degaine: 0.4, tour: 0.8 }
+  };
+
   /* ============ loups-garous ============ */
   D.WOLVES = {
     eclaireur: { id: "eclaireur", label: "Éclaireur", wait: 12, cost: 45, hp: 46, dmg: 46, speed: 8.6, attack: 0.62, reach: 1.45, size: 0.86, detect: 0.9, fur: 0x8f7a5e, fur2: 0xc9b48e, eye: 0xffd34d, desc: "Rapide comme un ragot. Frappe léger, encaisse très mal.", bars: { v: 5, r: 1, f: 2 } },
@@ -2095,7 +2106,7 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
   class Sim {
     constructor(o = {}) {
       this.opts = o = Object.assign({ seed: 1, size: "bourg", difficulty: "mefiante" }, o);
-      this.diff = D.DIFFS[o.difficulty]; this.rng = new WC.RNG(WC.hashString(o.seed + "/" + o.size + "/" + o.difficulty));
+      this.diff = D.DIFFS[o.difficulty]; this.tir = D.TIREURS[o.difficulty] || D.TIREURS.mefiante; this.rng = new WC.RNG(WC.hashString(o.seed + "/" + o.size + "/" + o.difficulty));
       this.city = o.city || WC.city.generate({ seed: o.seed, size: o.size, difficulty: o.difficulty });
       this.t = 0; this.tick = 0; this.time = 17; this.day = 1; this.acc = 0; this.nid = 1;
       this.daylight = WC.daylight(this.time); this.power = true; this.lampsOn = false; this.blackoutT = 0;
@@ -2251,9 +2262,9 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
     /* ================= tir et projectiles ================= */
     shoot(h, ang) {
       const it = h.weapon, W = D.WEAPONS[it.w]; if (it.mag <= 0) { this.ev("dry", h.x, h.z, { id: h.id }); return false; }
-      it.mag--; h.shotT = 0; this.stats.shots++; const rng = this.rng, err = h.aimError(W) * Math.PI / 180, a0 = ang + rng.gauss() * err * .5;
+      it.mag--; h.shotT = 0; this.stats.shots++; const rng = this.rng, err = h.aimError(W) * Math.PI / 180, a0 = ang + M.clamp(rng.gauss() * err * .5, -.38, .38); /* jamais à plus de 22° du loup visé */ h.aimDir = a0;
       for (let i = 0; i < W.pellets; i++) { const a = a0 + rng.gauss() * W.spread * Math.PI / 180 * (W.pellets > 1 ? .55 : .3), sp = W.speed * (W.pellets > 1 ? rng.range(.9, 1.05) : 1); const dx = Math.cos(a), dz = Math.sin(a); this.projectiles.push({ x: h.x + dx * .35, z: h.z + dz * .35, px: h.x, pz: h.z, y: 1.35, dx, dz, sp, life: W.range * 2.1, d: 0, w: it.w, dmg: W.dmg, range: W.range, owner: h.id, dead: false, first: true }); }
-      this.ev("shot", h.x + Math.cos(ang) * .7, h.z + Math.sin(ang) * .7, { w: it.w, dir: ang, id: h.id }); this.noise(h.x, h.z, W.noise, "tir", h.id); return true;
+      this.ev("shot", h.x + Math.cos(a0) * .7, h.z + Math.sin(a0) * .7, { w: it.w, dir: a0, id: h.id }); this.noise(h.x, h.z, W.noise, "tir", h.id); return true;
     }
     _projectiles() {
       const P = this.projectiles, nav = this.nav; let k = 0;
@@ -2448,7 +2459,7 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
       this.mood = "paix"; this.activity = ""; this.say = null; this.sayCd = 0; this.obs = 0; this.friends = []; this.moral = 0; this.trauma = 0; this.alarm = 0; this.knows = false; this.lastDanger = -999; this.hint = null; this.kills = 0;
       this.threats = new Map(); this.vis = []; this.visD = []; this.seen = new Set(); this.seenItems = new Set(); this.emptyB = new Set(); this.avoidB = new Map(); this.allies = 0;
       this.lookT = rng.range(0, .3); this.thinkT = rng.range(0, .5); this.path = null; this.pi = 0; this.dest = null; this.pathWait = 0; this.nulT = -9; this.fails = 0; this.cross = null; this.wait = 0; this.stuckT = 0; this.lx = 0; this.lz = 0;
-      this.jit = rng.range(-.45, .45); this.shift = o.id % 2 ? "jour" : "nuit"; this.act = null; this.spot = null; this.plan = null; this.lastPlan = ""; this.frozen = 0; this.stagger = 0; this.stun = 0; this.cool = 0; this.aimT = 0; this.reloadT = 0; this.burst = 0; this.chatCd = rng.range(5, 40); this.phoneT = -999; this.mobile = rng.chance(old ? .4 : .75); this.kits = 0; this.tgt = null; this.grudge = null; this.shoutT = -99;
+      this.jit = rng.range(-.45, .45); this.shift = o.id % 2 ? "jour" : "nuit"; this.act = null; this.spot = null; this.plan = null; this.lastPlan = ""; this.frozen = 0; this.stagger = 0; this.stun = 0; this.cool = 0; this.aimT = 0; this.reloadT = 0; this.sortT = 0; this.burst = 0; this.chatCd = rng.range(5, 40); this.phoneT = -999; this.mobile = rng.chance(old ? .4 : .75); this.kits = 0; this.tgt = null; this.grudge = null; this.shoutT = -99;
       this.seeCalm = 0; this.evidT = -999; this.light = 1;
     }
     has(t) { return this.traits.includes(t); }
@@ -2463,7 +2474,7 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
     get W() { return this.weapon ? D.WEAPONS[this.weapon.w] : null; }
     reserveAmmo() { return this.weapon ? this.ammo[this.W.ammo] || 0 : 0; }
     armed() { return !!this.weapon && (this.weapon.mag > 0 || this.reserveAmmo() > 0); }
-    aimError(W) { const s = this.stats, stress = clamp(1.1 - s.sangfroid / 100 + (this.vis.length > 1 ? .15 : 0) - this.moral * .008, .1, 1.2); return (1 - s.precision / 100) * 6.5 + stress * 3.6 + (this.speed > .4 ? 3 : 0) + (this.sim.daylight < .3 && this.light < .25 ? 2.2 : 0) + (this.has("leve_coude") && (this.sim.time > 18 || this.sim.time < 3) ? 3 : 0) + (this.hurtT < 1.5 ? 2.5 : 0); }
+    aimError(W) { const s = this.stats, stress = clamp(1.1 - s.sangfroid / 100 + (this.vis.length > 1 ? .15 : 0) - this.moral * .008, .1, 1.2); return ((1 - s.precision / 100) * 6.5 + stress * 3.6 + (this.speed > .4 ? 3 : 0) + (this.sim.daylight < .3 && this.light < .25 ? 2.2 : 0) + (this.has("leve_coude") && (this.sim.time > 18 || this.sim.time < 3) ? 3 : 0) + (this.hurtT < 1.5 ? 2.5 : 0)) * this.sim.tir.ecart; }
     nerve() { let n = this.stats.courage / 100 + this.moral / 100; n += this.armed() ? .24 : -.12; n -= Math.max(0, this.vis.length - 1) * .08; n += Math.min(.24, this.allies * .06); n -= (1 - this.hp / 100) * .28; return n; }
 
     /* ================= déplacement ================= */
@@ -2568,14 +2579,14 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
     /* ================= sens ================= */
     canSee(x, z, range) { if (this.anim === "sleep") return false; const dx = x - this.x, dz = z - this.z, d2 = dx * dx + dz * dz; if (d2 > range * range) return false; if (d2 > 5 && Math.abs(M.angleDiff(this.aimDir, Math.atan2(dz, dx))) > (this.alarm > .3 ? 1.9 : 1.3)) return false; return this.sim.nav.sees(this.x, this.z, x, z); }
     perceive() {
-      const sim = this.sim, V = this.vis, Q = this.visD; V.length = 0; Q.length = 0; if (this.anim === "sleep") return; this.light = sim.lightAt(this.x, this.z);
+      const sim = this.sim, V = this.vis, Q = this.visD, avant = this.threats.size; V.length = 0; Q.length = 0; if (this.anim === "sleep") return; this.light = sim.lightAt(this.x, this.z);
       const fog = sim.weather.kind === "brume" ? 1 - .42 * sim.weather.k : sim.weather.kind === "pluie" ? 1 - .2 * sim.weather.k : 1; let news = null, nd = 0;
       for (const w of sim.wolves) {
         const dx = w.x - this.x, dz = w.z - this.z, d2 = dx * dx + dz * dz; if (d2 > 2200) continue; const d = Math.sqrt(d2), known = this.threats.has(w.id); let r = (11 + 25 * w.light) * this.seeK * fog * w.visK() * (known ? 1.35 : 1); if (r < 2.4) r = 2.4; if (d > r) continue;
-        if (d > 2 && Math.abs(M.angleDiff(this.aimDir, Math.atan2(dz, dx))) > (this.alarm > .3 ? 1.9 : 1.2)) continue; if (!known && d > r * .55 && this.rng.chance(.55)) continue; if (!sim.nav.sees(this.x, this.z, w.x, w.z)) continue;
+        if (d > 2 && Math.abs(M.angleDiff(this.aimDir, Math.atan2(dz, dx))) > (this.alarm > .3 ? 1.9 : 1.2)) continue; if (!known && d > 3 && this.rng.chance(d > r * .55 ? .78 : .35)) continue; if (!sim.nav.sees(this.x, this.z, w.x, w.z)) continue;
         V.push(w); Q.push(d); this.threats.set(w.id, { x: w.x, z: w.z, t: sim.t }); this.lastDanger = sim.t; if (!known && (!news || d < nd)) { news = w; nd = d; }
       }
-      if (this.threats.size) for (const [id, t] of this.threats) if (sim.t - t.t > 45 || !sim.byId(id)) this.threats.delete(id); if (V.length) { this.alarm = 1; this.knows = true; this.proof(); this.hint = { x: V[0].x, z: V[0].z, t: sim.t }; } if (news) this.onSpot(news, nd);
+      if (this.threats.size) for (const [id, t] of this.threats) if (sim.t - t.t > 45 || !sim.byId(id)) this.threats.delete(id); if (V.length) { this.alarm = 1; this.knows = true; this.proof(); this.hint = { x: V[0].x, z: V[0].z, t: sim.t }; } if (news) this.onSpot(news, nd, avant > 0);
       if ((this.tickN & 15) < 8) { let al = 0; for (const o of sim.humans) if (o !== this && o.alive && o.drawn && o.weapon && dist2(o.x, o.z, this.x, this.z) < 150) al++; this.allies = al; }
       /* corps et armes au sol */
       const R = 6 + 10 * this.light; for (const c of sim.corpses) { if (this.seen.has(c.id)) continue; if (dist2(c.x, c.z, this.x, this.z) > R * R || !this.canSee(c.x, c.z, R)) continue; this.seen.add(c.id); if (c.of === "human" && c.t > 1) this.findBody(c); }
@@ -2586,8 +2597,8 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
     findBody(c) { const sim = this.sim; this.proof(); this.alarm = Math.max(this.alarm, .72); this.lastDanger = sim.t; this.knows = true; this.trauma = Math.min(1, this.trauma + .2); this.moral = Math.max(-25, this.moral - 5); this.hint = { x: c.x, z: c.z, t: sim.t }; if (this.vis.length) return; this.sayLine("corps", c.first, 2, 3); if (!c.found) { c.found = true; sim.addLog("alerte", `${this.name} découvre le corps ${WC.Sim.deN(c.name)} ${(l => l === "chez " + c.name ? "à son domicile" : l)(sim.placeOf(this, c.x, c.z))}.`, c.x, c.z, { who: this.id }); } this.scream(.5); this.thinkT = .5; }
     scream(v) { const sim = this.sim; if (sim.t - this.shoutT < 4) return; this.shoutT = sim.t; sim.ev("scream", this.x, this.z, { g: this.g, id: this.id, v }); sim.noise(this.x, this.z, 14 + 12 * v, "cri", this.id); }
     shoutWolf(w) { const sim = this.sim; if (sim.t - this.shoutT < 5) return; this.shoutT = sim.t; this.sayLine("repere", null, 2, 2.2); sim.ev("shout", this.x, this.z, { g: this.g, id: this.id }); sim.noise(this.x, this.z, 21, "appel", this.id, { x: w.x, z: w.z }); if (!sim.spottedT || sim.t - sim.spottedT > 45) { sim.spottedT = sim.t; sim.addLog("alerte", `${this.name}, ${D.jobLabel(this)}, donne l'alerte ${sim.placeOf(this)}.`, this.x, this.z, { who: this.id, big: !sim.firstAlert }); sim.firstAlert = true; } }
-    onSpot(w, d) {
-      const n = this.nerve(), r = this.rng; w.seenBy = this.sim.t; this.wakeUp(); if (this.chat) this.chat = null; this.stun = clamp(r.range(.15, .6) * (1.3 - this.stats.sangfroid / 140), .08, .7); this.thinkT = 0; this.plan = null;
+    onSpot(w, d, deja) {
+      const n = this.nerve(), r = this.rng; w.seenBy = this.sim.t; this.wakeUp(); if (this.chat) this.chat = null; const S = this.sim.tir.surprise; /* un loup de plus surprend moins que le premier */ this.stun = Math.max(this.stun, clamp(r.range(.15, .6) * (1.3 - this.stats.sangfroid / 140), .12, .7) * (deja ? Math.max(1, S * .6) : S)); this.thinkT = 0; this.plan = null;
       if (r.chance(clamp((.5 - n) * (d < 9 ? 1 : .4), 0, .45))) { this.frozen = r.range(1.3, 4); this.sayLine("fige", null, 2, 2); return; }
       if (this.stats.altruisme + this.stats.courage > 55 || r.chance(.5)) this.shoutWolf(w); else { this.sayLine("repere", null, 2, 2); if (r.chance(.6)) this.scream(.7); }
     }
@@ -2599,10 +2610,10 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
       if (asleep) { if (!this.rng.chance(clamp(loud * 1.5 + (kind === "cloche" ? .5 : 0), .05, 1) * (this.has("lourd") ? .3 : 1))) return; this.wakeUp(); }
       this.heardT = sim.t;
       const old = this.alarm; this.alarm = clamp(Math.max(this.alarm, v) + (v > .5 && old > .3 ? .1 : 0), 0, 1); this.noise = { x, z, t: sim.t, kind }; if (v >= .5) { this.lastDanger = sim.t; if (kind !== "cloche") this.hint = info ? { x: info.x, z: info.z, t: sim.t } : { x, z, t: sim.t }; } if (kind === "appel") this.evidT = sim.t; if (kind === "appel" || kind === "cloche") this.knows = true;
-      if (old < .15 && this.alarm >= .15) { this.stun = this.rng.range(.2, .8); this.chat = null; if (this.alarm < .5) this.sayLine("inquiet", null, .5); this.thinkT = Math.min(this.thinkT, .3); } else if (old < .5 && this.alarm >= .5) this.thinkT = Math.min(this.thinkT, .2);
+      if (old < .15 && this.alarm >= .15) { this.stun = this.rng.range(.2, .8) * this.sim.tir.surprise; this.chat = null; if (this.alarm < .5) this.sayLine("inquiet", null, .5); this.thinkT = Math.min(this.thinkT, .3); } else if (old < .5 && this.alarm >= .5) this.thinkT = Math.min(this.thinkT, .2);
     }
     smellFire(f) { if (this.J.fire) { this.wakeUp(); this.alarm = Math.max(this.alarm, .55); if (!this.plan || this.plan.type !== "combat") { this.act = null; this.setPlan("feu", { max: 60 }); } return; } if (this.b >= 0 && this.b === this.sim.bldAt(f.cx, f.cz)) { this.wakeUp(); this.alarm = Math.max(this.alarm, .7); this.lastDanger = this.sim.t; this.avoidB.set(this.b, this.sim.t + 90); this.sayLine("feu", null, 2); this.plan = null; this.thinkT = 0; } else if (this.canSee(f.cx, f.cz, 20)) { this.alarm = Math.max(this.alarm, .4); this.sayLine("feu", null, .4); } }
-    wakeUp() { if (this.anim === "sleep") { this.leaveSpot(); this.act = null; this.setAnim("idle"); this.stun = this.rng.range(.6, 1.6); } }
+    wakeUp() { if (this.anim === "sleep") { this.leaveSpot(); this.act = null; this.setAnim("idle"); this.stun = this.rng.range(.6, 1.6) * this.sim.tir.surprise * .85; } }
 
     /* ================= réactions ================= */
     onHurt(dmg, by) {
@@ -2668,7 +2679,7 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
     stepDanger(dt) {
       const sim = this.sim, t = sim.t; if (t - this.lastDanger > 14) this.alarm = Math.max(0, this.alarm - dt / (this.mood === "refuge" ? 95 - this.stats.courage * .5 : 45)); if (this.alarm <= .02 && !this.vis.length && !(this.plan && (this.plan.type === "repare" || this.plan.type === "feu" || this.plan.type === "secours" || this.plan.type === "soigner"))) { this.calm(); return; }
       if (this.frozen > 0) { this.frozen -= dt; this.speed = 0; this.mood = "fige"; this.activity = this.fem("Pétrifié{e}"); this.setAnim("freeze"); if (this.vis[0]) this.aimDir = this.dir = M.turnToward(this.dir, Math.atan2(this.vis[0].z - this.z, this.vis[0].x - this.x), 2 * dt); return; }
-      this.thinkT -= dt; if (this.thinkT <= 0) { this.thinkT = .35 + this.rng.next() * .35; this.decide(); if (this.mood === "paix" && !this.plan) return; } const p = this.plan; if (!p) return; if (!this.weapon && (p.type === "traque" || p.type === "patrouille")) { this.plan = null; this.drawn = false; return; } p.t += dt; this.aiming = false; const f = this["plan_" + p.type]; const r = this.knock ? this.stepKnock(dt) : f ? f.call(this, p, dt) : true; if (r) { p.done = true; if (this.plan === p) { this.plan = null; this.thinkT = Math.min(this.thinkT, .1); } }
+      this.thinkT -= dt; if (this.thinkT <= 0) { this.thinkT = .5 + this.rng.next() * .5; this.decide(); if (this.mood === "paix" && !this.plan) return; } const p = this.plan; if (!p) return; if (!this.weapon && (p.type === "traque" || p.type === "patrouille")) { this.plan = null; this.drawn = false; return; } p.t += dt; this.aiming = false; const f = this["plan_" + p.type]; const r = this.knock ? this.stepKnock(dt) : f ? f.call(this, p, dt) : true; if (r) { p.done = true; if (this.plan === p) { this.plan = null; this.thinkT = Math.min(this.thinkT, .1); } }
       this.aimDir = this.aiming ? this.aimDir : M.turnToward(this.aimDir, this.dir, 8 * dt);
     }
     animMove(idle = "idle") { this.setAnim(this.speed > 3 ? "run" : this.speed > .25 ? "walk" : idle); }
@@ -2710,25 +2721,25 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; h
         /* munitions assorties à portée */ const at = this.W && this.W.ammo; let q = null, bd = 49; for (const a of sim.items) if (a.kind === "munitions" && a.ammo === at && !a.holder && (a.b === this.b || a.b < 0 && this.b < 0)) { const d = dist2(a.x, a.z, this.x, this.z); if (d < (a.b >= 0 && a.b === this.b ? 400 : bd)) { q = a; bd = Math.min(bd, d); } } if (q && this.reserveAmmo() < this.W.mag * 2) { p.it = q; p.pick = 0; this.go(q.x, q.z); return false; } return true; }
       if (!this.dest) this.go(it.x, it.z); const hurry = this.alarm > .6, r = hurry ? this.run(dt) : this.travel(this.walkV * 1.4, dt, true); this.animMove(); if (r === 1 || dist2(this.x, this.z, it.x, it.z) < 2.6 && sim.bldAt(it.x, it.z) === this.b) { if (dist2(this.x, this.z, it.x, it.z) < 9) { p.pick = .8; this.halt(); } else return true; } else if (r === -1) { this.avoidB.set(it.b, sim.t + 40); return true; } return false;
     }
-    doReload(dt) { const it = this.weapon, W = this.W; this.setAnim("reload"); if (!this.reloadT) { this.reloadT = W.reload * (1.4 - this.stats.sangfroid * .006) * (it.mag === 0 && !W.perShell ? 1.1 : 1); this.animT = 0; if (this.vis.length) this.sayLine("recharge", null, .5); if (!W.perShell) this.sim.ev("reload", this.x, this.z, { w: it.w, id: this.id }); } this.reloadT -= dt; if (this.reloadT <= 0) { this.reloadT = 0; const r = this.ammo[W.ammo] || 0, n = W.perShell ? Math.min(1, r) : Math.min(W.mag - it.mag, r); it.mag += n; this.ammo[W.ammo] = r - n; if (W.perShell) this.sim.ev("reload", this.x, this.z, { w: it.w, id: this.id, shell: true }); this.animT = 0; return it.mag >= W.mag || this.ammo[W.ammo] <= 0; } return false; }
-    friendInLine(ang, d) { const cx = Math.cos(ang), cz = Math.sin(ang); for (const o of this.sim.humans) { if (o === this || !o.alive || this.grudge && o.id === this.grudge.id) continue; const dx = o.x - this.x, dz = o.z - this.z, u = dx * cx + dz * cz; if (u < .4 || u > d + 3) continue; if (Math.abs(dx * cz - dz * cx) < .4 + u * .055) return o; } return null; }
+    doReload(dt) { const it = this.weapon, W = this.W; this.setAnim("reload"); if (!this.reloadT) { this.reloadT = W.reload * this.sim.tir.recharge * (1.4 - this.stats.sangfroid * .006) * (it.mag === 0 && !W.perShell ? 1.1 : 1); this.animT = 0; if (this.vis.length) this.sayLine("recharge", null, .5); if (!W.perShell) this.sim.ev("reload", this.x, this.z, { w: it.w, id: this.id }); } this.reloadT -= dt; if (this.reloadT <= 0) { this.reloadT = 0; const r = this.ammo[W.ammo] || 0, n = W.perShell ? Math.min(1, r) : Math.min(W.mag - it.mag, r); it.mag += n; this.ammo[W.ammo] = r - n; if (W.perShell) this.sim.ev("reload", this.x, this.z, { w: it.w, id: this.id, shell: true }); this.animT = 0; return it.mag >= W.mag || this.ammo[W.ammo] <= 0; } return false; }
+    friendInLine(ang, d) { const cx = Math.cos(ang), cz = Math.sin(ang), k = .055 + Math.min(.2, this.aimError(this.W) * Math.PI / 180 * .22); for (const o of this.sim.humans) { if (o === this || !o.alive || this.grudge && o.id === this.grudge.id) continue; const dx = o.x - this.x, dz = o.z - this.z, u = dx * cx + dz * cz; if (u < .4 || u > d + 3) continue; if (Math.abs(dx * cz - dz * cx) < .4 + u * k) return o; } return null; }
     plan_combat(p, dt) {
-      const sim = this.sim, it = this.weapon; this.mood = "combat"; if (!it || !this.armed()) { if (it) { this.weapon0Empty = true; this.sayLine("vide", null, 1); sim.ev("dry", this.x, this.z, { id: this.id }); if (!p.dryLog) { p.dryLog = 1; sim.addLog("arme", `${this.name} est à court de ${D.AMMO[this.W.ammo].label}.`, this.x, this.z, { who: this.id }); } } return true; } this.drawn = true; const W = this.W;
+      const sim = this.sim, it = this.weapon; this.mood = "combat"; if (!it || !this.armed()) { if (it) { this.weapon0Empty = true; this.sayLine("vide", null, 1); sim.ev("dry", this.x, this.z, { id: this.id }); if (!p.dryLog) { p.dryLog = 1; sim.addLog("arme", `${this.name} est à court de ${D.AMMO[this.W.ammo].label}.`, this.x, this.z, { who: this.id }); } } return true; } if (!this.drawn) { this.drawn = true; this.sortT = this.sim.tir.degaine * (1.4 - this.stats.sangfroid * .006); } if (this.sortT > 0) this.sortT -= dt; const W = this.W;
       let tg = null, td = 1e9; if (this.grudge) { const g = sim.byId(this.grudge.id); this.grudge.t -= dt; if (g && g.alive && this.grudge.t > 0 && dist(g.x, g.z, this.x, this.z) < 26) { tg = g; td = dist(g.x, g.z, this.x, this.z); } else this.grudge = null; }
       if (!tg) for (const w of this.vis) if (w.alive) { const d = dist(w.x, w.z, this.x, this.z) - (w.tgt === this ? 4 : w.tgt ? 1.5 : 0) + (w === this.tgt ? -2 : 0); if (d < td) { td = d; tg = w; } } if (tg) td = dist(tg.x, tg.z, this.x, this.z);
-      if (tg !== this.tgt) { this.tgt = tg; this.aimT *= .3; } this.cool -= dt; this.aiming = true; this.activity = tg ? (tg.kind === "wolf" ? "Tire sur un loup" : `Vise ${tg.first}`) : "Scrute l'obscurité";
+      if (tg !== this.tgt) { this.tgt = tg; this.aimT = 0; } this.cool -= dt; this.aiming = true; this.activity = tg ? (tg.kind === "wolf" ? "Tire sur un loup" : `Vise ${tg.first}`) : "Scrute l'obscurité";
       /* rechargement */
       const low = it.mag === 0 || this.reloadT > 0 || (!tg && it.mag < W.mag); if (low && this.reserveAmmo() > 0 && !(W.perShell && it.mag > 0 && tg && td < 9 && this.reloadT <= 0)) { this.doReload(dt); if (tg && td < 7 && this.stamina > .1) this.backOff(tg, dt, 1.3); else this.speed = 0; if (tg) { this.aimDir = M.turnToward(this.aimDir, Math.atan2(tg.z - this.z, tg.x - this.x), 2 * dt); this.dir = this.aimDir; } return false; }
       if (!tg) { this.speed = 0; this.setAnim("aim"); let h = this.hint; if (h && sim.t - h.t < 8) this.aimDir = M.turnToward(this.aimDir, Math.atan2(h.z - this.z, h.x - this.x) + Math.sin(sim.t * 2 + this.id) * .5, 2.5 * dt); else this.aimDir = M.wrapAngle(this.aimDir + Math.sin(sim.t + this.id) * dt); this.dir = this.aimDir; p.lost = (p.lost || 0) + dt; if (p.lost > 3) return true; return false; } p.lost = 0;
-      const lead = td / W.speed + .06, ax = tg.x + (tg.vx || 0) * lead, az = tg.z + (tg.vz || 0) * lead, ang = Math.atan2(az - this.z, ax - this.x), rate = 2.6 + this.stats.precision * .03 + this.stats.sangfroid * .015; this.aimDir = M.turnToward(this.aimDir, ang, rate * dt); const off = Math.abs(M.angleDiff(this.aimDir, ang)), tol = .05 + .5 / Math.max(2, td); if (off < tol) this.aimT += dt * (.65 + this.stats.sangfroid / 130); else this.aimT = Math.max(0, this.aimT - dt * 1.5);
-      const need = (W.id === "carabine" ? .75 : W.two ? .38 : .3) * (1.45 - this.stats.precision * .008) * clamp(td / W.range * 1.4, .3, 1.5) * (this.has("nerveux") ? .55 : 1);
+      const T = this.sim.tir, lead = td / W.speed + .06 - T.retard * (1.3 - this.stats.precision / 100), mv = tg.speed > .5 ? lead : 0, ax = tg.x + (tg.vx || 0) * mv, az = tg.z + (tg.vz || 0) * mv, ang = Math.atan2(az - this.z, ax - this.x), rate = (2.6 + this.stats.precision * .03 + this.stats.sangfroid * .015) * T.tour; this.aimDir = M.turnToward(this.aimDir, ang, rate * dt); const off = Math.abs(M.angleDiff(this.aimDir, ang)), tol = .05 + .5 / Math.max(2, td); if (off < tol) this.aimT += dt * (.65 + this.stats.sangfroid / 130); else this.aimT = Math.max(0, this.aimT - dt * 1.5);
+      const need = T.visee * (W.id === "carabine" ? .75 : W.two ? .38 : .3) * (1.45 - this.stats.precision * .008) * clamp(td / W.range * 1.4, .3, 1.5) * (this.has("nerveux") ? .55 : 1);
       /* déplacement en visant */
       if (this.strafe > 0) { this.strafe -= dt; const s = this.strafeS; sim.nav.move(this, -Math.sin(ang) * s * 1.7 * dt, Math.cos(ang) * s * 1.7 * dt); this.speed = 1.6; this.gait += 1.7 * dt; } else if (td < 6.5 && tg.kind === "wolf") this.backOff(tg, dt, 1.7); else if (td > W.range * .95 && this.nerve() > .5) { if (!this.dest || this.pathAge > 1) this.go(tg.x, tg.z); this.travel(this.walkV * 1.1, dt, true); this.aiming = true; } else { this.speed = 0; this.path = null; this.dest = null; }
       this.dir = M.turnToward(this.dir, this.aimDir, 5 * dt); if (this.shotT > .22) this.setAnim("aim");
-      if (this.cool <= 0 && td < W.range * 1.25 && (this.aimT >= need || this.burst > 0) && off < tol * 1.6) {
+      if (this.cool <= 0 && !(this.sortT > 0) && td < W.range * 1.25 && (this.aimT >= need || this.burst > 0) && off < tol * 1.6) {
         const fr = tg.kind === "wolf" ? this.friendInLine(this.aimDir, td) : null; if (fr && this.burst <= 0) { const rash = Math.pow(1 - this.stats.sangfroid / 100, 2) * .45 + (this.has("nerveux") ? .3 : 0) + (td < 4 ? .2 : 0); this.cool = .35; if (!this.rng.chance(rash)) { this.strafe = .6; this.strafeS = this.rng.chance(.5) ? 1 : -1; return false; } }
         if (sim.nav.trace(this.x, this.z, tg.x, tg.z, (ty, tt, code) => !(ty === 0 && (code === X.GLASS || code === X.HEDGE || code === X.BARS))) < .97) { this.aimT = 0; this.cool = .25; if (this.nerve() > .55 && !this.dest) this.go(tg.x, tg.z); return false; }
-        if (sim.shoot(this, this.aimDir)) { this.setAnim("shoot"); this.animT = 0; this.seenShooting = true; if (W.burst) { if (this.burst <= 0) this.burst = this.rng.int(3, W.burst + 1); this.burst--; this.cool = this.burst > 0 ? W.rate : .32 + this.rng.next() * .3; if (it.mag === 0) this.burst = 0; } else { this.cool = W.rate * this.rng.range(1, 1.25); this.aimT *= W.pellets > 1 ? .4 : .55; } if (W.id === "pompe" || W.id === "carabine") this.cockT = .32; if (this.rng.chance(.09)) this.sayLine("combat"); }
+        if (sim.shoot(this, this.aimDir)) { this.setAnim("shoot"); this.animT = 0; this.seenShooting = true; if (W.burst) { if (this.burst <= 0) this.burst = this.rng.int(3, W.burst + 1); this.burst--; this.cool = this.burst > 0 ? W.rate : (.32 + this.rng.next() * .3) * T.cadence; if (it.mag === 0) this.burst = 0; } else { this.cool = W.rate * this.rng.range(1, 1.25) * T.cadence; this.aimT *= W.pellets > 1 ? .4 : .55; } if (W.id === "pompe" || W.id === "carabine") this.cockT = .32; if (this.rng.chance(.09)) this.sayLine("combat"); }
       }
       return false;
     }
