@@ -706,6 +706,19 @@ window.PROJECTS = [
   "model": "claude-opus-56-extra-ultracode",
   "modelName": "Claude Opus 5.6 · extra ultracode",
   "family": "claude",
+  "type": "other",
+  "title": "Merles au printemps",
+  "slug": "birdsong",
+  "url": "claude-opus-56-extra-ultracode/birdsong.html",
+  "source": "claude-opus-56-extra-ultracode/birdsong.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-27"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
   "type": "simulation",
   "title": "Genetic Garden",
   "slug": "genetic-garden",
@@ -733,6 +746,32 @@ window.PROJECTS = [
   "modelName": "Claude Opus 5.6 · extra ultracode",
   "family": "claude",
   "type": "other",
+  "title": "Le Dragon rouge",
+  "slug": "red-dragon",
+  "url": "claude-opus-56-extra-ultracode/red-dragon.html",
+  "source": "claude-opus-56-extra-ultracode/red-dragon.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-29"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
+  "type": "svg",
+  "title": "Il y a un loup",
+  "slug": "reflexion-enigme",
+  "url": "claude-opus-56-extra-ultracode/reflexion-enigme.html",
+  "source": "claude-opus-56-extra-ultracode/reflexion-enigme.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-28"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
+  "type": "other",
   "title": "Terres Rivales",
   "slug": "rpg",
   "url": "claude-opus-56-extra-ultracode/rpg.html",
@@ -740,6 +779,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-12-26"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
+  "type": "other",
+  "title": "Crête brûlée",
+  "slug": "shooter-2d",
+  "url": "claude-opus-56-extra-ultracode/shooter-2d.html",
+  "source": "claude-opus-56-extra-ultracode/shooter-2d.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-27"
  },
  {
   "model": "claude-opus-56-extra-ultracode",
@@ -1546,6 +1598,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-12-12"
+ },
+ {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "other",
+  "title": "Vaeldris · Dragon rouge",
+  "slug": "red-dragon",
+  "url": "gpt-63-astra-very-high/red-dragon.html",
+  "source": "gpt-63-astra-very-high/red-dragon.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-29"
  },
  {
   "model": "gpt-63-astra-very-high",

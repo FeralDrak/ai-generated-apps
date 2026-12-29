@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Il y a un loup</title>
+<meta name="description" content="Un jeu de réflexion : une boîte d’archives, une affaire de loup-garou, six manières de lire les mêmes pages.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a111c'/%3E%3Ccircle cx='16' cy='14' r='9' fill='%23eef3f4'/%3E%3Cpath d='M7 23h18c-1 4-4 5-9 5s-8-1-9-5z' fill='%23b7c4dc'/%3E%3C/svg%3E">
+<style>
+:root{
+  --nuit:#0a111c; --mur:#0f1826; --cuir:#12292a; --cuir2:#0c1d20; --trait:#2b4448;
+  --clair:#e4ebec; --doux:#9db0b4; --pale:#6f868b;
+  --lampe:#f0c869; --violet:#4a3089; --violet2:#b7a4ec; --rouge:#b3222c; --rouge2:#ff8d84; --bleu:#2f5fa8;
+  --carte:#f5f6f1; --encre:#1d2329; --encre2:#56616a;
+  --ui:"Sitka Text","Constantia","Iowan Old Style",Georgia,serif;
+  --tape:"Courier New","Nimbus Mono PS",Courier,monospace;
+  --plume:"Gabriola","Snell Roundhand","Palatino Linotype",Palatino,serif;
+  --cursive:"Segoe Script","Bradley Hand","Snell Roundhand",cursive;
+  --ecolier:"Segoe Print","Bradley Hand","Noteworthy","Comic Neue",cursive;
+  --moi:"Ink Free","Segoe Print","Noteworthy","Bradley Hand",cursive;
+  --adele:"Monotype Corsiva","Apple Chancery","Palatino Linotype",Palatino,cursive;
+  --livre:"Garamond","EB Garamond","Book Antiqua","Palatino Linotype",Palatino,serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--nuit);color:var(--clair);font:16px/1.5 var(--ui);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--lampe);outline-offset:2px;border-radius:3px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+::selection{background:#c9b8f5;color:#1a1033}
+
+/* ── titre ── */
+#titre{position:fixed;inset:0;z-index:40;background:var(--nuit);overflow:hidden;transition:opacity .9s}
+#titre.part{opacity:0;pointer-events:none}
+#titre .fenetre{position:absolute;inset:0;width:100%;height:100%}
+.vapeur path{animation:vap 5s ease-in-out infinite;opacity:.5}.vapeur path+path{animation-delay:-2.3s}
+@keyframes vap{0%,100%{opacity:.15;transform:translateY(4px)}50%{opacity:.6;transform:translateY(-5px)}}
+.t-bloc{position:absolute;left:clamp(22px,7vw,110px);top:50%;transform:translateY(-50%);width:min(430px,86vw)}
+.t-bloc h1{font:400 clamp(44px,5.8vw,86px)/.95 var(--livre);letter-spacing:-.02em;margin:0 0 .35em;color:#f3f6ff;text-wrap:balance}
+.t-bloc p{margin:0 0 1.6em;color:#b7c4dc;max-width:34ch}
+.t-choix{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.gros{padding:12px 22px;background:#f3f6ff;color:#0c1526;border-radius:3px;font-size:17px;transition:background .15s,transform .15s}
+.gros:hover{background:#fff;transform:translateX(3px)}
+.gros.second{background:transparent;color:#d3def4;box-shadow:inset 0 0 0 1px #46587c}
+.gros.second:hover{background:#17233b}
+.t-note{position:absolute;right:20px;bottom:14px;margin:0;font-size:13px;color:#7888a6}
+
+/* ── charpente ── */
+#jeu{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr)/232px minmax(0,1fr) 384px;grid-template-areas:"haut haut haut" "boite table carnet";
+  background:radial-gradient(120% 90% at 46% -8%,#23474499 0,transparent 55%),radial-gradient(70% 60% at 100% 0,#27406f66,transparent 70%),linear-gradient(#12292a,#0b1a1e)}
+#haut{grid-area:haut;display:flex;align-items:center;gap:18px;padding:9px 18px;border-bottom:1px solid #ffffff14;background:#0a1518aa}
+#haut .nom{font:400 21px/1 var(--livre);letter-spacing:-.01em;margin:0;white-space:nowrap}
+#phases{display:flex;gap:3px;margin:0;padding:0;list-style:none}
+#phases button{width:34px;height:34px;padding:5px;border-radius:50%;opacity:.4;transition:opacity .2s,background .2s}
+#phases button:not(:disabled){opacity:.85}#phases button:not(:disabled):hover{background:#ffffff14}
+#phases .ici{opacity:1!important;background:#ffffff18}
+.phase{display:block;width:100%;height:100%}.ph-n{fill:#33454b}.ph-l{fill:#eef3f4}.ici .ph-l{fill:var(--lampe)}
+#ou{flex:1;min-width:0;color:var(--doux);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ou b{color:var(--clair);font-weight:400}
+.b-haut{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff26;font-size:15px;white-space:nowrap;transition:background .15s}
+.b-haut:hover{background:#ffffff16}
+.b-haut.appel{box-shadow:inset 0 0 0 1px var(--lampe);color:#ffe9b8}
+
+#boite{grid-area:boite;overflow:auto;padding:14px 10px 20px 14px;scrollbar-width:thin;scrollbar-color:#36565a transparent}
+#boite h2,.c-titre{font:400 15px/1.3 var(--ui);color:var(--doux);margin:0 0 8px 6px}
+#boite h2:not(:first-child){margin-top:18px}
+.p-item{display:grid;grid-template-columns:26px 1fr auto;align-items:baseline;gap:6px;width:100%;padding:7px 9px;border-radius:3px;color:#cfdadb;line-height:1.28;transition:background .12s}
+.p-item .n{font:700 13px/1 var(--tape);color:#8aa0a5}
+.p-item:hover{background:#ffffff0f}
+.p-item[aria-current=true]{background:#eef1ea;color:var(--encre)}.p-item[aria-current=true] .n{color:var(--rouge)}
+.p-item .pt{width:8px;height:8px;border-radius:50%;background:var(--lampe);align-self:center}
+.p-item.manque{color:var(--pale)}
+
+#table{grid-area:table;position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
+#outils{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px 6px;flex-wrap:wrap;min-height:56px}
+.outil{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:20px;background:#0a171aaa;box-shadow:inset 0 0 0 1px #ffffff24;color:#d3dddd;font-size:15px;transition:background .15s,color .15s}
+.outil svg{width:20px;height:20px;flex:none}
+.outil:hover{background:#1d3a3c}
+.outil[aria-pressed=true]{background:var(--lampe);color:#251a04;box-shadow:0 0 24px #f0c86955}
+#scene{position:relative;flex:1;overflow:hidden auto;padding:14px 26px 60px;scrollbar-width:thin;scrollbar-color:#36565a transparent;overscroll-behavior:contain}
+#cadre{position:relative;width:min(690px,100%);margin:0 auto}
+#cadre.large{width:min(860px,100%)}
+
+/* ── papiers ── */
+.papier{position:relative;padding:46px 54px 56px;color:var(--encre);background:#f1eee1;box-shadow:0 1px 0 #ffffff55 inset,0 18px 40px -14px #000a,0 2px 6px #0007;border-radius:2px;isolation:isolate;overflow-wrap:break-word}
+.papier p{margin:0 0 .95em}.papier p:last-child{margin-bottom:0}
+.papier h3{margin:0 0 .6em;font-weight:400;text-wrap:balance}
+.papier::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:radial-gradient(90% 60% at 20% 0,#fff8,transparent 60%),radial-gradient(60% 50% at 100% 100%,#8a7a4a22,transparent 70%)}
+.pap-moi{background:#f7f8f6 repeating-linear-gradient(transparent 0 33px,#c4d5e4 33px 34px);font:21px/34px var(--moi);color:#1b2a4a;padding-top:44px}
+.pap-moi p{margin-bottom:34px}
+.pap-tape{background:#f3f1ea;font:16.500px/1.75 var(--tape);color:#23211f}
+.pap-rougo{background:#ece6d2;font:27px/1.18 var(--plume);color:#1d457e}
+.pap-pv{background:#dde3e2;font:17px/1.85 var(--cursive);color:#27315c;padding-left:88px;border-left:0}
+.pap-pv::after{content:"";position:absolute;left:66px;top:0;bottom:0;border-left:1px solid #a56a7055}
+.pap-presse{background:#e5dfcd;font:18px/1.42 var(--livre);color:#1c1a17;padding:34px 40px}
+.pap-veto{background:#efe9d6;font:italic 19px/1.62 "Constantia","Hoefler Text",Georgia,serif;color:#26331f}
+.pap-facture{background:#efd9d3;font:18px/1.5 var(--livre);color:#3b1f27}
+.pap-almanach{background:#e9e4c9;font:18px/1.45 var(--livre);color:#2b2414;padding:36px 44px}
+.pap-aca{background:#f4f2ec;font:italic 18.500px/1.62 "Palatino Linotype",Palatino,var(--livre);color:#20242e}
+.pap-adele{background:#eeebdc;font:27px/1.16 var(--plume);color:#3a2a6a}
+.pap-croquis{background:#efeadb;padding:26px}
+.pap-blanc{background:#f0ecde;min-height:560px;padding:0;overflow:hidden}
+.pap-paul{background:#f4f1e6;font:27px/1.18 var(--plume);color:#2c1f58}
+.pap-cahier{padding:70px 60px 60px 84px;min-height:640px;color:#41307f;
+  background:linear-gradient(90deg,transparent 66px,#d9848c 66px 67.500px,transparent 67.500px),repeating-linear-gradient(transparent 0 31px,#b9c6dd 31px 32px),#f1ecdb;background-position:0 0,0 6px,0 0;
+  clip-path:polygon(0 5px,7% 2px,15% 6px,26% 3px,38% 7px,51% 2px,63% 5px,76% 1px,88% 6px,100% 3px,100% 100%,0 100%)}
+.pap-cahier p{margin:0 0 32px}
+.lisible .papier,.lisible .papier p,.lisible .papier .bouffon{font-family:var(--ui)!important;font-size:18px!important;font-style:normal!important;line-height:1.65!important;letter-spacing:0!important}
+.lisible .pap-cahier,.lisible .pap-moi{background-image:none}.lisible .papier p{margin-bottom:1em}
+.lisible .j{transform:none!important}
+.f1{font:26px/32px var(--plume)}.f2{font:25px/32px var(--plume)}
+.f3{font:17.500px/32px var(--cursive)}.f4{font:17px/32px var(--cursive)}.f5{font:18px/32px var(--ecolier)}
+.f6{font:21px/32px var(--ecolier)}.f7{font:30px/48px var(--ecolier)}
+.f7 p{margin-bottom:0}.j{display:inline-block}
+.lettrine{float:left;font:400 82px/64px var(--livre);color:var(--rouge);padding:0 10px 0 0;margin-top:0}
+.f7 .lettrine{font-size:92px;line-height:80px}
+.num{position:absolute;top:18px;right:26px;font:700 21px/1 var(--moi);color:#2368b8}
+.tache{position:absolute;border-radius:47% 53% 58% 42%/52% 44% 56% 48%;background:radial-gradient(circle at 42% 40%,#143560ee 0 45%,#1d4a85cc 62%,#2f66ad77 82%,transparent 100%);mix-blend-mode:multiply;pointer-events:none}
+.dictee{display:block;margin:0 0 32px;padding-left:26px}.dictee>span{display:block}
+.noir{position:relative;background:#17131f;color:#17131f;border-radius:2px;padding:0 5px;transition:color .25s,background .25s}
+.noir.transp{background:#8a5a20;color:#1a0c00}
+.trou-papier{display:inline-block;width:178px;height:26px;vertical-align:-7px;border-radius:46% 54% 60% 40%/60% 42% 58% 40%;background:#0f2325;box-shadow:inset 0 3px 7px #000c,0 0 0 1.500px #b7bdb4}
+.sign{text-align:right;margin-top:1.200em!important}
+.exergue{font-family:var(--livre);font-size:15px;color:#5b564c}
+.sceau{position:absolute;right:34px;bottom:30px;width:104px;height:104px;transform:rotate(-13deg);opacity:.62;color:#4a2f8a;pointer-events:none}
+.micro{font-size:4.600px;line-height:1.3;letter-spacing:.02em;font-family:var(--ui);font-style:normal}
+.planche{display:block;width:100%;height:auto;margin:6px 0 10px}
+.alma{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums}.alma td,.alma th{padding:3px 8px;text-align:left;font-weight:400;border-bottom:1px solid #b9ae8255}.alma th{font-style:italic}.alma .cx{color:var(--rouge);font:700 22px/18px var(--moi);width:34px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}.deux>:last-child{box-shadow:-14px 0 0 -13px #8d857066}
+@container (max-width:560px){.deux{grid-template-columns:1fr;gap:18px}}
+#cadre{container-type:inline-size}
+
+/* mots et indices */
+.mot{display:inline;cursor:pointer;border-radius:2px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;background-size:100% 1px;padding-bottom:1px;transition:background-color .15s;color:inherit;font:inherit;letter-spacing:inherit;opacity:1}
+.mot:hover{background-color:#ffe27a99}
+.mot.pris{background-image:none;background-color:#ffe27a55}
+.sans-trait .mot:not(.pris){background-image:none}
+.ind{cursor:inherit}.ind.pris{background:linear-gradient(transparent 86%,#c0392b88 86%)}
+.papier svg .zone[data-ind]{cursor:inherit}.papier svg .zone.pris{filter:drop-shadow(0 0 1.500px #c0392b)}
+.montre .ind:not(.pris){background:linear-gradient(transparent 80%,#2f9c8c66 80%)}.montre svg .zone:not(.pris){filter:drop-shadow(0 0 3px #2f9c8c)}
+.pointe{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;background:#5a5a5a55;pointer-events:none;animation:pointe .7s forwards;z-index:5}
+@keyframes pointe{to{transform:scale(2.600);opacity:0}}
+
+/* loupe */
+#loupe{position:absolute;z-index:20;left:0;top:0;width:0;height:0;pointer-events:none}
+#loupe .verre{position:absolute;left:-105px;top:-105px;width:210px;height:210px;border-radius:50%;overflow:hidden;background:#101c1e;box-shadow:inset 0 0 30px #0006}
+#loupe .verre>.ech{position:absolute;left:0;top:0;transform-origin:0 0}
+#loupe .objet-loupe{position:absolute;left:-125px;top:-125px;width:250px;height:412.500px;transform:rotate(-32deg);transform-origin:125px 125px;filter:drop-shadow(0 12px 14px #0009)}
+.o-loupe #cadre .papier{cursor:none}
+.reflet{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,#ffffff55,transparent 34%),radial-gradient(circle at 60% 90%,#ffffff1c,transparent 40%)}
+/* lampe */
+.verso,.filig{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .2s}
+.lueur{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .25s;mix-blend-mode:multiply;border-radius:inherit}
+.o-lampe .papier{cursor:crosshair}
+.o-lampe .lueur{opacity:1;background:radial-gradient(circle 330px at var(--lx,50%) var(--ly,40%),#ffdf9c 0,#f0c479 32%,#a5834f 58%,#5f5140 86%,#51473b 100%)}
+.o-lampe .verso,.o-lampe .filig{opacity:1;-webkit-mask:radial-gradient(circle 190px at var(--lx,50%) var(--ly,40%),#000 45%,transparent);mask:radial-gradient(circle 190px at var(--lx,50%) var(--ly,40%),#000 45%,transparent)}
+.o-lampe .verso .miroir,.o-lampe .filig .fw{pointer-events:auto}
+.verso .miroir{position:absolute;transform:scaleX(-1);color:#4c2f12;opacity:.72}
+.fw{position:absolute;display:grid;place-content:center;justify-items:center;text-align:center;width:250px;height:216px;background:radial-gradient(closest-side,#e6c07af5 62%,#e6c07a00);color:#fffdf2;text-shadow:0 0 5px #fff8,0 1px 1px #a9792f88;font:700 26px/1.15 var(--livre);letter-spacing:.12em;cursor:pointer;transform:rotate(-7deg)}
+.fw svg{width:86px;height:86px}
+/* crayon */
+#frottis{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pap-blanc .revele{position:relative;padding:46px 54px}
+.apres{animation:monte 1.200s both}@keyframes monte{from{opacity:0;visibility:hidden;transform:translateY(8px)}}
+/* grille */
+#grille{position:absolute;z-index:12;cursor:grab;touch-action:none;filter:drop-shadow(0 10px 14px #0008)}
+#grille:active{cursor:grabbing}#grille svg{display:block;overflow:visible}
+#grille.juste{cursor:default;touch-action:auto}
+
+/* bande du cahier */
+#bande{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:0 0 14px;position:relative}
+.vign{position:relative;height:92px;border-radius:2px;background:#efe9d7;color:var(--rouge);box-shadow:0 4px 10px -3px #000a;display:grid;place-items:center;font:400 44px/1 var(--livre);transition:transform .16s,box-shadow .16s;touch-action:none;overflow:hidden;user-select:none}
+.vign .vn{position:absolute;top:5px;right:7px;font:700 14px/1 var(--moi);color:#2368b8}
+.vign .vt{position:absolute;border-radius:50%;background:#1f4d88;left:6px;bottom:6px}
+.vign:hover{transform:translateY(-3px)}
+.vign[aria-current=true]{box-shadow:0 0 0 3px var(--lampe),0 6px 14px -3px #000a}
+.vign.prise{z-index:5;transform:scale(1.080) rotate(2deg);box-shadow:0 14px 24px #000a;transition:none;cursor:grabbing}
+.tri .vign{cursor:grab}
+.b-tri{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:0 0 16px;color:var(--doux);font-size:15px;text-align:center}
+.btn{padding:8px 16px;border-radius:3px;background:#eef1ea;color:#132022;transition:background .15s}
+.btn:hover{background:#fff}.btn:disabled{opacity:.45}
+.btn.creux{background:transparent;color:var(--clair);box-shadow:inset 0 0 0 1px #ffffff33}.btn.creux:hover{background:#ffffff14}
+.pag{display:flex;justify-content:space-between;margin-top:14px}
+
+/* cadenas, lettres */
+.coffret{padding:34px 24px 40px;border-radius:6px;background:linear-gradient(#36434a,#222c31);box-shadow:inset 0 0 0 2px #54646c,inset 0 0 0 9px #263136,0 18px 40px -12px #000;text-align:center}
+.coffret p{color:#c5d0d3;max-width:46ch;margin:0 auto 22px}
+.molettes{display:inline-flex;gap:5px;padding:12px;border-radius:8px;background:linear-gradient(#c79f55,#7e5a21)}
+.mol{width:44px;display:grid;grid-template-rows:30px 50px 30px;border-radius:4px;overflow:hidden;background:linear-gradient(#1b1813,#4a4335 50%,#1b1813);color:#f5e9c8;text-align:center}
+.mol button{text-align:center;color:#d8c598;font-size:13px}.mol button:hover{background:#ffffff1c}
+.mol output{display:grid;place-items:center;font:400 34px/1 var(--livre);cursor:default}
+.enveloppe{padding:30px 26px 34px;border-radius:3px;background:linear-gradient(#cfc09a,#b9a87f);color:#2c2413;box-shadow:0 18px 40px -14px #000a;text-align:center}
+.enveloppe .dit{font:26px/1.200 var(--plume);max-width:26ch;margin:0 auto 20px}
+.rang{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 auto 16px;min-height:60px}
+.rang .esp{width:22px}
+.case{width:48px;height:58px;border-radius:3px;box-shadow:inset 0 0 0 1.500px #6a5a3388;background:#ffffff1c}
+.let{width:48px;height:58px;display:grid;place-items:center;background:#f4efdf;color:#2a2118;font:700 34px/1 var(--livre);border-radius:2px;box-shadow:0 3px 6px #0005,inset 0 -2px 0 #cbbf9e;transition:transform .12s;clip-path:polygon(3% 2%,97% 0,100% 96%,1% 100%)}
+.let:hover{transform:translateY(-3px)}
+.env-ok{font:27px/1.200 var(--plume);margin:10px 0 0}
+
+/* ── carnet ── */
+#carnet{grid-area:carnet;display:flex;flex-direction:column;min-height:0;padding:12px 16px 14px 4px}
+.onglets{display:flex;gap:2px;padding:0 6px}
+.onglets button{padding:8px 13px 9px;border-radius:4px 4px 0 0;color:var(--doux);font-size:15px;background:#0c1b1e}
+.onglets button[aria-selected=true]{background:var(--carte);color:var(--encre)}
+.onglets .c{font-variant-numeric:tabular-nums;color:inherit;opacity:.7}
+#feuille{flex:1;min-height:0;overflow:auto;background:var(--carte);color:var(--encre);border-radius:4px;padding:18px 20px 22px;box-shadow:0 12px 30px -10px #000a;scrollbar-width:thin}
+.but{margin:0 0 14px;padding:9px 12px;background:#e3e8e4;border-radius:3px;font-size:15px;line-height:1.42;color:#28343a}
+.fiche{position:relative;margin:0 -20px;padding:12px 20px 14px;background:linear-gradient(transparent 41px,#cf4b54 41px 42.500px,transparent 42.500px),repeating-linear-gradient(transparent 0 33px,#c3d3e2 33px 34px);background-position:0 0,0 43px;background-repeat:no-repeat,repeat}
+.fiche h3{margin:0 0 9px;font:400 18px/24px var(--ui)}
+.fiche .corps{font-size:16.500px;line-height:34px}.fiche .corps p{margin:0}
+.fiche .phrase{margin-top:34px!important}
+.blanc{display:inline-block;min-width:92px;padding:0 9px;margin:0 1px;border-radius:3px;line-height:26px;background:#fff;box-shadow:inset 0 0 0 1.500px #8a9aa3;color:var(--violet);text-align:center;vertical-align:baseline;transition:box-shadow .12s,background .12s}
+.blanc.vide{color:#5f6b72}
+.blanc:hover{background:#f3effe}
+.blanc.actif{box-shadow:inset 0 0 0 2px var(--violet);background:#efe9ff}
+.blanc.ok{box-shadow:none;background:none;border-bottom:1.500px solid #4a3089;border-radius:0;min-width:0;padding:0 2px}
+.verdict{min-height:24px;margin:8px 0 0;font-size:15px;color:#8a2a22}.verdict.bon{color:#1f6048}
+.tampon{position:absolute;right:16px;bottom:-30px;padding:4px 12px;border:2.500px solid #4a3089;border-radius:4px;color:#4a3089;font:700 18px/1.200 var(--tape);transform:rotate(-9deg);opacity:.75;animation:tamp .28s cubic-bezier(.2,1.500,.4,1) both;pointer-events:none}
+@keyframes tamp{from{transform:rotate(-9deg) scale(2.200);opacity:0}}
+.mots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.m{padding:4px 10px;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1px #c6ced1;font-size:15px;line-height:1.35;transition:background .12s}
+button.m:hover{background:#efe9ff;box-shadow:inset 0 0 0 1px var(--violet)}
+.m.neuf{animation:neuf 1.400s}@keyframes neuf{0%{background:#ffe27a}}
+.c-titre{color:var(--encre2);margin:16px 0 8px}
+.rien{color:var(--encre2);font-size:15px}
+.ic{padding:10px 0 11px;border-bottom:1px solid #d5dbd9}.ic:last-child{border:0}
+.ic h4{margin:0 0 3px;font:400 16px/1.350 var(--ui);color:var(--rouge)}.ic p{margin:0 0 4px;font-size:15px;line-height:1.450}
+.ic .l{color:var(--violet)}
+.def{margin:0 0 12px;font:19px/1.420 var(--livre)}.def b{font-weight:700}.def.cachee{color:#a4adb0}
+.phrases{margin:18px 0 0;padding:0;list-style:none;font-size:16px}.phrases li{padding:7px 0;border-top:1px solid #d5dbd9}
+
+/* ── voiles ── */
+#voile{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#060b13e6;overflow:auto;animation:fondu .35s}
+@keyframes fondu{from{opacity:0}}
+.boitier{width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--carte);color:var(--encre);border-radius:4px;padding:26px 30px 28px;box-shadow:0 30px 80px #000}
+.boitier h2{margin:0 0 12px;font:400 27px/1.150 var(--livre);letter-spacing:-.01em}
+.boitier p{margin:0 0 12px}.boitier .bas{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.boitier .btn{background:#1d3335;color:#f2f6f4}.boitier .btn:hover{background:#2b4b4e}
+.boitier .btn.creux{background:transparent;color:var(--encre);box-shadow:inset 0 0 0 1px #9aa6a8}.boitier .btn.creux:hover{background:#e3e8e4}
+.dicton{padding:12px 0;border-top:1px solid #d5dbd9;font:24px/1.200 var(--plume);color:#2c1f58}
+.reg{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:11px 0;border-top:1px solid #d5dbd9}
+.reg i{flex:none;width:44px;height:24px;border-radius:12px;background:#b9c2c3;position:relative;transition:background .15s}.reg i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.reg[aria-checked=true] i{background:#2f6d5d}.reg[aria-checked=true] i::after{transform:translateX(20px)}
+
+.theatre{width:min(820px,100%);min-height:60vh;display:flex;flex-direction:column;justify-content:center;text-align:center;color:#e8edf6;cursor:pointer}
+.theatre .t{margin:0 auto .7em;max-width:30ch;font:400 clamp(23px,3.300vw,37px)/1.280 var(--livre);text-wrap:balance;animation:monte 1s both}
+.theatre .t.petit{font-size:clamp(18px,2.200vw,24px);color:#a9b9d4;max-width:44ch}
+.theatre .t.main{font-family:var(--plume);font-size:clamp(28px,4vw,44px);color:#cfc0ff}
+.theatre .t .r{color:var(--rouge2)}
+.theatre .t.sens{font-size:clamp(20px,2.500vw,27px);max-width:38ch}
+.theatre .suite{margin:26px auto 0;color:#8496b6;font-size:15px}
+.jonc{display:block;font-family:var(--plume);font-size:clamp(25px,3.400vw,38px);line-height:1.200}
+.jonc .a{color:#b9a8f2}.jonc .b{color:#f0ecff}.jonc .b::first-letter{color:var(--rouge2)}
+.batons{display:block;width:min(420px,90%);margin:0 auto}
+
+/* ── fin ── */
+#fin{position:fixed;inset:0;z-index:45;background:var(--nuit);overflow:auto}
+#fin .fenetre{position:fixed;inset:0;width:100%;height:100%}
+.f-bloc{position:relative;width:min(520px,calc(100% - 44px));margin:0 0 0 clamp(22px,6vw,96px);min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:40px 0}
+.f-bloc .main{font:clamp(26px,3vw,36px)/1.180 var(--plume);color:#d8ccff;margin:0 0 .6em}
+.f-bloc p{font-size:19px;line-height:1.550;margin:0 0 1em;color:#dbe4f5;animation:monte 1.400s both}
+.f-bloc .bas{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.choix-fin{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.choix-fin button{padding:7px 14px;border-radius:3px;box-shadow:inset 0 0 0 1px #7d8fd066;color:#e6ecfb;background:#0d1729cc}.choix-fin button:hover{background:#26365e}
+.note-ed{display:block;margin:6px 0 10px;padding:7px 11px;background:#e2dbf7;color:#2c1f58;font:15px/1.450 var(--ui);border-radius:3px;letter-spacing:0;text-align:left}
+
+#annonce{position:fixed;left:50%;bottom:22px;z-index:60;transform:translate(-50%,16px);max-width:min(560px,calc(100vw - 32px));padding:11px 18px;border-radius:4px;background:#f5f6f1;color:var(--encre);box-shadow:0 12px 34px #000b;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;font-size:16px;line-height:1.420}
+#annonce.vu{opacity:1;transform:translate(-50%,0)}
+#annonce b{font-weight:400;color:var(--rouge)}
+#bas{display:none}
+
+
+.pap-adele-t{font:italic 24px/1.28 var(--adele);color:#3a2a6a}
+.lettrine small{font-size:.36em;vertical-align:.95em;color:inherit;margin-right:.05em}
+.coupe{position:absolute;left:0;right:0;top:0;height:20px}
+.cor{position:relative;display:inline-block;line-height:1}.cor s{text-decoration:line-through;text-decoration-color:var(--rouge);text-decoration-thickness:2px}.cor b{position:absolute;left:50%;bottom:82%;transform:translateX(-50%) rotate(-3deg);font:italic 400 .68em/1 var(--adele);color:var(--rouge);white-space:nowrap}
+.rond{position:relative}.rond::after{content:"";position:absolute;inset:-3px -5px -2px;border:1.500px solid var(--rouge);border-radius:52% 48% 55% 45%;transform:rotate(-14deg)}
+.batons{fill:none;stroke:#41307f;stroke-width:6.500;stroke-linecap:round;stroke-linejoin:round;margin:0 0 10px;width:min(440px,100%)}
+.batons path{stroke-dasharray:1;stroke-dashoffset:1;animation:trace .16s linear forwards}.batons path:first-child{stroke:var(--rouge)}.batons.fixe{stroke-width:7.500}.batons.fixe path{stroke-dasharray:none;stroke-dashoffset:0;animation:none;stroke:#41307f}
+@keyframes trace{to{stroke-dashoffset:0}}
+.theatre .batons{stroke:#cfc0ff}
+.pass{cursor:pointer;border-radius:2px;transition:background .15s;box-shadow:inset 0 -2px 0 #2f9c8c66}.pass:hover{background:#bfe9df88}.pass.tenu{background:#9fdccf}
+.paire{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.paire span{padding:9px 13px;border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff2e;color:var(--doux);font-size:15px;line-height:1.35}.paire .plein{background:#cfeee7;color:#11322c;box-shadow:none}
+.gratte{display:inline-block;color:transparent;user-select:none;border-radius:2px;background:repeating-linear-gradient(97deg,#f7eae5 0 3px,#d9b9b1 3px 4px,#f3e2dc 4px 7px);width:180px;height:24px;vertical-align:-5px;overflow:hidden}
+.collee{margin:16px 0 0;padding:9px 9px 1px;background:#f0ede3;transform:rotate(-.7deg);box-shadow:0 3px 9px #0004;clip-path:polygon(0 0,99.500% .6%,98.800% 24%,99.700% 51%,98.700% 77%,99.400% 100%,0 100%)}
+.pile{position:relative}.pile .dessous{position:absolute;inset:0;opacity:0;transition:opacity .9s;pointer-events:none}.pile.calque .dessous{opacity:.8}.pile .dessus{position:relative}.pile.calque .dessus{mix-blend-mode:multiply}
+.btn.sombre{background:#22343a;color:#eef3f0}.btn.sombre:hover{background:#33505a}
+.carres{display:flex;justify-content:center;gap:6px;margin:26px 0 0}.carres .ind{display:flex;gap:6px}.car{width:32px;height:38px;box-shadow:inset 0 0 0 1.500px #85848c;display:grid;place-items:center;font:700 25px/1 var(--livre);color:#3a2a6a;border-radius:1px}.car.plein{background:#faf6e8}.carres .esp{width:16px}.rang.noms{margin:16px 0 0}
+.blanc-note{padding:46px 54px 0;font:italic 17px/1.6 var(--ui);color:#6b6552}
+.pap-trouee{background:#e9e4d3;font:17px/1.6 var(--ui)}.maquette{margin:0 auto 18px;max-width:560px}.maquette svg{width:100%;height:auto;background:#1b3033}
+.etabli{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:34px;align-items:center;padding:34px;border-radius:4px;background:linear-gradient(100deg,#3a2a1e,#54402e 40%,#35261b);color:#efe6d8;box-shadow:0 18px 40px -14px #000}
+.etabli p{margin:0 0 14px;max-width:40ch}.etabli .grande{width:100%;height:auto;filter:drop-shadow(0 14px 12px #0008)}.grave{border-bottom:1px solid #d9b25e88}.compte{font:46px/1 var(--plume);color:#ffe2a0;min-height:46px}
+.tourl{cursor:pointer;transition:stroke .2s}.tourl.fait{stroke:#fff3c9}
+.etabli.tir{display:block;text-align:center}.etabli.tir p{margin:26px auto 0}
+.tiroir{position:relative;display:block;width:min(480px,100%);height:150px;margin:20px auto 0;border-radius:4px;background:linear-gradient(#6d5037,#4a3421);box-shadow:inset 0 0 0 2px #2a1c10,inset 0 0 0 14px #5e4530,inset 0 0 0 16px #2f2013,0 6px 0 #1a110a;transition:transform 1.200s cubic-bezier(.3,0,.2,1),box-shadow 1.200s}
+.tiroir i{position:absolute;left:50%;top:44%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#120b05;box-shadow:0 0 0 7px #b58a3c,0 10px 0 -3px #120b05}.tiroir b{position:absolute;left:50%;bottom:26px;width:96px;height:16px;margin-left:-48px;border:4px solid #c79f55;border-top:0;border-radius:0 0 30px 30px}
+.tiroir.ouvert{transform:translateY(46px) scale(1.060);box-shadow:inset 0 0 0 2px #2a1c10,inset 0 0 0 14px #5e4530,inset 0 0 0 16px #2f2013,0 6px 0 #1a110a,0 -44px 0 -10px #ede6d4,0 -52px 0 -4px #1a110a}
+.molettes[inert]{filter:saturate(.7) brightness(.8)}
+.ajout{text-decoration:none;color:#2368b8;font-family:var(--moi);font-weight:700}
+.ech .ind:not(.pris)::before{content:"";position:absolute;width:3px;height:3px;margin:-3px 0 0 -5px;border-radius:50%;background:#3c3c44}.ech .tache::before,.ech .coupe::before{margin:9px 0 0 34px!important}.ech svg .zone[data-ind]:not(.pris) rect{stroke:#3c3c44;stroke-width:1.400;stroke-dasharray:.1 400;stroke-linecap:round}
+.ech .mot{transition:none}
+.ic p.vieux{color:#667276;text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#4a308988}
+.passant{animation:partir 5s 7s forwards}@keyframes partir{to{opacity:0}}
+#libre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px;color:#c4d0e8}#motlibre{flex:1;min-width:150px;padding:9px 12px;border:0;border-radius:3px;background:#f3f6ff;color:#1a1f4a;font:26px/1.100 var(--plume)}#libre .gros{padding:9px 18px}.lien{border-bottom:1px solid currentColor}
+.onglets .maj{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--lampe)}
+@media (max-width:620px){.etabli{grid-template-columns:1fr;padding:24px 20px;gap:18px}.etabli .grande{max-width:150px;margin:0 auto}.car{width:25px;height:32px;font-size:20px}.carres,.carres .ind{gap:3px}.carres .esp{width:8px}.pap-adele-t{font-size:21px}.blanc-note{padding:32px 24px 0}.pap-blanc .revele{padding:32px 22px 40px}.paire{grid-template-columns:1fr}}
+@media (max-width:1240px){#jeu{grid-template-columns:200px minmax(0,1fr) 340px}.papier{padding:40px 38px 46px}.pap-cahier{padding:66px 38px 54px 78px}.pap-pv{padding-left:76px}.pap-pv::after{left:58px}}
+@media (max-width:1240px){#ou .lg{display:none}}
+@media (max-width:980px),(max-height:520px){
+  #jeu{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"haut" "corps" "bas"}
+  #boite,#table,#carnet{grid-area:corps}
+  #jeu:not([data-vue=boite]) #boite,#jeu:not([data-vue=table]) #table,#jeu:not([data-vue=carnet]) #carnet{display:none}
+  #carnet{padding:10px 10px 0}#feuille{border-radius:4px 4px 0 0}
+  #boite{padding:14px 12px}
+  #bas{grid-area:bas;display:grid;grid-template-columns:repeat(3,1fr);background:#0a1518;border-top:1px solid #ffffff1c}
+  #bas button{padding:11px 4px 12px;text-align:center;color:var(--doux);font-size:15px;position:relative}
+  #bas button[aria-current=true]{color:#fff;box-shadow:inset 0 3px 0 var(--lampe)}
+  #bas .pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lampe);margin-left:6px}
+  #haut{gap:8px;padding:7px 10px}#haut .nom,#ou{display:none}#phases{flex:1}#phases button{width:29px;height:29px;padding:4px}
+  .b-haut{padding:7px 10px}
+  #scene{padding:10px 10px 40px}
+  #annonce{bottom:66px}
+}
+@media (max-width:620px){
+  .papier{padding:32px 22px 40px}.pap-cahier{padding:60px 18px 46px 50px;background-image:linear-gradient(90deg,transparent 38px,#d9848c 38px 39.500px,transparent 39.500px),repeating-linear-gradient(transparent 0 31px,#b9c6dd 31px 32px)}
+  .pap-pv{padding-left:46px}.pap-pv::after{left:32px}.f7{font-size:25px}.f1,.f2{font-size:23px}.dictee{padding-left:6px}
+  #bande{grid-template-columns:repeat(8,1fr);gap:3px}.vign{height:62px;font-size:28px}.vign .vn{top:3px;right:3px;font-size:12px}
+  .mol{width:calc((100vw - 92px)/8);min-width:28px}.mol output{font-size:24px}.molettes{gap:2px;padding:8px}.coffret{padding:26px 10px 30px}
+  .let,.case{width:34px;height:46px;font-size:26px}.rang{gap:4px}.rang .esp{width:10px}.enveloppe{padding:26px 10px}
+  .t-bloc{top:auto;bottom:34px;transform:none}.t-note{display:none}.b-haut .lg{display:none}
+  .sceau{width:80px;height:80px;right:14px}.boitier{padding:22px 20px}
+  .f-bloc{justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#voile:has(.theatre){background:#060b13f8}
+.blanc-note{transition:opacity .3s}.o-crayon .blanc-note{opacity:0}
+
+.pe{display:none}
+@media (max-width:620px){
+  .pe{display:inline-block}#aide .lg{display:none}
+  #annonce{left:12px;right:12px;max-width:none;transform:translateY(16px)}#annonce.vu{transform:none}
+  .enveloppe .rang,.revele .rang{flex-wrap:nowrap}.enveloppe .let,.enveloppe .case{width:calc((100vw - 92px)/9);height:42px;font-size:24px}.revele .let{width:calc((100vw - 112px)/10);height:38px;font-size:21px}.revele .rang{gap:3px;margin-left:-10px;margin-right:-10px}
+  .verso [data-ind=client]{top:226px!important;right:22px!important;font-size:23px!important}
+  }
+@media (max-width:360px){.onglets button{padding:8px 8px 9px;font-size:14px}#haut{gap:5px;padding:7px 6px}#phases{gap:0}#phases button{width:24px;height:24px;padding:3px}.b-haut{padding:7px 8px;font-size:15px}}
+
+#fin{overflow:hidden auto}.papier .ind{max-width:100%}
+.onglets button{white-space:nowrap}
+@media (max-width:1240px) and (min-width:981px){.onglets button{padding:8px 9px 9px;font-size:14px}.fiche h3{font-size:16px}}
+@media (min-aspect-ratio:1/1){.f-bloc{width:min(520px,38vw);margin-left:min(5vw,96px)}.f-bloc .main{font-size:clamp(22px,2.500vw,36px)}.f-bloc p{font-size:clamp(16px,1.500vw,19px)}}
+@media (max-width:620px),(max-aspect-ratio:1/1){
+  #fin .fenetre,#titre .fenetre{position:absolute;inset:0 auto auto -32vw;width:132vw;height:42vh}
+  .f-bloc{justify-content:flex-start;width:min(560px,calc(100% - 44px));margin:0 auto;padding:calc(42vh + 18px) 0 34px}
+  .t-bloc{top:calc(42vh + 30px);bottom:auto;transform:none}
+}
+.tache.ind{pointer-events:auto;cursor:pointer}
+
+.nb{white-space:nowrap}.phrases li::first-letter{text-transform:uppercase}
+.noir::before{content:attr(data-n)}.ech .noir:not(.pris)::before{position:static!important;width:auto!important;height:auto!important;margin:0!important;background:none!important}
+.filig .fw.pris{background:radial-gradient(closest-side,#e6c07af5 62%,#e6c07a00);text-shadow:0 0 8px #fff}.verso .miroir.pris{background:none;text-shadow:0 0 7px #fff6}
+.clavier{margin:16px auto 0;font-size:15px;color:#c9c2ae}@media (hover:none){.clavier{display:none}}
+.prochain{margin:0;padding:12px 0 2px;border-top:1px solid #d5dbd9;font-size:16px}
+.etabli.tir .note-ed{max-width:46ch;margin:14px auto 0}
+.lisible :is(#fin .main,.theatre .main,.jonc,.dicton,.enveloppe .dit,.env-ok,.compte,#motlibre){font-family:var(--ui)!important;font-size:19px!important;line-height:1.5!important}
+@media (max-width:620px){.b-tri{gap:6px;flex-wrap:nowrap}.b-tri .btn{padding-left:9px;padding-right:9px;font-size:14px;white-space:nowrap}}
+</style>
+</head>
+<body>
+<div id="titre"></div>
+<div id="jeu" hidden data-vue="table">
+  <header id="haut">
+    <p class="nom">Il y a un loup</p>
+    <ol id="phases" aria-label="Les six lectures"></ol>
+    <div id="ou" role="status"></div>
+    <button class="b-haut" id="aide"><span class="lg">Ce que disait ma grand-mère</span><span class="pe">Grand-mère</span></button>
+    <button class="b-haut" id="regl" aria-label="Réglages"><span class="lg">Réglages</span><svg class="pe" viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" aria-hidden="true"><path d="M2,6h9M17,6h1M2,14h1M9,14h9"/><circle cx="14" cy="6" r="2.600"/><circle cx="6" cy="14" r="2.600"/></svg></button>
+  </header>
+  <nav id="boite" aria-label="Pièces de la boîte"></nav>
+  <main id="table">
+    <div id="outils" role="toolbar" aria-label="Outils de lecture"></div>
+    <div id="scene"><div id="cadre"></div></div>
+  </main>
+  <aside id="carnet" aria-label="Carnet">
+    <div class="onglets" role="tablist">
+      <button role="tab" data-onglet="fiche">La fiche</button>
+      <button role="tab" data-onglet="indices">Indices <span class="c" id="nbInd"></span><i id="maj" class="maj" hidden></i></button>
+      <button role="tab" data-onglet="mot">Le mot « loup »</button>
+    </div>
+    <div id="feuille"></div>
+  </aside>
+  <nav id="bas" aria-label="Vues"></nav>
+</div>
+<div id="fin" hidden></div>
+<div id="voile" hidden></div>
+<div id="annonce" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ───────────── Illustrations (SVG dessinés à la main, aucun fichier externe) ───────────── */
+const ART = (() => {
+  const alea = g => () => (g = (g * 16807) % 2147483647) / 2147483647;
+  const f1 = n => Math.round(n * 10) / 10;
+
+  function sapin(x, y, h, r) {
+    const n = 7 + Math.floor(r() * 3), g = [], d = [];
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, a = h * .25 * t * (.8 + r() * .4), b = h * .25 * t * (.8 + r() * .4), yy = y - h + h * t;
+      g.push(`${f1(x - a)},${f1(yy)}`, `${f1(x - a * .5)},${f1(yy - h * .015)}`);
+      d.push(`${f1(x + b)},${f1(yy)}`, `${f1(x + b * .5)},${f1(yy - h * .015)}`);
+    }
+    return `M${x},${f1(y - h)}L${g.join('L')}L${d.reverse().join('L')}Z`;
+  }
+  function foret(x0, x1, y, hmin, hmax, pas, graine) {
+    const r = alea(graine); let p = '';
+    for (let x = x0; x < x1; x += pas * (.6 + r() * .8)) p += sapin(f1(x), y(x), hmin + r() * (hmax - hmin), r);
+    return p;
+  }
+
+  /* La fenêtre : écran-titre et fin. o.bol 'plein'|'vide'|'' ; o.ombre ''|'homme'|'loup' */
+  function fenetre(o = {}) {
+    const fig = o.ombre ? `
+      <g class="passant" transform="translate(842 512)">
+        ${o.ombre === 'loup'
+          ? '<path d="M-2,6 C-40,14 -92,22 -128,40 L-139,34 L-136,45 L-150,55 L-131,58 C-118,62 -104,58 -96,60 L-108,82 L-100,83 L-84,61 C-60,56 -44,46 -30,42 L-36,62 L-29,62 L-16,38 C-8,32 0,20 4,8 Z" fill="#070d1c" opacity=".55"/>'
+          : '<path d="M-3,6 L-62,58 L-66,68 L-80,72 L-88,84 L-78,90 L-64,82 L-56,70 L5,9 Z" fill="#070d1c" opacity=".55"/>'}
+        <path d="M-5,8 L-4,-14 C-9,-16 -9,-32 -5,-36 C-7,-42 -5,-48 0,-48 C5,-48 7,-42 5,-36 C9,-32 9,-16 4,-14 L5,8 L1,8 L0,-10 L-1,8 Z" fill="#050914"/>
+      </g>` : '';
+    const lait = o.bol === 'vide' ? '<ellipse cx="0" cy="-34" rx="50" ry="9" fill="#8b98ad"/><path d="M-50,-34 A50,9 0 0 1 50,-34 A60,12 0 0 0 -50,-34" fill="#5f6d86"/>'
+      : '<ellipse cx="0" cy="-34" rx="50" ry="9" fill="#a9b6c9"/><ellipse cx="0" cy="-32.5" rx="45" ry="7" fill="#f4f7ff"/>';
+    const vapeur = o.bol === 'plein' ? '<g class="vapeur" fill="none" stroke="#dfe8ff" stroke-linecap="round" stroke-width="3"><path d="M-14,-46 c-9,-13 9,-21 0,-36"/><path d="M8,-46 c-9,-15 9,-25 0,-44"/></g>' : '';
+    return `<svg class="fenetre" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="fCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1531"/><stop offset=".62" stop-color="#2b4374"/><stop offset="1" stop-color="#6d86b4"/></linearGradient>
+        <radialGradient id="fHalo"><stop offset="0" stop-color="#f3f6ff" stop-opacity=".75"/><stop offset=".3" stop-color="#cbd8ff" stop-opacity=".22"/><stop offset="1" stop-color="#cbd8ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="fLune" cx=".42" cy=".38"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef1fb"/><stop offset="1" stop-color="#c9d2e8"/></radialGradient>
+        <linearGradient id="fNeige" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c9ea"/><stop offset="1" stop-color="#5f78a8"/></linearGradient>
+        <linearGradient id="fBol" x1="0" x2="1"><stop offset="0" stop-color="#4c5a76"/><stop offset=".45" stop-color="#d5deee"/><stop offset=".72" stop-color="#f3f6fd"/><stop offset="1" stop-color="#8d9bb6"/></linearGradient>
+        <linearGradient id="fMur" x1="0" x2="1"><stop offset="0" stop-color="#070b14"/><stop offset=".45" stop-color="#0d1422"/><stop offset="1" stop-color="#070b14"/></linearGradient>
+        <clipPath id="fVitre"><rect x="560" y="70" width="500" height="520"/></clipPath>
+      </defs>
+      <rect x="-600" width="2400" height="760" fill="url(#fMur)"/>
+      <g clip-path="url(#fVitre)">
+        <rect x="560" y="70" width="500" height="520" fill="url(#fCiel)"/>
+        <g fill="#dfe7ff">${(() => { const r = alea(77); let s = ''; for (let i = 0; i < 46; i++) s += `<circle cx="${f1(560 + r() * 500)}" cy="${f1(75 + r() * 230)}" r="${f1(.5 + r() * 1)}" opacity="${f1(.25 + r() * .6)}"/>`; return s; })()}</g>
+        <circle cx="930" cy="205" r="250" fill="url(#fHalo)"/>
+        <circle cx="930" cy="205" r="62" fill="url(#fLune)"/>
+        <g fill="#b3bfd9" opacity=".55"><path d="M905,172 q18,-12 30,2 q10,14 -6,22 q-22,8 -30,-6z"/><path d="M944,196 q22,-6 26,14 q0,20 -18,18 q-20,-6 -8,-32z"/><path d="M900,216 q14,-6 22,8 q2,18 -12,18 q-18,-6 -10,-26z"/><circle cx="938" cy="246" r="6"/></g>
+        <path d="M560,430 C640,372 700,398 770,372 C850,340 930,392 1000,366 L1060,378 L1060,600 L560,600Z" fill="#30466f"/>
+        <path d="${foret(556, 1070, x => 442 - 16 * Math.sin((x - 560) / 90), 46, 96, 15, 991)}" fill="#13203c"/>
+        <path d="M560,446 C660,420 760,452 860,438 C950,426 1010,440 1060,432 L1060,600 L560,600Z" fill="url(#fNeige)"/>
+        <path d="M842,520 C800,540 770,548 742,590" stroke="#4a6293" stroke-width="7" stroke-dasharray="3 11" stroke-linecap="round" fill="none" opacity="${o.ombre || o.traces ? .75 : 0}"/>
+        ${fig}
+        <path d="${sapin(596, 612, 330, alea(12))}${sapin(1042, 604, 270, alea(31))}" fill="#070e1f"/>
+      </g>
+      <g fill="none" stroke="#1a2438" stroke-width="22"><rect x="560" y="70" width="500" height="520"/><path d="M810,70V590M560,250H1060M560,420H1060" stroke-width="13"/></g>
+      <g fill="none" stroke="#7f96c4" stroke-opacity=".5" stroke-width="2"><path d="M571,81H1049M571,81V579M816.500,81V579M571,257H1049M571,427H1049"/></g>
+      <path d="M510,590H1110L1136,628H484Z" fill="#26334f"/><path d="M484,628H1136V646H484Z" fill="#111a2c"/><path d="M510,590H1110" stroke="#93a8d4" stroke-opacity=".7" stroke-width="2"/>
+      ${o.bol ? `<g transform="translate(690 618)">
+        <ellipse cx="-16" cy="2" rx="70" ry="9" fill="#050914" opacity=".5"/>
+        <path d="M-50,-34 C-48,-6 -26,4 -18,4 L18,4 C26,4 48,-6 50,-34 A50,9 0 0 1 -50,-34Z" fill="url(#fBol)"/><path d="M-47,-20 C-20,-10 20,-10 47,-20" stroke="#4668ad" stroke-width="3" fill="none"/>${lait}${vapeur}</g>` : ''}
+      <path d="M150,760 L470,646 L900,646 L700,760Z" fill="#7f9ad2" opacity=".06"/>
+    </svg>`;
+  }
+
+  /* Le cabinet du docteur : même point de vue, deux dates. mode 'gravure' (août) ou 'croquis' (24 novembre) */
+  function cabinet(mode, h) {
+    const G = mode === 'gravure', enc = G ? '#16181c' : '#2f3f73', w = G ? 1.5 : 1.25;
+    const ton = n => G ? `url(#h${n})` : 'none';
+    const r = alea(G ? 5 : 5);
+    let livres = '';
+    [[62, 104], [112, 154], [162, 204], [212, 258]].forEach(([a, b], k) => {
+      let x = 32; while (x < 142) { const l = 6 + r() * 8, ht = (b - a) * (.62 + r() * .33); if (r() > .12) livres += `<rect x="${f1(x)}" y="${f1(b - ht)}" width="${f1(l)}" height="${f1(ht)}" fill="${ton(1 + Math.floor(r() * 3))}"/>`; x += l + .8; }
+      livres += `<path d="M28,${b}H150"/>`;
+    });
+    const peau = `<g ${h('peau_mur')} class="zone"><rect x="168" y="38" width="132" height="172" fill="#fff" fill-opacity="0" stroke="none"/>
+        <path d="M234,44 L224,34 L222,50 C214,56 214,70 220,80 L206,92 C190,90 178,84 170,74 L166,82 C172,100 184,112 198,116 C194,140 196,160 192,176 C186,188 180,196 172,202 L182,206 C196,200 206,190 212,178 C222,182 226,196 232,214 C240,196 246,182 256,178 C262,190 272,200 286,206 L296,202 C288,196 282,188 276,176 C272,160 274,140 270,116 C284,112 296,100 302,82 L298,74 C290,84 278,90 262,92 L248,80 C254,70 254,56 246,50 L244,34Z" fill="${ton(2)}" stroke-width="1.800"/>
+        <path d="M222,80 C228,92 240,92 246,80 M234,72 L230,78 H238Z" fill="${ton(4)}"/><path d="M225,62 l6,3 M243,62 l-6,3" stroke-width="2.600"/><path d="M228,84 l2,5 l2,-5 l2,5 l2,-5 l2,5 l2,-5" />
+        <path d="M212,112 C222,120 246,120 256,112 M206,140 C222,148 246,148 262,140 M206,162 C220,168 248,168 262,162" stroke-dasharray="3 3"/>
+        <circle cx="186" cy="100" r="2.600" fill="${enc}"/><circle cx="282" cy="100" r="2.600" fill="${enc}"/></g>`;
+    const clous = `<g ${h('clous_nus')} class="zone"><rect x="168" y="38" width="132" height="172" fill="#fff" fill-opacity="0" stroke="none"/>
+        <path d="M234,48 C214,56 214,70 220,80 L206,92 C190,90 178,84 170,76 C172,100 184,112 198,116 C194,140 196,160 192,176 L172,202 C196,200 206,190 212,178 L232,212 L256,178 C262,190 272,200 296,202 L276,176 C272,160 274,140 270,116 C284,112 296,100 300,78 C290,84 278,90 262,92 L248,80 C254,70 254,56 234,48Z" fill="#fff" fill-opacity=".45" stroke-dasharray="2 5" stroke-opacity=".55"/>
+        <circle cx="186" cy="100" r="3"/><circle cx="282" cy="100" r="3"/><path d="M186,100l5,-4M282,100l5,-4"/></g>`;
+    const docteur = `<g><path d="M338,232 C334,196 346,180 366,176 L388,176 C410,180 420,198 418,232Z" fill="${ton(4)}"/><path d="M368,176 l9,16 l9,-16 M377,192 V232" stroke="#fff" stroke-width="1.200"/><path d="M362,150 C360,130 368,120 378,120 C390,120 396,130 394,150 C393,164 388,176 378,177 C368,176 363,164 362,150Z" fill="#f2f0ea"/><path d="M362,140 C360,124 368,115 379,115 C391,115 397,125 394,141 C390,130 384,126 377,127 C369,127 365,131 362,140Z" fill="${ton(3)}"/><path d="M364,154 C366,184 374,192 378,192 C383,192 391,184 392,154 C388,162 383,160 378,160 C373,160 368,162 364,154Z" fill="${ton(2)}"/><circle cx="371" cy="146" r="4.500" fill="none"/><circle cx="385" cy="146" r="4.500" fill="none"/><path d="M375.500,146h5"/><path d="M344,222 C360,214 372,216 384,226" fill="none"/></g>`;
+    const main = `<g ${h('main_loupe')} class="zone"><rect x="545" y="196" width="56" height="86" fill="#fff" fill-opacity="0" stroke="none"/><path d="M600,214 C584,212 576,218 566,226 C560,232 562,238 570,236 L582,232 C576,240 572,246 578,248 C586,248 592,244 600,242Z" fill="#f2f0ea"/><path d="M600,206 C592,204 586,206 582,212 L600,212" fill="${ton(3)}"/><path d="M571,235 L562,258" stroke-width="3.500"/><circle cx="556" cy="270" r="11" fill="#fff" fill-opacity=".7" stroke-width="2.200"/><path d="M568,240 C574,256 590,262 600,258" fill="none"/></g>`;
+    const canne = G
+      ? `<g ${h('canne_gravure')} class="zone"><rect x="196" y="196" width="34" height="140" fill="#fff" fill-opacity="0" stroke="none"/><path d="M222,330 L208,214 C206,200 220,198 222,210" fill="none" stroke-width="4"/><path d="M221,322l1,10" stroke-width="5"/></g>`
+      : `<g><path d="M430,300 L450,176 C452,164 464,166 462,178" fill="none" stroke-width="2.400"/></g>`;
+    const cadre = G ? '' : `<g font-family="Segoe Script,Ink Free,cursive" font-size="13" fill="${enc}" stroke="none"><text x="198" y="42">deux clous</text><text x="470" y="312">sa canne</text><text x="364" y="204">vide</text><text x="38" y="306">livres</text><text x="456" y="42">fenêtre close</text></g>`;
+    return `<svg viewBox="0 0 600 372" class="planche planche-${mode}" role="img" aria-label="${G ? 'Gravure : un homme barbu assis à son bureau, bibliothèque à gauche, une peau de loup au mur, une fenêtre à droite, une main de femme au bord du cadre' : 'Croquis à la plume du même cabinet : fauteuil vide, deux clous au mur là où il y avait quelque chose'}">
+      <defs>${[1, 2, 3, 4].map(n => `<pattern id="h${n}" width="${[0, 5, 3.6, 2.8, 2][n]}" height="${[0, 5, 3.6, 2.8, 2][n]}" patternUnits="userSpaceOnUse" patternTransform="rotate(${[0, 45, -40, 38, 20][n]})"><path d="M0,0V6" stroke="#16181c" stroke-width="${[0, .8, 1, 1.3, 1.5][n]}"/></pattern>`).join('')}
+      <filter id="trem"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="4" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="${G ? 1.2 : 4.5}"/></filter></defs>
+      <g filter="url(#trem)" fill="none" stroke="${enc}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">
+        ${G ? '<rect x="4" y="4" width="592" height="286" fill="url(#h1)" stroke="none" opacity=".45"/><rect x="4" y="290" width="592" height="78" fill="url(#h2)" stroke="none" opacity=".6"/>' : ''}
+        <path d="M4,290H596"/>${G ? '<path d="M600,4H4V368H600" stroke-width="2.500"/><path d="M600,9H9V363H600"/>' : ''}
+        <g><rect x="24" y="54" width="130" height="236" fill="${G ? '#e9e6de' : 'none'}"/>${livres}<path d="M24,54 l-6,-8 h142 l-6,8"/></g>
+        ${G ? peau : clous}
+        <g><rect x="446" y="60" width="112" height="150" fill="${G ? '#f7f5ef' : 'none'}"/><path d="M502,60V210M446,110H558M446,160H558"/><path d="M440,54H564M440,216H564" stroke-width="3"/>${G ? '<path d="M446,60 C452,110 438,160 432,214 L420,214 C426,150 424,100 430,54Z" fill="url(#h3)"/><path d="M470,150 q14,-22 26,0 q10,-16 22,2" opacity=".6"/>' : ''}</g>
+        <g ${h('piege_mur')} class="zone"><rect x="372" y="48" width="64" height="82" fill="#fff" fill-opacity="0" stroke="none"/><path d="M404,50v12M404,62 m-24,18 a24,18 0 1 1 48,0 a24,18 0 1 1 -48,0" fill="none" stroke-width="2.600"/><path d="M381,74l7,4l-2,-9l8,6l1,-10l7,8l4,-9l5,9l7,-7l1,9l8,-4l-3,8M381,87l8,-4l0,9l7,-6l3,9l6,-8l6,8l3,-9l7,5l1,-8l7,3" fill="none" stroke-width="1.300"/><path d="M404,98v14"/></g><g ${h('etiquette')} class="zone"><path d="M383,112h43v13h-43z" fill="${G ? '#f7f5ef' : 'none'}"/><text x="405" y="120" text-anchor="middle" font-size="4.200" font-family="Georgia,serif" fill="${enc}" stroke="none">Aulnes, déc. 1891</text></g>
+        <g><circle cx="338" cy="74" r="20" fill="${G ? '#f2f0ea' : 'none'}"/><path d="M338,74V60M338,74L348,80"/><path d="M322,94 v20 h32 v-20" fill="${ton(2)}"/></g>
+        ${G ? docteur : '<path d="M344,232 V160 C346,140 410,140 412,160 V232" /><path d="M352,232 V168 C356,154 400,154 404,168 V232"/>'}
+        ${G ? '' : ''}
+        <g><path d="M226,232 H456 L470,246 H212Z" fill="${G ? '#e4e0d6' : 'none'}"/><path d="M220,246 V336 H278 V246 M404,246 V336 H462 V246" fill="${ton(3)}"/><path d="M278,246 H404 V268 H278Z" fill="${ton(2)}"/><path d="M228,276H270M228,306H270M412,276H454M412,306H454"/></g>
+        <g><path d="M262,232 v-6 h18 v6 M271,226 v-14 M258,212 h26 l-6,-18 h-14Z" fill="${ton(1)}"/></g>
+        <g ${h(G ? 'flacon_gravure' : 'flacon_croquis')} class="zone"><rect x="424" y="204" width="24" height="32" fill="#fff" fill-opacity="0" stroke="none"/><path d="M430,232 V214 H433 V208 H441 V214 H444 V232Z" fill="${G ? '#fff' : 'none'}"/><path d="M433,230 l2,-9 l2,8 l2,-9 l2,9" /></g>
+        <path d="M296,232 l30,-5 l26,5 M300,228 l24,-4" />
+        ${canne}${G ? main : ''}
+      </g>${cadre}</svg>`;
+  }
+
+  /* Plan de la classe par le brigadier */
+  function classe(h) {
+    const e = '#2f3f73';
+    const chaise = (x, y) => `<rect x="${x}" y="${y}" width="30" height="28" rx="3"/><path d="M${x},${y + 5}h30"/>`;
+    return `<svg viewBox="0 0 600 380" class="planche planche-croquis" role="img" aria-label="Plan de la classe à la plume : une table, trois chaises, trois bols, des lettres découpées, la fenêtre ouverte, la place du corps">
+      <defs><filter id="trem2"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="9" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="4"/></filter></defs>
+      <g filter="url(#trem2)" fill="none" stroke="${e}" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M40,30 H560 V350 H330 M270,350 H40 V30" stroke-width="3.500"/><path d="M270,350 A60,60 0 0 1 330,292" stroke-dasharray="4 5"/><path d="M330,292V350"/>
+        <path d="M300,30 h110" stroke="#f3efe2" stroke-width="6"/><path d="M300,30 L272,74 M410,30 L438,74" stroke-width="2.200"/>
+        <rect x="120" y="120" width="200" height="104" rx="4"/>${chaise(150, 82)}${chaise(250, 232)}${chaise(82, 156)}
+        <g ${h('trois_bols')} class="zone"><rect x="140" y="126" width="112" height="92" fill="#fff" fill-opacity="0" stroke="none"/><circle cx="166" cy="142" r="11"/><circle cx="166" cy="142" r="7"/><circle cx="152" cy="180" r="11"/><circle cx="152" cy="180" r="7"/><circle cx="238" cy="204" r="11"/><circle cx="238" cy="204" r="7"/></g>
+        <g ${h('lettres_coupees')} class="zone"><rect x="196" y="124" width="122" height="66" fill="#fff" fill-opacity="0" stroke="none"/><path d="M212,166 l8,-24 l8,24 M215,158h10M240,142v24h12M262,142h16M262,154h12M262,142v24h16M290,166v-24l10,14M206,132h96" /><path d="M300,142l6,24" stroke-dasharray="2 4"/></g><path d="M262,196 h44 l6,6 l-6,6 h-44z"/>
+        <path d="M470,118 a15,17 0 1 1 .1,0 M462,132 l-4,8 l-22,6 l-26,34 l10,8 l22,-24 l8,2 l-4,46 l-8,64 l16,2 l12,-60 l6,0 l12,60 l16,-2 l-8,-64 l-4,-46 l8,-2 l22,24 l10,-8 l-26,-34 l-22,-6 l-4,-8" stroke-dasharray="6 5"/>
+      </g>
+      <g font-family="Segoe Script,Ink Free,cursive" font-size="13" fill="${e}"><text x="318" y="20">fenêtre ouverte</text><text x="342" y="342">porte</text><text x="440" y="308">le corps</text><text x="126" y="250">table</text><text x="200" y="114">lettres de carton</text><text x="262" y="218">étui</text><text x="60" y="318">cendre froide</text></g>
+    </svg>`;
+  }
+
+  /* La loupe elle-même */
+  function loupe(cls = '', faits = -1) {
+    let t = ''; for (let i = 0; i < 7; i++) t += `<path class="${cls ? 'tourl' : ''} ${i < faits ? 'fait' : ''}" d="M${-9.5},${150 + i * 6.5} q9.500,5 19,0" />`;
+    return `<svg viewBox="-100 -100 200 330" class="objet-loupe ${cls}" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="lM" x1="0" x2="1"><stop offset="0" stop-color="#2c1a12"/><stop offset=".4" stop-color="#7d4d31"/><stop offset="1" stop-color="#24140e"/></linearGradient><linearGradient id="lC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d592"/><stop offset=".5" stop-color="#a87a2f"/><stop offset="1" stop-color="#5e4218"/></linearGradient></defs>
+      <rect x="-5" y="92" width="10" height="26" fill="url(#lC)"/><path d="M-9,114 H9 L11,214 Q0,226 -11,214Z" fill="url(#lM)"/>
+      <path d="M2,118 C-3,140 5,160 -1,206" stroke="#0d0705" stroke-width="1.600" fill="none"/>
+      <g stroke="#e6c268" stroke-width="3.400" fill="none" stroke-linecap="round">${t}</g><g stroke="#6d4d18" stroke-width=".8" fill="none">${t.replaceAll('q9.500,5', 'q9.500,7')}</g>
+      <text x="0" y="137" text-anchor="middle" font-family="Georgia,serif" font-size="8.500" fill="#d9b25e">A. R.</text>
+      <circle r="92" fill="none" stroke="url(#lC)" stroke-width="13"/><circle r="85" fill="none" stroke="#38260d" stroke-width="1.500"/></svg>`;
+  }
+
+  /* Petite lune à phase réglable : p de 0 (croissant) à 1 (pleine) */
+  function lune(p, id = '') {
+    const k = Math.cos(Math.PI * p); // 1 nouvelle, -1 pleine
+    const rx = Math.abs(k) * 10, sweep = k > 0 ? 0 : 1;
+    return `<svg viewBox="-12 -12 24 24" class="phase" aria-hidden="true" focusable="false"><circle r="10" class="ph-n"/><path class="ph-l" d="${p >= .999 ? 'M0,-10A10,10 0 1 1 -.01,-10Z' : `M0,-10A10,10 0 0 1 0,10A${f1(rx)},10 0 0 ${sweep} 0,-10Z`}"/></svg>`;
+  }
+  return { fenetre, cabinet, classe, loupe, lune, alea };
+})();
+
+/* chaque dessin garde ses propres dégradés, même quand un jumeau caché existe ailleurs dans la page */
+{ let k = 0; for (const f of ['fenetre', 'cabinet', 'classe', 'loupe']) { const dessin = ART[f]; ART[f] = (...x) => { const u = '_' + (++k), s = dessin(...x), ids = [...s.matchAll(/ id="(\w+)"/g)].map(m => m[1]); return ids.reduce((t, i) => t.replaceAll(` id="${i}"`, ` id="${i}${u}"`).replaceAll(`url(#${i})`, `url(#${i}${u})`), s); }; } }
+
+/* ───────────── Moteur (aucun accès à la page : testable seul) ───────────── */
+const NB = ['Aucun', 'Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix'];
+const CLE = 'il-y-a-un-loup.v1';
+const VRAI = [8, 7, 6, 5, 4, 3, 2, 1];
+function neuf() {
+  return { v: 1, lecture: 1, piece: 'arrivee', mots: [], indices: [], vus: [], ordre: [1, 2, 3, 4, 5, 6, 7, 8], feuillet: 1, accroc: false, triFait: false, rates: 0, coffret: false, code: 'COUPABLE',
+    loupgarou: false, paul: false, elvire: false, frottis: false, grille: false, tiroir: false, scene: 0, pageFin: 0, fin: null, edition: false, fiches: {}, aides: {}, essais: {},
+    opt: { son: true, trait: true, lisible: false, montre: false } };
+}
+let S = neuf();
+const MOTEUR = {
+  /* où en est-on à l'intérieur de la lecture en cours */
+  etape(s = S) {
+    if (s.fin) return 'fini';
+    const f = MOTEUR.ficheOK(s.lecture, s);
+    switch (s.lecture) {
+      case 1: return 'fiche1';
+      case 2: return !s.accroc ? 'accroc' : MOTEUR.tri(s) ? 'fiche2' : 'tri';
+      case 3: return s.coffret ? 'fiche3' : 'coffret';
+      case 4: return !f ? 'fiche4' : 'lettres';
+      case 5: return s.frottis ? 'fiche5' : 'frottis';
+      case 6: return !s.grille ? 'grille' : !s.elvire ? 'elvire' : 'fiche6';
+      default: return s.tiroir ? 'phrase' : 'tiroir';
+    }
+  },
+  tri: (s = S) => s.triFait === true,
+  outils(s = S) { return ['loupe', ...(s.lecture >= 3 ? ['lampe'] : []), ...(s.lecture >= 5 ? ['crayon'] : []), ...(s.lecture >= 6 ? ['grille'] : [])]; },
+  pieces(s = S) { return PIECES.filter(p => p.dispo(s)); },
+  releve(id, s = S) { if (!MOTS[id] || s.mots.includes(id)) return false; s.mots.push(id); return true; },
+  indice(id, s = S) { if (!INDICES[id] || s.indices.includes(id)) return false; s.indices.push(id); return true; },
+  fiche(n, s = S) { return s.fiches[n] || (s.fiches[n] = { v: {}, ok: false }); },
+  ficheOK: (n, s = S) => !!(s.fiches[n] && s.fiches[n].ok),
+  /* rend { complet, faux } après avoir posé un mot */
+  pose(n, trou, mot, s = S) {
+    const f = MOTEUR.fiche(n, s), d = FICHES[n]; if (f.ok || !d.trous[trou] || (f.fixe || []).includes(trou)) return null;
+    if (mot) f.v[trou] = mot; else delete f.v[trou];
+    return MOTEUR.verifie(n, s);
+  },
+  verifie(n, s = S) {
+    const f = MOTEUR.fiche(n, s), d = FICHES[n], ks = Object.keys(d.trous);
+    const complet = ks.every(k => f.v[k]), faux = ks.filter(k => f.v[k] && !d.trous[k].ok.includes(f.v[k]));
+    const preuve = complet && !faux.length && d.preuve ? d.preuve(s) : ''; let msg = '';
+    if (complet && !faux.length && !preuve) { f.ok = true; f.fixe = []; }
+    else if (preuve) msg = preuve;
+    else if (complet) {
+      const e = s.essais[n] = (s.essais[n] || 0) + 1, presque = faux.map(k => d.trous[k].presque?.[f.v[k]]).find(Boolean);
+      const absent = faux.find(k => !d.trous[k].ok.some(o => s.mots.includes(o)));
+      msg = `${NB[faux.length]} ${faux.length > 1 ? 'mots ne tiennent pas' : 'mot ne tient pas'}.` + (presque ? ' ' + presque : '');
+      if (e >= 2) { f.fixe = ks.filter(k => !faux.includes(k)); msg += faux.length < ks.length ? ' Les mots justes sont passés à l’encre.' : ''; if (absent && !presque) msg += ` Il me manque un mot : il est ${d.trous[absent].ou}.`; }
+    }
+    return { complet, faux, ok: f.ok, msg };
+  },
+  /* première contradiction dans l'ordre proposé */
+  contradiction(o) { const p = n => o.indexOf(n); for (const c of CONTRADICTIONS) if (p(c.avant) > p(c.apres)) return c; return null; },
+  bonOrdre: o => o.join() === VRAI.join(),
+  /* trois feuillets voisins dans le bon sens : on a compris */
+  troisDeSuite: o => o.some((n, i) => i < 6 && o[i + 1] === n - 1 && o[i + 2] === n - 2),
+  paire(a, b) { const p = PAIRES.find(([ids]) => ids.includes(a) && ids.includes(b) && a !== b); return p ? p[1] : null; },
+  lettres(txt, s = S) {
+    const t = txt.replace(/ /g, '');
+    if (t === 'LOUPGAROU') { const n = !s.loupgarou; s.loupgarou = true; return n ? 'loupgarou' : 'deja'; }
+    if (t === 'PAULROUGO') { const n = !s.paul; s.paul = true; return n ? 'paul' : 'deja'; }
+    if (t === 'ELVIREADAN') { const n = !s.elvire; s.elvire = true; MOTEUR.releve('elvire', s); return n ? 'elvire' : 'deja'; }
+    if (t === 'ADELERIVAN') return 'adele';
+    return null;
+  },
+  avance(s = S) { s.lecture++; s.vus = s.vus.filter(i => !(RELIRE[s.lecture] || []).includes(i)); },
+  sauve() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* navigation privée : on joue sans mémoire */ } },
+  charge() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.v === 1 && d.lecture) { const n = neuf(); S = { ...n, ...d, opt: { ...n.opt, ...d.opt } }; if (S.elvire) MOTEUR.releve('elvire'); return true; } } catch (e) { /* sauvegarde illisible : on repart */ } return false; },
+  efface() { try { localStorage.removeItem(CLE); } catch (e) { /* rien */ } }
+};
+
+/* ───────────── Textes ───────────── */
+/* m : mot à relever (à partir d'une lecture donnée) ; i : détail caché ; ed : note de l'édition annotée ; ps : passage que l'on peut opposer à un autre */
+const m = (id, t, min = 1) => S.lecture >= min || S.mots.includes(id) ? `<span class="mot" role="button" tabindex="0" data-mot="${id}">${t}</span>` : t;
+const i = (id, t) => `<span class="ind" data-ind="${id}">${t}</span>`;
+const ed = t => S.edition ? `<span class="note-ed">${t}</span>` : '';
+const ps = (id, t) => MOTEUR.etape() === 'accroc' ? `<span class="pass ${UI.paire.includes(id) ? 'tenu' : ''}" role="button" tabindex="0" data-pass="${id}">${t}</span>` : t;
+const L = (t = 'Lune') => m('lune', t, 4);
+const cor = (faux, juste) => `<span class="cor ind" data-ind="rouge"><s>${faux}</s><b>${juste}</b></span>`;
+const let1 = (c, g = '') => `<span class="lettrine ind" data-ind="lettrine">${g ? `<small>${g}</small>` : ''}${c}</span>`;
+
+const MOTS = {
+  homme: { t: 'homme', k: 'etat' }, loupgarou: { t: 'loup-garou', k: 'etat' }, agneau: { t: 'agneau', k: 'etat' }, innocent: { t: 'innocent', k: 'etat' }, archiviste: { t: 'archiviste', k: 'etat' },
+  docteur: { t: 'docteur Masquelier', k: 'qui' }, mademoiselle: { t: 'Mademoiselle', k: 'qui' }, academie: { t: 'l’Académie', k: 'qui' }, sujet: { t: 'le sujet', k: 'qui' }, fabre: { t: 'Fabre', k: 'qui' }, brigadier: { t: 'le brigadier Brunet', k: 'qui' },
+  auteur: { t: 'l’auteur du cahier', k: 'qui' }, rougo: { t: 'P. Rougo', k: 'qui' }, adele: { t: 'Adèle Rivan', k: 'qui' }, elvire: { t: 'Elvire Adan', k: 'qui' }, grandmere: { t: 'ma grand-mère', k: 'qui' },
+  morsure: { t: 'morsure', k: 'chose' }, cicatrice: { t: 'cicatrice', k: 'chose' }, mots: { t: 'mots', k: 'chose' }, canne: { t: 'canne', k: 'chose' }, dents: { t: 'dents de fer', k: 'chose' }, piege: { t: 'piège à loup', k: 'chose' },
+  lame: { t: 'lame courbe', k: 'chose' }, peau: { t: 'peau de loup', k: 'chose' }, fenetre: { t: 'fenêtre', k: 'chose' }, ciseaux: { t: 'ciseaux', k: 'chose' }, lune: { t: 'Lune', k: 'chose' }, loupe: { t: 'loupe', k: 'chose' }, sept: { t: 'sept tours', k: 'chose' }, bol: { t: 'bol de lait', k: 'chose' },
+  d23: { t: '23 novembre', k: 'quand' }, d24: { t: '24 novembre', k: 'quand' }, d28: { t: '28 juillet', k: 'quand' }, a1893: { t: '1893', k: 'quand' }, a1927: { t: '1927', k: 'quand' },
+  aulnes: { t: 'bois des Aulnes', k: 'ou' }, malecombe: { t: 'bourg de Malecombe', k: 'ou' }, pre: { t: 'pré de Fabre', k: 'ou' }
+};
+const GENRES = { etat: 'ce qu’on est', qui: 'qui', chose: 'quoi', quand: 'quand', ou: 'où' };
+
+const LECTURES = { 1: { ordre: 'Première', nom: 'ce qui est écrit' }, 2: { ordre: 'Deuxième', nom: 'à l’envers' }, 3: { ordre: 'Troisième', nom: 'au travers' }, 4: { ordre: 'Quatrième', nom: 'la main qui écrit' }, 5: { ordre: 'Cinquième', nom: 'ce qui manque' }, 6: { ordre: 'Sixième', nom: 'ce que j’ai en main' } };
+const SENS = {
+  1: 'Mammifère carnassier, voisin du chien, de la taille d’un homme couché.',
+  2: '<i>Loup-garou</i> : homme changé en loup. L’inverse n’est pas prévu.',
+  3: 'Masque qui couvre le haut du visage. <i>Porter un loup.</i>',
+  4: 'Défaut dans un ouvrage, malfaçon. <i>Il y a un loup.</i>',
+  5: 'Lacune dans un texte, endroit où il manque quelque chose.',
+  6: 'Fam. <i>Mon petit loup</i> : se dit à ceux qu’on aime.'
+};
+
+/* ── le cahier ── */
+const batons = () => { const r = ART.alea(33); let p = '', k = 0; for (let l = 0; l < 2; l++) for (let c = 0; c < 8; c++) { const x = 34 + c * 52 + r() * 14, y = 18 + l * 92, h = 62 + r() * 14; p += `<path pathLength="1" style="animation-delay:${(k++ * .11).toFixed(2)}s" d="M${x.toFixed(1)},${y.toFixed(1)} q${(r() * 8 - 4).toFixed(1)},${(h / 2).toFixed(1)} ${(r() * 12 - 9).toFixed(1)},${h.toFixed(1)}"/>`; }
+  return `<svg class="batons" viewBox="0 0 460 190" role="img" aria-label="Deux rangées de huit traits verticaux">${p}</svg>`; };
+const grosses = () => { const T = { L: 'M0,0L3,60L34,57', A: 'M0,62L17,0L35,60M6,40L30,37', I: 'M4,0L2,60', M: 'M0,61L3,2L20,38L37,0L42,60', O: 'M20,2C-4,4 -6,58 18,60C44,60 42,2 20,2', R: 'M2,62L0,3C40,-6 38,34 4,33L36,60', F: 'M3,62L0,3L34,0M2,31L25,28', N: 'M0,61L3,2L34,58L37,0' }; const w = { I: 26 };
+  const mot = (s, y, dx) => { let x = 40 + dx, o = ''; for (const c of s) { o += `<path transform="translate(${x} ${y}) rotate(${(x * 7 % 9) - 4})" d="${T[c]}"/>`; x += w[c] || 60; } return o; };
+  return `<svg class="batons fixe" viewBox="0 0 460 300" role="img" aria-label="LAI, MOR, FIN, en grandes lettres maladroites">${mot('LAI', 10, 0)}${mot('MOR', 110, 34)}${mot('FIN', 212, 12)}</svg>`; };
+const J = t => { const r = ART.alea(t.length * 97 + 11); return t.split(' ').map(x => /[<>]/.test(x) ? x : `<span class="j" style="transform:rotate(${(r() * 7 - 3.5).toFixed(1)}deg) translateY(${(r() * 5 - 2.5).toFixed(1)}px)">${x}</span>`).join(' '); };
+
+const FEUILLETS = {
+  1: () => `${haut()}<p>${let1('T')}out a commencé par une ${m('morsure', 'morsure')}. J’en garde ${ps('cicatrice', `une ${m('cicatrice', 'cicatrice')}`)} à la cheville, une couronne de points blancs qui ne se réveille que par temps de neige.</p>
+    <p>Je me tiens droit. Je mange à table. Quand on m’interroge, je réponds, et l’on s’étonne que je réponde si bien. Mais au village les femmes rentrent leurs enfants quand je passe, et je connais maintenant le mot qu’elles disent.</p>
+    ${ed('À l’endroit, la première page du journal d’un condamné. À sa vraie place, la dernière page d’un cahier d’école. « Morsure » dit vrai dans les deux sens : ce sont les dents d’un piège.')}
+    <p>${ps('pommes', 'Les dernières pommes sont tombées dans la neige.')} Cette nuit la ${L()} sera pleine. J’ai demandé à ${m('mademoiselle', 'Mademoiselle')} de fermer ma porte à clé. Elle a dit : ${i('verrou', `« Un ${m('homme', 'homme')} n’a pas besoin de verrou. »`)}</p>
+    <p>Elle a tracé ce matin ma grande lettre rouge. ${i('motfini', 'Elle dit que le mot est fini.')} Puis elle relit par-dessus mon épaule, avec sa ${m('loupe', 'loupe', 6)}. Elle cherche une faute. Elle n’en trouve pas.</p>
+    <p>Et s’il faut un jour écrire ce que je suis, qu’on écrive :</p>`,
+  2: () => `${haut()}<p>${let1('N', '«')}i homme ni bête. » C’est la formule du ${m('docteur', 'docteur')} pour ces messieurs de ${m('academie', 'l’Académie')}. Ils sont venus de Lyon pendant les foins, avec des chapeaux. Ils voulaient voir ${m('sujet', 'le sujet')}.</p>
+    <p>J’ai dit bonjour. J’ai récité « Le Loup et l’Agneau » sans une faute. Ils ont beaucoup ri. L’un d’eux a dit : ${i('agneau', `« Votre loup est un ${m('agneau', 'agneau')}, Masquelier. »`)} Le docteur n’a pas ri.</p>
+    <p>Quinze jours après, à la pleine ${L()}, il y a eu ${ps('sept', `sept brebis mortes chez ${m('fabre', 'Fabre')}`)}. On parle de battue. Au village on disait ${i('innocent', '« l’innocent », pour dire l’idiot')}. Maintenant on dit « loup », et c’est une pierre qu’on me jette. Mademoiselle dit ${i('petitloup', '« mon petit loup »')}, et dans sa bouche c’est du pain.</p>
+    ${ed('« Innocent » : le simple d’esprit, au village ; celui qui n’a pas fait de mal, sous la plume d’Adèle. C’est le mot des huit lettres rouges.')}
+    <p>Je voudrais me défendre. Je ne sais pas par où commencer.</p>`,
+  3: () => `${haut()}<p>${let1('É', '«')}cris », dit Mademoiselle, et elle dicte. Tous les jours sur l’ardoise, et de loin en loin une belle page, au cahier : c’est ainsi, dit-elle, qu’on garde ses ${m('mots', 'mots')}. Aujourd’hui elle veut qu’on aille à la ligne, toujours à la ligne. Je demande pourquoi. « Pour que ce soit plus clair. »</p>
+    <p class="dictee">${[['L', ps('fonte', 'a neige a fondu') + ' derrière le mur.'], ['U', 'n merle chante dans le ' + ps('fleur', 'pommier en fleur') + '.'], ['I', 'l fait encore froid le matin.'], ['L', 'es brebis sont rentrées avant la nuit.'], ['E', 'lles savent ce que nous ne savons pas.'], ['L', 'a porte du cabinet reste fermée.'], ['O', 'n entend une canne sur le gravier.'], ['U', 'ne lampe s’éteint.'], ['P', 'uis la ' + L() + ' se lève.']].map(([a, b]) => `<span>${i('acrostiche', a)}${b}</span>`).join('')}</p>
+    ${ed('La première lettre de chaque ligne : LUI LE LOUP. Le docteur a lu la dictée deux fois. Il cherchait une faute, il n’a pas lu en colonne.')}
+    <p>« ${`<span class="rond">L</span>`}une » n’a pas de majuscule, dit-elle. Moi, je lui en mets une. ${i('majuscule', 'On met une majuscule aux gens.')}</p>
+    <p>Le docteur lit tout ce que j’écris, le soir. Il a lu la dictée deux fois. Il m’a rendu la feuille et il a dit :</p>`,
+  4: () => `${haut()}<p>${let1('C', '«')}e n’est pas toi. » Mademoiselle me le répète depuis ce matin. Pourtant il y avait de la ${i('terre', 'terre sèche sur mon drap')} et, sous mon lit, ${i('poils', 'une touffe de poils gris')}. Le docteur l’a prise avec une pince et l’a mise dans un flacon. Il avait l’air content.</p>
+    <p>${ps('neige', 'Il neige depuis trois jours.')} Une brebis encore, chez Fabre. ${ps('deuxieme', 'La deuxième.')}</p>
+    <p>${ps('repare', 'J’ai réparé la loupe de Mademoiselle')} avec le laiton d’un collet que j’avais ${cor('défais', 'défait')} dans le bois. ${i('tours', 'Sept tours, bien serrés.')} Elle a dit : « Elle tiendra plus longtemps que nous. »</p>
+    <p>Pour me remercier, elle a découpé des lettres dans du carton. ${i('niche', 'Avec CHIEN elle fait NICHE. On n’ajoute rien, on n’enlève rien.')} Elle dit que les noms aussi se défont et se refont. Le mien n’a que quatre lettres : <span class="noir ind" data-ind="noirci" data-n="PAUL" role="img" aria-label="mot noirci"></span>.</p>
+    ${ed('De la terre sèche sous trois jours de neige : quelqu’un l’a apportée. Et la loupe a tenu, en effet, plus longtemps qu’eux.')}
+    <p>Je lui ai demandé ce qu’il faut faire quand on a peur de soi.</p>`,
+  5: () => `${haut()}<p>${let1('O')}ublier, dit ${ps('mlle', 'Mademoiselle')}, ce n’est pas perdre. C’est ranger trop loin.</p>
+    <p>On a rentré les pommes. J’ai rangé trop loin une maison qui a cette odeur, et une voix qui appelle quelqu’un. J’entends la voix. Je n’entends pas le nom.</p>
+    <p>Hier soir j’ai pris la loupe, près de la lampe. ${i('oeil', 'Dedans il y avait un œil énorme, jaune, qui me regardait.')} J’ai eu peur. J’ai jeté la loupe. ${ps('fendu', `Le manche s’est ${cor('fandu', 'fendu')}.`)} Mademoiselle n’a pas crié.</p>
+    ${ed('Un homme qui voit la bête dans la glace, ou un garçon qui n’a jamais vu de loupe. L’œil est le même.')}
+    <p>On a trouvé ${ps('premiere', 'une brebis ouverte')} dans le ${m('pre', 'pré de Fabre')}. Tout le monde regarde mes mains. Je les regarde aussi. Alors Mademoiselle les prend dans les ${cor('siènes', 'siennes')} et elle dit :</p>`,
+  6: () => `${haut()}<p>${let1('N', '«')}omme. » ${ps('dame', 'La dame')} montre, je nomme. Table. Feu. Pain. ${cor('Fenètre', 'Fenêtre')}. Il y a des ${m('mots', 'mots')} qui partent la nuit. Le matin je les cherche.</p>
+    <p>Il fait chaud. Le monsieur à la ${m('canne', 'canne')} regarde. Il compte mes dents. Il écrit. Il dit : ${i('dommage', 'dommage.')}</p>
+    <p>Quand la ${L()} est ronde je sors. Je cours. Je ${cor('rantre', 'rentre')}, la fenêtre est ouverte et ${i('bol', `le ${m('bol', 'bol', 6)} est là. Je bois. Je lave le bol.`)} La dame m’a montré.</p>
+    <p>La dame écrit. Je copie : ${i('dicton', '« Quand on ne comprend pas, on relit. Quand on ne comprend toujours pas, on retourne la feuille. »')}</p>
+    ${ed('Ma grand-mère disait la même phrase, mot pour mot. Je me la répétais en ouvrant la boîte.')}
+    <p>Ce soir il me ${cor('menque', 'manque')} un mot. Je crois que c’est</p>`,
+  7: () => `${haut()}<p>${let1('N')}${J('uit. pas dormi. pié mal.')} ${ps('saigne', J('il sègne encor.'))}</p>
+    <p>${m('dents', J('dan de fer.'))} ${J('dan la jambe.')}</p><p>${J('moi mor la main. la dame pleure pas.')}</p><p>${J('la dame reste.')}</p>
+    <p>${m('lune', `<span class="j">Lune</span>`, 4)} ${J('dan la fenètre. moi dehor. moi dedan.')}</p><p>${J('fleur. manjé fleur. pas bon.')}</p><p>${J('la dame tien ma main. la dame dit')}</p>
+    ${ed('« Dents de fer » : un piège à loup, au bois des Aulnes, en décembre 1891. C’est l’enfant qui avait été mordu. Une seule majuscule de sa main sur toute la page : celle de la Lune.')}`,
+  8: () => `${haut()}<div class="ind" data-ind="batons">${batons()}</div><div class="ind" data-ind="fin">${grosses()}</div>
+    ${ed('Laid, mort, fin. Ou bien : lait, mord, faim. Et les griffures sont des bâtons, la première leçon d’écriture de tous les enfants. Le premier bâton, en rouge, est de la main d’Adèle : c’est aussi un I.')}`
+};
+const haut = () => `<span class="coupe ind" data-ind="coupe" aria-hidden="true"></span>`;
+
+/* ── filigranes ── */
+const moulin = (an, nom = 'VERNAY') => `<span class="fw ind" data-ind="FF" style="POS"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.600"><path d="M29,74L33,40H47L51,74ZM40,40V34M36,74V60h8v14"/><circle cx="40" cy="32" r="3"/><path d="M40,32L18,12M40,32L62,12M40,32L20,54M40,32L60,54M18,12l8,-4M62,12l-8,-4"/></svg>${nom}<br>${an}</span>`;
+const F27 = '<div>' + moulin('1927').replace('FF', 'filigrane').replace('POS', 'left:calc(50% - 125px);top:38%') + '</div>';
+const vieux = (an, y = '40%') => '<div>' + moulin(an, 'P. AYRAL').replace('FF', 'vieuxpapier').replace('POS', `left:calc(50% - 125px);top:${y}`) + '</div>';
+const FILIG_CAHIER = vieux('1891', '44%');
+
+const sceau = `<svg class="sceau" viewBox="0 0 110 110" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="55" cy="55" r="51" stroke-width="3"/><circle cx="55" cy="55" r="36" stroke-width="1.500"/><path id="arcS" d="M55,55m-42,0a42,42 0 1 1 84,0a42,42 0 1 1 -84,0" stroke="none"/><text fill="currentColor" stroke="none" font-size="10.500" font-family="Georgia,serif" letter-spacing="1.400"><textPath href="#arcS">ARCHIVES DÉPARTEMENTALES ·</textPath></text><path d="M42,40h26v28H42zM46,47h18M46,53h18M46,59h11" stroke-width="2"/></svg>`;
+const devise = `<span class="micro ind" data-ind="devise" style="position:absolute;right:52px;bottom:22px;color:#27518f">lis · relis · retourne · éclaire · cherche ce qui manque · regarde ta main</span>`;
+
+/* ── les pièces ── */
+const PIECES = [
+  { id: 'arrivee', groupe: 'Sur le bureau', titre: 'Ma note d’arrivée', cls: 'pap-moi', dispo: () => true, html: () => `
+    <p>Samedi 1er novembre 1952, la nuit.</p>
+    <p>Les archives sont fermées pour la Toussaint. On m’a confié une clé, alors me voici.</p>
+    <p>Je prends la suite de M. Rougo, mort en mars. Il travaillait ici depuis 1905. Il avait passé l’âge depuis dix ans, personne n’avait su le lui dire. Je l’ai vu une fois, en février, le jour de l’entretien : un vieil homme très droit, ${i('boite', 'qui boitait un peu')}. Ma nomination est de février, me voici en novembre : ici, les papiers prennent leur temps. Il reste sur son bureau un dictionnaire ouvert, un crayon gras, une boîte, la treizième, et une fiche vierge. C’est tout ce qu’on me demande : lire la boîte, remplir la fiche.</p>
+    <p>C’est ${m('grandmere', 'ma grand-mère', 6)} Elvire qui m’a appris à lire. Les soirs de pleine ${i('malune', 'Lune')}, elle laissait la porte ouverte et un ${m('bol', 'bol de lait', 6)} au bord de la fenêtre. Au matin, le lait était toujours là. ${i('chat', 'Sauf une fois l’an, en novembre : le bol était vide.')} Nous disions : c’est le chat.</p>
+    <p>Nous n’avons jamais eu de chat.</p>
+    <p>C’est pleine Lune ce soir. On y voit presque sans lampe.</p>
+    ${ed('Tout était dans cette page. Je l’ai écrite avant d’ouvrir la boîte, et je l’ai lue en dernier.')}` },
+  { id: 'nomination', groupe: 'Sur le bureau', titre: 'Ma lettre de nomination', cls: 'pap-tape', dispo: () => true, html: () => { const c = t => `<span class="cible">${t}</span>`; return `
+    <p>ARCHIVES DÉPARTEMENTALES<br>Le 22 février 1952</p><p>À C. Adan</p>
+    <p>J’ai le plaisir de vous annoncer que ${c('la')} commission a suivi mon avis. Vous disposerez d’une table, d’une lampe et d’une ${c('loupe')}, si toutefois vous n’apportez pas la vôtre. Le règlement veut ${c('que')} rien ne sorte d’ici. Pour le reste, ${c('vous')} jugerez.</p>
+    <p>Si vous ${c('tenez')} un registre, tenez-le à l’encre. ${i('tiroir', 'Le tiroir du bureau ne sert plus, j’en ai perdu la clé.')} La boîte 13 ${c('était')} à moi ; elle est ${c('à')} vous. La salle donne au levant : ${c('elle')} est froide, mais on y voit bien la ${i('nomlune', 'Lune')}.</p>
+    <p class="sign" style="font:30px/1 var(--plume);color:#27518f">P. Rougo</p>
+    ${ed('Sous la feuille trouée : LA LOUPE QUE VOUS TENEZ ÉTAIT À ELLE.')}`; } },
+  { id: 'maloupe', groupe: 'Sur le bureau', titre: 'Ma loupe', objet: 'maloupe', dispo: () => true },
+  { id: 'letiroir', groupe: 'Sur le bureau', titre: 'Le tiroir', objet: 'tiroir', dispo: () => true },
+  { id: 'bordereau', groupe: 'Boîte 13', titre: 'Bordereau', cls: 'pap-rougo', filig: F27, dispo: () => true, html: () => `
+    <h3 style="font-size:34px">Boîte 13</h3><p>Affaire dite « du ${m('loupgarou', 'loup-garou')} de Malecombe », ${m('a1893', '1893')}.<br>Neuf pièces, ${i('etat', 'dans l’état où je les laisse')}.</p>
+    <p>1. Cahier, huit feuillets. ${m('auteur', 'L’auteur du cahier', 4)} n’a pas signé.<br>2. Procès-verbal de gendarmerie.<br>3. Article du <i>Petit Montagnard</i>, copié, avec sa gravure.<br>4. Rapport du vétérinaire.<br>5. Facture d’un naturaliste.<br>6. Croquis des lieux.<br>${i('ligne7', '7.<span style="display:inline-block;width:min(15em,56vw)"></span>')}<br>8. Almanach, trouvé dans la poche du mort.<br>9. Lettre de l’Académie.</p>
+    <p>Les pièces 4, 5, 6 et 9 sont dans le coffret du docteur. J’y ai mis mon cadenas. J’en ai perdu le mot.</p>
+    <p class="sign">Dressé par ${m('rougo', 'P. Rougo', 4)}, ${m('archiviste', 'archiviste', 4)},<br>une nuit de ${L()}.</p>${sceau}${devise}
+    ${ed('« Dans l’état où je les laisse », et non « où je les ai trouvées ». Il n’a menti que pour les serrures : il n’avait perdu ni le mot, ni la clé. Pour le reste, il a seulement laissé mal lire.')}` },
+  { id: 'cahier', n: '1', groupe: 'Boîte 13', titre: 'Le cahier', dispo: () => true },
+  { id: 'pv', n: '2', groupe: 'Boîte 13', titre: 'Procès-verbal', cls: 'pap-pv', filig: F27, dispo: () => true, html: () => `
+    <p>Ce jourd’hui ${m('d24', 'vingt-quatre novembre')} mil huit cent quatre-vingt-${m('a1893', 'treize')}, à sept heures du matin, nous, ${m('brigadier', 'Brunet Eugène, brigadier')} à cheval, requis par le maire de ${m('malecombe', 'Malecombe')}, nous sommes transporté à la maison du ${m('docteur', 'docteur Masquelier')} Anselme, cinquante-deux ans, au lieu-dit la Combe.</p>
+    <p>Avons trouvé ledit docteur mort dans la pièce qui sert de classe, étendu sur le dos, ${i('bottes', 'en chemise malgré le gel, ses bottes aux pieds')}. Au cou, ${i('plaie', 'une plaie seule, étroite et profonde')}. Dans sa main droite, ${i('serpette', 'une serpette, sans trace de sang')}. Dans sa poche, un almanach marqué de croix. Des ${i('manches', 'poils gris collés aux manches et au col')}. La ${m('fenetre', 'fenêtre')} ouverte, ${i('interieur', 'de l’intérieur')}. Porte non forcée.</p>
+    <p>Huit hommes du bourg, montés avec des torches au bruit des cris, déclarent avoir vu la nuit dernière, sous la pleine ${L()}, une bête de la taille d’un homme sauter de cette fenêtre, courir tantôt sur quatre pattes, tantôt debout, et ${i('retourne', 'se retourner plusieurs fois')}. Ils l’ont suivie jusqu’au ${m('aulnes', 'bois des Aulnes')}, où ils ont tiré. Un peu de sang sur la neige. Rien d’autre.</p>
+    <p>Vivaient dans cette maison ${i('trois', 'trois personnes : le docteur et son sujet')}. Nous n’avons retrouvé que le docteur. Dans la chambre du sujet, le cahier ci-joint.</p>
+    <p>Les papiers du docteur, dans leur coffret de fer, ont été mis sous scellés ${i('scelles', 'sans être lus, par égard pour le défunt')}.</p><p class="sign">Brunet</p>
+    ${ed('Copie de 1927. L’écriture du brigadier est bien imitée. Son orthographe, non : sur le croquis, qui est de lui, « lune » n’a pas de majuscule.')}` },
+  { id: 'article', n: '3', groupe: 'Boîte 13', titre: 'Article et gravure', cls: 'pap-rougo pap-article', filig: F27, dispo: () => true, html: () => `
+    <p style="font-size:21px;margin-bottom:.3em">Le Petit Montagnard, dimanche 26 novembre 1893. Copié.</p><h3 style="font-size:34px">Le ${m('loupgarou', 'loup-garou')} de Malecombe</h3>
+    <p>Le docteur Masquelier, dont nos lecteurs connaissent les travaux, est mort égorgé dans la nuit de jeudi à vendredi, par celui-là même qu’il avait recueilli et soigné. On sait que le malheureux, ${i('hivers', 'mordu au bois des Aulnes voilà deux hivers')}, changeait d’humeur avec la ${L()}.</p>
+    <p>« ${i('voisine', 'Depuis l’été, il ne disait plus bonjour à personne, nous confie une voisine. On le voyait rentrer au petit jour, crotté jusqu’aux genoux.')} » Trois pleines Lunes avaient déjà coûté neuf brebis à M. Fabre. La quatrième a pris un homme.</p>
+    <p>Notre gravure montre le savant dans son cabinet, l’été dernier, parmi ses souvenirs de chasse.</p>
+    <figure class="collee">${ART.cabinet('gravure', id => `data-ind="${id}"${id === 'piege_mur' ? ' tabindex="0" role="button" aria-label="Objet au mur"' : ''}`)}</figure>
+    ${ed('« Il ne disait plus bonjour » : la voisine parlait du docteur. Personne ne lui a demandé de qui il s’agissait. Sur la gravure, la peau est au mur, le piège aussi, et la dame a été coupée. Il reste sa main, et la loupe.')}` },
+  { id: 'almanach', n: '8', groupe: 'Boîte 13', titre: 'Almanach', cls: 'pap-almanach', dispo: () => true, html: () => { const c = '<td class="cx">×</td>', v = '<td class="cx"></td>', l = (d, x) => `<tr>${x ? c : v}<td>${d}</td></tr>`; return `
+    <h3 style="font-size:25px;text-align:center">Phases de la lune</h3><p style="text-align:center;font-style:italic">Deux feuilles, 1892 et 1893. ${i('croix', 'Des croix au crayon.')}</p>
+    <div class="deux"><table class="alma"><tr><th></th><th>1892, pleine lune</th></tr>${l('14 janvier')}${l('12 février')}${l('13 mars')}${l('12 avril')}${l('11 mai')}${l('10 juin')}${l('10 juillet')}${l('8 août')}${l('6 septembre')}${l('6 octobre', 1)}${l('4 novembre')}${l('4 décembre')}</table>
+    <table class="alma"><tr><th></th><th>1893, pleine lune</th></tr>${l('2 janvier', 1)}${l('1er février')}${l('2 mars')}${l('1er avril')}${l('30 avril')}${l('30 mai')}${l('29 juin')}${l(m('d28', '28 juillet'), 1)}${l('27 août')}${l('25 septembre')}${l('25 octobre')}${l(m('d23', '23 novembre'), 1)}${l('23 décembre')}</table></div>
+    ${ed('Ces dates sont les vraies pleines Lunes de 1892 et 1893. La croix du 23 novembre est du même crayon que les autres : le docteur l’avait tracée d’avance.')}`; } },
+  { id: 'coffret', groupe: 'Boîte 13', titre: 'Coffret de fer', objet: 'coffret', dispo: () => true },
+  { id: 'enveloppe', groupe: 'Boîte 13', titre: 'Enveloppe', objet: 'enveloppe', dispo: s => s.lecture > 4 || (s.lecture === 4 && MOTEUR.ficheOK(4, s)) },
+  { id: 'veto', n: '4', groupe: 'Coffret', titre: 'Rapport du vétérinaire', cls: 'pap-veto', filig: vieux('1889'), dispo: s => s.coffret, html: () => `
+    <p>Malecombe, le 29 juillet 1893.</p>
+    <p>Sept brebis mortes chez Fabre, la nuit de la pleine lune. Gorges ouvertes d’un seul trait, toutes de gauche à droite, bords nets. Une ${m('lame', 'lame courbe')}, serpette ou couteau de vigneron. Rien n’a été mangé. ${i('droitier', 'J’ai vu des loups en tuer plus qu’ils n’en mangent. Je n’en ai jamais vu de droitier.')}</p>
+    <p>Empreintes de pattes, larges, mais deux par deux, jamais par quatre. À côté, tous les deux pas, ${i('baton', 'un petit trou rond, comme d’un bâton ferré')}.</p>
+    <p>Remis au docteur Masquelier, qui m’a prié de n’en rien dire pour n’affoler personne. Je quitte le canton lundi.</p><p class="sign">J. Tissot, vétérinaire</p>
+    ${ed('Un original : « lune » y est un mot comme les autres.')}` },
+  { id: 'facture', n: '5', groupe: 'Coffret', titre: 'Facture', cls: 'pap-facture', filig: vieux('1889', '56%'), dispo: s => s.coffret, verso: `<div class="miroir ind" data-ind="client" style="right:54px;top:118px;font:28px/1.200 var(--cursive);color:#40204a">Dr Masquelier,<br>Malecombe</div>`, html: () => `
+    <h3 style="font-size:27px;text-align:center;border-bottom:1px solid #8a5b62;padding-bottom:10px">Maison Perrachon, naturaliste<br><small style="font-size:16px;font-style:italic">Montures en tous genres. Lyon, rue de la Barre</small></h3>
+    <p>Lyon, le 12 septembre 1892.<br>Doit : <span class="gratte">nom gratté au canif</span></p>
+    <p style="margin-top:3.400em">Une ${m('peau', 'peau de loup')} des Carpates, tête montée, doublure de toile. ${i('agrafes', 'Huit agrafes sur le devant, à la demande du client.')}<br>Gants assortis, et deux pattes à lacer sous la semelle.</p>
+    <p>${i('livraison', 'À livrer avant le 6 octobre.')}</p><p class="sign">85 francs, payés comptant.</p>
+    ${ed('Le nom a été gratté par le docteur lui-même. L’encre avait traversé.')}` },
+  { id: 'croquis', n: '6', groupe: 'Coffret', titre: 'Croquis des lieux', cls: 'pap-croquis', large: true, filig: vieux('1891', '30%'), dispo: s => s.coffret, html: () => `
+    <p style="font:17px/1.500 var(--cursive);color:#2f3f73">Le cabinet, 24 novembre au matin. ${i('petitelune', 'Nuit de clair de lune.')} Brunet</p>
+    <div class="pile" id="pile"><div class="dessous">${ART.cabinet('gravure', () => '')}</div><div class="dessus">${ART.cabinet('croquis', id => `data-ind="${id}"`)}</div></div>
+    <p style="text-align:center"><button class="btn sombre" id="calque">Poser le croquis sur la gravure</button></p>
+    <p style="font:17px/1.500 var(--cursive);color:#2f3f73">La classe. Trois chaises, trois bols, des lettres de carton, un étui à ${m('ciseaux', 'ciseaux')}, vide.</p>${ART.classe(id => `data-ind="${id}"`)}
+    ${ed('Trois bols, trois chaises, et un étui vide. Le brigadier avait tout dessiné. Il n’a pas su qu’il l’avait vu.')}` },
+  { id: 'academie', n: '9', groupe: 'Coffret', titre: 'Lettre de l’Académie', cls: 'pap-aca', filig: vieux('1891'), dispo: s => s.coffret, html: () => `
+    <h3 style="font:400 24px/1.250 var(--livre);text-align:center;letter-spacing:.04em">Académie des sciences et des lettres de Lyon</h3><p>Le 19 juillet 1893</p><p>Monsieur et cher confrère,</p>
+    <p>La commission s’est beaucoup divertie à Malecombe. Votre sujet compte, écrit et récite La Fontaine. Il savait parler avant de se perdre dans les bois ; cela lui est revenu. C’est un jeune homme charmant ; ce n’est plus un cas. On nous dit même qu’il ne hurle plus à la lune.</p>
+    <p>Un loup qui dit bonjour n’intéresse pas ${m('academie', 'l’Académie')}. ${i('faitnouveau', 'Sauf fait nouveau avant le 25 novembre')}, votre subvention prendra fin, et le fauteuil qu’on vous promettait ira à un autre.</p><p class="sign">Le secrétaire perpétuel</p>
+    ${ed('Neuf jours plus tard, à la pleine Lune du 28 juillet : sept brebis d’un coup.')}` },
+  { id: 'blanche', n: '7', groupe: 'Coffret', titre: 'Feuille blanche', cls: 'pap-blanc', filig: vieux('1891', '34%'), dispo: s => s.coffret, verso: `<div class="miroir ind" data-ind="pointdepeau" style="left:60px;bottom:44px;font:23px/1.300 var(--moi);color:#3b3b3b">Vu. Point de peau trouvée. À classer.</div>`, html: () => S.frottis ? `<div class="revele pap-adele-t">${lettreAdele()}</div>` : `<p class="blanc-note">Une feuille blanche. Trois bords nets, le quatrième déchiré le long du pli : c’est la moitié d’une feuille double.${S.lecture >= 5 ? ' Le papier n’est pas lisse.' : ''}</p>` },
+  { id: 'trouee', groupe: 'Coffret', titre: 'Feuille trouée', cls: 'pap-trouee', dispo: s => s.lecture >= 6, html: () => `<div class="maquette">${svgGrille(560, 470, TROUS_FIXES.map(([x, y, a, b]) => [x * 560 / 690, y - 60, a, b]))}</div><p>Une feuille percée de huit petites fenêtres. Ce n’est pas l’ouvrage des vers : les bords sont nets, coupés aux ciseaux. Elle n’a la taille d’aucune pièce de la boîte.</p>` }
+];
+
+const LETTRE_ADELE = ['Monsieur le juge,', 'Ne cherchez pas la bête. Il n’y en a jamais eu.', 'Le loup qui est entré dans ma classe cette nuit portait des bottes et tenait une serpette. C’était la pleine lune, j’y voyais clair. Je découpais des lettres. Je l’ai frappé une fois, avec ce que j’avais en main. J’ai frappé un loup. Quand la peau s’est ouverte, c’est un homme qui est tombé.', 'Celui que vous appelez le sujet s’appelle Paul. Il n’a rien fait. Il a mis ce loup sur ses épaules, il a sauté, il a hurlé, pour qu’on coure après lui et pas après moi. Il avait mis deux ans à devenir un homme.', 'Laissez-le tranquille. C’est moi. Je signe.', 'Adèle Rivan, institutrice'];
+function lettreAdele() {
+  const h = LETTRE_ADELE.map((p, k) => { let t = p; if (k === 2) t = t.replace('C’était la pleine lune, j’y voyais clair.', i('luneadele', 'C’était la pleine lune, j’y voyais clair.')).replace('J’ai frappé un loup.', i('frappe', 'J’ai frappé un loup.')); if (k === 5) t = t.replace('Adèle Rivan', m('adele', 'Adèle Rivan')); return `<p class="${k === 5 ? 'sign' : ''}">${t}</p>`; }).join('');
+  const actif = S.lecture >= 6 && S.grille && !S.elvire, B = [...'ADELERIVAN'].map((c, k) => c + k);
+  const carre = k => S.elvire ? `<span class="car plein">${'ELVIREADAN'[k]}</span>` : actif && UI.let2[k] ? `<button class="car plein" data-ote="let2:${k}">${UI.let2[k][0]}</button>` : '<span class="car"></span>';
+  const dix = Array.from({ length: 10 }, (_, k) => (k === 6 ? '<span class="esp"></span>' : '') + carre(k)).join('');
+  return h + `<div class="carres">${actif ? dix : i('carres', dix)}</div>${actif ? `<div class="rang noms">${B.filter(l => !UI.let2.includes(l)).map(l => `<button class="let" data-met="let2:${l}">${l[0]}</button>`).join('')}</div>` : ''}${ed('« J’ai frappé un loup », écrit-elle. « Je n’ai jamais frappé », écrira-t-il. C’est la seule pièce que Paul a retirée. Il nous en a laissé le creux.')}`;
+}
+
+const TEXTES = {
+  coffret: 'Un coffret de fer, un cadenas à huit lettres. Quelqu’un l’a refermé sur ce mot-là.',
+  coffretTot: 'Un coffret de fer, un cadenas à huit lettres. Quelqu’un l’a refermé sur ce mot-là, qui n’est pas le bon. M. Rougo a perdu l’autre. La fiche d’abord.',
+  enveloppe: '« Neuf lettres. Ils en ont fait un nom. J’en ai fait un autre. »',
+  nom1: 'C’est le nom qu’ils ont fait. Il en a fait un autre.', nom2: 'Les mêmes neuf lettres.',
+  loupe: { 1: 'La loupe de ma grand-mère. Je l’ai toujours connue ainsi, avec son vieux manche et sa vieille réparation.', 6: 'Je la pose enfin sur la table, au lieu de regarder au travers. Des tours de laiton. Je les compte du doigt.' },
+  tiroir: { 1: 'Le tiroir du bureau. Une serrure, pas de clé. C’est écrit dans sa lettre. Je n’insiste pas.', 7: 'La boîte est lue. Il reste le tiroir.', 8: 'Le tiroir est resté ouvert. La lettre de Paul y est encore, on peut la relire.' },
+  derniere: 'Et s’il faut un jour écrire ce que je suis, qu’on écrive :'
+};
+
+/* ── indices cachés : le commentaire change avec la lecture ── */
+const INDICES = {
+  boite: { t: 'Il boitait un peu', c: { 1: 'L’âge, sans doute.', 4: 'Très droit, et il boitait. J’ai lu ces deux choses cette nuit, sous une autre plume.', 5: 'La cheville. Une couronne de points blancs, par temps de neige.' } },
+  malune: { t: 'Ma majuscule', c: { 1: 'Une habitude à moi. À l’école, on me comptait la faute.', 4: 'Moi aussi, j’écris Lune avec une majuscule. J’aime mieux ne pas y penser maintenant.', 6: 'Ma grand-mère disait : laisse-la. On met une majuscule aux gens. Paul l’avait apprise à Adèle, Elvire me l’a apprise.' } },
+  chat: { t: 'Une fois l’an, en novembre', c: { 1: 'Un chat de passage, donc.', 5: 'Toujours en novembre. Je n’y avais jamais pris garde.', 6: 'La Lune de novembre. Celle du 23.' } },
+  tiroir: { t: 'La clé perdue', c: { 1: 'Il perdait beaucoup de choses, pour un archiviste.', 5: 'Le mot du cadenas, la clé du tiroir, la ligne 7. Cet homme n’a jamais rien perdu de sa vie.' } },
+  nomlune: { t: 'La Lune de la lettre', c: { 1: 'Il aimait la regarder, on dirait.', 4: 'Une lettre tapée à la machine, et la même majuscule.' } },
+  initiales: { t: 'A. R.', c: { 1: 'Deux initiales gravées. Ma grand-mère s’appelait Elvire Adan. Elle disait l’avoir eue d’occasion.', 5: 'A. R. Je n’ose pas encore l’écrire.', 6: 'Adèle Rivan.' } },
+  etat: { t: '« Dans l’état où je les laisse »', c: { 1: 'Formule d’archiviste.', 4: 'Il n’a pas écrit « où je les ai trouvées ».' } },
+  ligne7: { t: 'La ligne 7', c: { 1: 'Un oubli.', 4: 'Un copiste n’oublie pas une ligne.', 5: 'Il ne l’a pas oubliée. Il l’a laissée vide pour qu’on la voie.' } },
+  devise: { t: 'Six conseils minuscules', outil: 'loupe', c: { 1: 'Lis, relis, retourne, éclaire, cherche ce qui manque, regarde ta main. La devise du service, peut-être.', 4: 'Un mode d’emploi, dans l’ordre.', 6: 'Regarde ta main. J’y tenais la loupe.' } },
+  numeros: { t: 'Les numéros bleus', c: { 1: 'Le texte est à l’encre violette, les numéros à l’encre bleue. Quelqu’un a rangé après coup.', 2: 'Numérotés après coup, et à l’envers.', 4: 'Le bleu du bordereau. C’est M. Rougo qui a numéroté.' } },
+  tache: { t: 'La tache', c: { 1: 'De l’encre bleue. Large au feuillet 1, minuscule au feuillet 8 : elle a traversé la pile.', 2: 'Bleue, comme les numéros. La pile était déjà retournée quand l’encrier est tombé.', 5: 'Le soir où il a mis sa vie à l’envers, sa main a tremblé.' } },
+  coupe: { t: 'Le haut des feuillets', c: { 1: 'Coupé aux ciseaux, bien droit. Un défaut du papier, peut-être.', 2: 'Coupé là où l’on écrit la date. Les dates auraient tout dit.', 5: 'Il a coupé les dates. Il n’a pas pu couper les saisons.' } },
+  lettrine: { t: 'La grande lettre rouge', c: { 1: 'D’une autre main que le texte. Un modèle, peut-être.', 2: 'Une par feuillet. La main de Mademoiselle.', 3: 'Huit feuillets, un mot. Elle a mis près de deux ans à l’écrire.' } },
+  verrou: { t: 'Pas de verrou', c: { 1: 'Elle a refusé de l’enfermer. On sait la suite.', 3: 'Ce n’est pas de lui qu’elle avait peur.', 6: 'Chez nous non plus, on ne fermait pas.' } },
+  motfini: { t: '« Le mot est fini »', c: { 1: 'Quel mot ?', 2: 'Huit feuillets, huit lettres rouges.', 3: 'INNOCENT. Il ne l’a pas vu, elle le lui a dit.' } },
+  agneau: { t: '« Votre loup est un agneau »', c: { 1: 'Un bon mot. Le docteur ne l’a pas goûté.', 3: 'Un loup devenu agneau ne vaut plus rien. Et il y a un masque dans ce nom : Masquelier.' } },
+  innocent: { t: '« L’innocent »', c: { 1: 'L’innocent du village : le simple, l’idiot.', 3: 'Elle a pris leur mot, et elle l’a remis à l’endroit.' } },
+  petitloup: { t: '« Mon petit loup »', c: { 1: 'Drôle de nom à donner, dans ce village.', 6: 'Ma grand-mère m’appelait ainsi. Je croyais que toutes les grands-mères le disaient.' } },
+  acrostiche: { t: 'À la ligne, toujours à la ligne', c: { 1: 'L, U, I, L, E, L, O, U, P. Lui, le loup. Elle le savait donc.', 2: 'Lui, le loup. On ne cache pas une phrase à celui qui l’écrit. Alors à qui ?', 3: 'Lui : celui qui lisait tout, le soir.' } },
+  majuscule: { t: 'La majuscule aux gens', c: { 1: 'La Lune est quelqu’un, pour lui. C’est la fièvre qui vient.', 2: 'La Lune est quelqu’un, pour lui. Il a passé des années seul avec elle.', 4: 'Personne d’autre n’a cette habitude. Et pourtant.' } },
+  terre: { t: 'La terre sèche', c: { 1: 'Il était donc sorti.', 3: 'De la terre sèche, quand il neige depuis trois jours. On la lui a apportée.' } },
+  poils: { t: 'Les poils gris', c: { 1: 'Les siens.', 3: 'Ceux d’une peau tannée. Le docteur avait l’air content : il venait de trouver ce qu’il avait posé.' } },
+  tours: { t: 'Sept tours', c: { 1: 'On réparait tout, en ce temps-là.', 6: 'J’ai compté les miens.' } },
+  niche: { t: 'CHIEN, NICHE', c: { 1: 'Un jeu d’enfant.', 5: 'LOUP GAROU, PAUL ROUGO. Il avait retenu la leçon.', 6: 'Elle s’en est servie aussi.' } },
+  noirci: { t: 'Le nom noirci', outil: 'lampe', c: { 1: 'Quatre lettres : PAUL. Il avait un nom, et quelqu’un l’a caché.', 4: 'Quatre lettres : PAUL. C’est lui-même qui les a noircies.' } },
+  oeil: { t: 'L’œil jaune', c: { 1: 'Il se voit changer.', 2: 'Son propre œil, grossi par le verre, près d’une lampe. Il n’avait jamais vu de loupe.' } },
+  rouge: { t: 'Les corrections rouges', c: { 1: 'Il fait de plus en plus de fautes. Quelqu’un corrige derrière lui.', 2: 'De moins en moins, une fois la pile retournée. Un élève apprend.' } },
+  dommage: { t: '« Dommage »', c: { 1: 'Le docteur le plaint.', 2: 'Le garçon apprend à parler, et le docteur trouve cela dommage.' } },
+  bol: { t: 'Le bol à la fenêtre', c: { 1: 'Chez nous aussi. Une coutume de montagne, sans doute.', 5: 'Il boit, il lave le bol. Je relis cette ligne plusieurs fois.', 6: 'Je croyais à une coutume. Ils avaient rendez-vous.' } },
+  dicton: { t: '« On retourne la feuille »', c: { 1: 'On dit cela partout.', 2: 'J’aurais dû l’écouter plus tôt.', 6: 'On ne dit cela nulle part. C’était une phrase à elle.' } },
+  batons: { t: 'Les traits', c: { 1: 'Des griffures, rang par rang.', 2: 'Des bâtons. On commence tous par là.' } },
+  fin: { t: 'LAI, MOR, FIN', c: { 1: 'Laid, mort, fin. Ses derniers mots.', 2: 'Lait, mord, faim. Ses premiers mots.' } },
+  vieuxpapier: { t: 'Un filigrane ancien', outil: 'lampe', c: { 1: 'La marque d’un papetier, d’avant l’affaire. Rien à redire.', 4: 'Papier d’époque. Ce qui était sous clé est vrai. Le cahier aussi.' } },
+  bottes: { t: 'En chemise, mais en bottes', c: { 1: 'Surpris au moment d’aller dormir.', 3: 'On ne va pas dormir en bottes. Et par ce gel, il lui manque un manteau.', 5: 'On lui a pris la peau et les gants. Les pattes, il ne les avait pas lacées : d’une pièce à l’autre, on ne laisse pas d’empreintes.' } },
+  plaie: { t: 'Une plaie seule', c: { 1: 'Un croc.', 3: 'Un seul croc ? Un loup en a quatre.', 5: 'La pointe d’une paire de ciseaux.' } },
+  serpette: { t: 'La serpette', c: { 1: 'Il a voulu se défendre.', 3: 'Une lame courbe. C’est le docteur qui l’avait apportée.', 5: 'Après les brebis, il lui fallait quelqu’un. Il n’a pas eu le temps.' } },
+  manches: { t: 'Des poils aux manches', c: { 1: 'La lutte a été rude.', 3: 'Aux manches et au col. Une peau s’enfile comme un manteau.' } },
+  interieur: { t: 'Ouverte de l’intérieur', c: { 1: 'Il savait encore ouvrir une fenêtre.', 5: 'Paul par la fenêtre, avec tous les hommes derrière lui. Elle par la porte.' } },
+  retourne: { t: 'La bête se retourne', c: { 1: 'Elle les narguait.', 3: 'Quelle bête ? Le docteur était mort.', 5: 'Il les attendait. Il fallait qu’ils le suivent.' } },
+  trois: { t: 'Trois personnes', c: { 1: 'Trois. J’en compte deux. Le brigadier avait mal dormi.', 4: 'Trois. J’en compte deux. Le copiste n’a pas corrigé.', 5: 'Trois. Il a caché le nom et laissé le compte.' } },
+  scelles: { t: 'Par égard pour le défunt', c: { 1: 'Un homme de respect, ce brigadier.', 3: 'Il avait la preuve sous la main. Par politesse, il ne l’a pas lue.' } },
+  filigrane: { t: 'Le moulin de 1927', outil: 'lampe', min: 4, tot: 'La marque du papetier. Je verrai cela plus tard : la fiche en cours d’abord.', mot: 'a1927', c: { 4: 'Un moulin, une date : 1927. Le même sous le procès-verbal, l’article et le bordereau.', 5: 'Il aurait pu trouver du vieux papier. Il a pris celui de l’année, exprès.' } },
+  hivers: { t: '« Voilà deux hivers »', c: { 1: 'Deux hivers, pour faire d’un homme une bête.', 2: 'Deux hivers. Assez pour faire un homme.' } },
+  voisine: { t: 'La voisine', c: { 1: 'Le malheureux changeait à vue d’œil.', 3: '« Il. » Elle parlait du docteur. L’autre disait bonjour, le cahier l’écrit.' } },
+  peau_mur: { t: 'La peau au mur', c: { 1: 'Un chasseur, ce docteur.', 3: 'Doublée de toile, avec huit agrafes. On ne l’a pas achetée pour le mur.' } },
+  piege_mur: { t: 'Le piège au mur', mot: 'piege', motMin: 2, c: { 1: 'Un piège à loup. Le docteur chassait.', 2: 'Un piège à loup, des dents de fer en couronne. C’est lui qui a mordu.' } },
+  etiquette: { t: 'L’étiquette du piège', outil: 'loupe', c: { 1: '« Aulnes, déc. 1891. » Une bonne prise, il faut croire.', 2: 'La prise de décembre 1891. Il en garde une couronne de points blancs à la cheville.' } },
+  canne_gravure: { t: 'La canne du docteur', mot: 'canne', c: { 1: 'Le docteur marche avec une canne.', 3: 'Un petit trou rond, tous les deux pas.' } },
+  main_loupe: { t: 'Une main au bord du cadre', c: { 1: 'Une main de femme. Le reste n’y est pas. Le cadre non plus, de ce côté.', 5: 'On a coupé la dame aux ciseaux. On a oublié sa main.', 6: 'C’est sa main. Et c’est ma loupe.' } },
+  flacon_gravure: { t: 'Le flacon', c: { 1: 'La touffe de poils, gardée comme une relique.', 3: 'Il gardait la preuve de son propre mensonge.' } },
+  croix: { t: 'Quatre croix', c: { 1: 'Quatre nuits de malheur : trois pour les brebis, une pour lui.', 3: 'Le même crayon pour les quatre. Un mort ne fait pas de croix : la dernière était tracée d’avance.' } },
+  droitier: { t: 'Un loup droitier', c: { 3: 'La serpette était dans la main droite du docteur.' } },
+  baton: { t: 'Le petit trou rond', c: { 3: 'Une canne ferrée. Le loup boitait.' } },
+  client: { t: 'Le client, au verso', outil: 'lampe', c: { 3: 'L’encre a traversé. À l’envers, dans la lumière : Dr Masquelier, Malecombe.' } },
+  agrafes: { t: 'Huit agrafes', c: { 3: 'On n’agrafe pas un trophée. On agrafe un manteau.' } },
+  livraison: { t: 'Avant le 6 octobre', c: { 3: 'La première croix de l’almanach. La première brebis.' } },
+  faitnouveau: { t: 'Un fait nouveau', c: { 3: 'Avant le 25 novembre. Il est mort le 23. Il y travaillait.' } },
+  petitelune: { t: 'Le clair de lune du brigadier', c: { 3: 'Il a noté le temps qu’il faisait.', 4: 'De sa vraie main, « lune » est un mot comme un autre.' } },
+  clous_nus: { t: 'Deux clous nus', c: { 3: 'La forme pâle a quatre pattes. La peau n’est plus là le 24 au matin.', 5: 'Paul l’avait sur le dos.' } },
+  flacon_croquis: { t: 'Le flacon, encore', c: { 3: 'Le brigadier l’a dessiné sans l’ouvrir.' } },
+  trois_bols: { t: 'Trois bols', c: { 3: 'On vivait à trois, dans cette maison.', 5: 'Il a retiré le nom. Il a laissé le bol.' } },
+  lettres_coupees: { t: 'Une lettre à moitié coupée', c: { 3: 'On découpait. On s’est arrêté au milieu d’un N.', 5: 'Elle avait les ciseaux en main quand la porte s’est ouverte.' } },
+  pointdepeau: { t: 'Au dos : « Point de peau »', outil: 'lampe', c: { 3: 'Une note au crayon, au dos d’une feuille blanche. On classe une feuille blanche, maintenant ?', 5: 'Le juge a cherché la peau et ne l’a pas trouvée. Il a cru qu’elle mentait. Paul avait emporté la preuve.' } },
+  luneadele: { t: 'La lune d’Adèle', c: { 5: 'Sans majuscule. Cette lettre-là n’a pas été recopiée.', 6: 'Adèle n’avait pas encore pris la majuscule de Paul. Elle l’a gardée ensuite toute sa vie.' } },
+  frappe: { t: '« J’ai frappé un loup »', c: { 5: 'Et c’est un homme qu’on a enterré.' } },
+  carres: { t: 'Dix petits carrés', c: { 5: 'Six carrés, puis quatre. Ils ne sont pas d’elle : on n’envoie pas cela à un juge. Quelqu’un les a tracés après, à la pointe, sans encre.', 6: 'Six, puis quatre. Un prénom et un nom.' } }
+};
+
+/* ── les fiches ── */
+const FICHES = {
+  1: { corps: ['Tout a commencé par une {a} à la cheville. De feuillet en feuillet, l’auteur du cahier perd ses {b}. Dans la nuit du {c}, nuit de pleine Lune, il tue le {d} et s’enfuit vers le {e}.'], phrase: 'un {f} est devenu {g}.', trous: {
+    a: { k: 'chose', ok: ['morsure'], ou: 'au feuillet 1', presque: { cicatrice: 'Une cicatrice, c’est ce qui reste. Et avant ?', dents: 'Des dents, oui. Et ce qu’elles font ?' } }, b: { k: 'chose', ok: ['mots'], ou: 'aux feuillets 3 et 6' },
+    c: { k: 'quand', ok: ['d23'], ou: 'dans l’almanach', presque: { d24: 'Le 24, c’est le matin du procès-verbal. La nuit d’avant.' } }, d: { k: 'qui', ok: ['docteur'], ou: 'dans le procès-verbal' }, e: { k: 'ou', ok: ['aulnes'], ou: 'dans le procès-verbal' },
+    f: { k: 'etat', ok: ['homme'], ou: 'au feuillet 1' }, g: { k: 'etat', ok: ['loupgarou'], ou: 'dans l’article' } } },
+  2: { corps: ['Ce cahier est celui d’un enfant perdu, pris dans un {a}. De feuillet en feuillet, il trouve ses {b}, parce que {c} les lui donne.'], phrase: 'un {d} est devenu {e}.', trous: {
+    a: { k: 'chose', ok: ['piege'], ou: 'au mur, sur la gravure', presque: { dents: 'Des dents de fer, oui. Cela porte un nom. Il y en a un au mur du docteur, sur la gravure.', morsure: 'La morsure de quoi ?' } }, b: { k: 'chose', ok: ['mots'], ou: 'aux feuillets 3 et 6' }, c: { k: 'qui', ok: ['mademoiselle'], ou: 'au feuillet 1' },
+    d: { k: 'etat', ok: ['loupgarou'], ou: 'dans l’article' }, e: { k: 'etat', ok: ['homme'], ou: 'au feuillet 1', presque: { agneau: 'C’est le mot de ces messieurs, pour rire. Mademoiselle en a un plus juste, au feuillet 1.' } } } },
+  3: { corps: ['Ce qui a tué les brebis, c’est une {a}. Celui qui la tenait marchait avec une {b}, sous une {c}. Son sujet devenait un homme. Il lui fallait encore une bête, pour {d}.'], phrase: 'le {e} est devenu {f}.', trous: {
+    a: { k: 'chose', ok: ['lame'], ou: 'dans le rapport du vétérinaire', presque: { ciseaux: 'Le vétérinaire parle d’une lame courbe.', morsure: 'Le vétérinaire n’en a vu aucune.' } }, b: { k: 'chose', ok: ['canne'], ou: 'au feuillet 6' }, c: { k: 'chose', ok: ['peau'], ou: 'dans la facture' }, d: { k: 'qui', ok: ['academie'], ou: 'dans la lettre de l’Académie' },
+    e: { k: 'qui', ok: ['docteur'], ou: 'dans le procès-verbal' }, f: { k: 'etat', ok: ['loupgarou'], ou: 'dans l’article' } },
+    preuve: s => s.indices.includes('client') ? '' : 'Je le crois. Je ne l’ai pas lu. Il me faut le nom du client, sur la facture : ce qu’on gratte devant se lit derrière, avec la lampe. Un clic dessus, et c’est noté.' },
+  4: { corps: ['Le procès-verbal porte l’année {a}. Son papier est de {b}. Un mot y prend une majuscule que les pièces du coffret ne lui donnent pas : {c}. Un seul homme s’en explique : {d}. C’est donc lui qui a recopié, et il signe {e}.'], phrase: 'un {f} est devenu {g}.', trous: {
+    a: { k: 'quand', ok: ['a1893'], ou: 'dans le procès-verbal', presque: { d24: 'L’année.' } }, b: { k: 'quand', ok: ['a1927'], ou: 'dans l’épaisseur du procès-verbal, avec la lampe' }, c: { k: 'chose', ok: ['lune'], ou: 'dans le procès-verbal' }, d: { k: 'qui', ok: ['auteur', 'sujet'], ou: 'dans le bordereau', presque: { rougo: 'Je le crois aussi. Mais qui, dans la boîte, dit pourquoi il met cette majuscule ? Voir le feuillet 3.' } }, e: { k: 'qui', ok: ['rougo'], ou: 'au bas du bordereau' },
+    f: { k: 'etat', ok: ['loupgarou'], ou: 'dans l’article', presque: { homme: 'Un homme, oui. Et l’article, comment l’appelait-il ?' } }, g: { k: 'etat', ok: ['archiviste'], ou: 'au bas du bordereau' } } },
+  5: { corps: ['Trois personnes vivaient là. Le dossier en tait une, que le cahier appelle Mademoiselle : {a}. Cette nuit-là, elle a frappé le loup avec ses {b}. Alors Paul a mis la {c} et il a sauté par la {d}, pour qu’on coure après lui.'], phrase: 'un {e} est devenu {f}.', trous: {
+    a: { k: 'qui', ok: ['adele'], ou: 'sur la feuille frottée', presque: { mademoiselle: 'Il me faut son nom.' } }, b: { k: 'chose', ok: ['ciseaux'], ou: 'sur le croquis des lieux', presque: { lame: 'La serpette était dans la main du docteur, sans trace de sang.' } }, c: { k: 'chose', ok: ['peau'], ou: 'dans la facture' }, d: { k: 'chose', ok: ['fenetre'], ou: 'dans le procès-verbal' },
+    e: { k: 'etat', ok: ['homme'], ou: 'au feuillet 1', presque: { agneau: 'Le premier mot. Relis ta première fiche.', innocent: 'Il l’était. Relis pourtant ta première fiche.' } }, f: { k: 'etat', ok: ['loupgarou'], ou: 'dans l’article', presque: { archiviste: 'Plus tard. Cette nuit-là, il a mis la peau.' } } } },
+  6: { corps: ['La {a} que je tiens, Paul l’a réparée : {b} de laiton. Avec les mêmes lettres, Adèle Rivan s’est appelée {c}. À la Lune de novembre, un {d} attendait quelqu’un à la fenêtre.'], phrase: '{e} est devenu<ins class="ajout" title="La formule imprimée n’avait pas prévu le féminin. J’ajoute la lettre.">e</ins> {f}.', trous: {
+    a: { k: 'chose', ok: ['loupe'], ou: 'sur le bureau : ma loupe' }, b: { k: 'chose', ok: ['sept'], ou: 'sur le manche de ma loupe' }, c: { k: 'qui', ok: ['elvire'], ou: 'dans les dix carrés, sous la signature d’Adèle', presque: { grandmere: 'Son nom.' } }, d: { k: 'chose', ok: ['bol'], ou: 'dans ma note d’arrivée' },
+    e: { k: 'qui', ok: ['mademoiselle', 'adele'], ou: 'au feuillet 1' }, f: { k: 'qui', ok: ['grandmere', 'elvire'], ou: 'dans ma note d’arrivée' } } }
+};
+
+/* ── lecture 2 : passages que l'on oppose, puis ordre des feuillets ── */
+const PAIRES = [[['repare', 'fendu'], 'On ne répare pas une loupe avant de l’avoir cassée.'], [['deuxieme', 'premiere'], 'La deuxième brebis vient avant la première.'], [['deuxieme', 'sept'], 'Sept brebis au feuillet 2, et la deuxième au feuillet 4. On ne compte pas dans ce sens.'], [['cicatrice', 'saigne'], 'Une cicatrice blanche ne se remet pas à saigner.'], [['neige', 'fonte'], 'La neige a fondu avant de tomber.'], [['pommes', 'fleur'], 'Les pommes tombent, puis l’arbre fleurit. Les saisons reculent.'], [['neige', 'fleur'], 'Le pommier fleurit au feuillet 3, il neige au feuillet 4. Les saisons reculent.'], [['sept', 'premiere'], 'Sept brebis au feuillet 2. Au feuillet 5, une seule, et tout le monde s’étonne. On ne compte pas dans ce sens.'], [['mlle', 'dame'], 'Il sait son nom, puis il ne dit plus que « la dame ». On oublie un mot, pas celui-là.']];
+const CONTRADICTIONS = [
+  { avant: 5, apres: 4, t: 'Dans cet ordre, la loupe est réparée (feuillet 4) avant d’être cassée (feuillet 5).' },
+  { avant: 4, apres: 3, t: 'La neige ne peut pas fondre (feuillet 3) avant de tomber (feuillet 4).' },
+  { avant: 8, apres: 7, t: 'On fait des traits (feuillet 8) avant de faire des mots (feuillet 7).' },
+  { avant: 6, apres: 5, t: 'Au feuillet 6 il dit « la dame », au feuillet 5 « Mademoiselle ». Il a appris le mot entre les deux.' },
+  { avant: 7, apres: 6, t: 'Au feuillet 7, des mots seuls. Au feuillet 6, des phrases. Et la plaie ne saigne plus.' },
+  { avant: 3, apres: 2, t: 'Le pommier est en fleur au feuillet 3. Au feuillet 2, on rentre déjà les foins.' },
+  { avant: 2, apres: 1, t: 'Les foins (feuillet 2) viennent avant les dernières pommes (feuillet 1).' }];
+
+/* ── où l'on en est ── */
+const BUTS = {
+  fiche1: '<b>Que s’est-il passé à Malecombe ?</b> Lire les pièces, noter les mots soulignés, remplir la fiche.',
+  accroc: '<b>Deux passages du cahier ne vont pas ensemble.</b> Ouvrir le cahier et toucher les deux phrases qui se contredisent.',
+  tri: '<b>Dans quel ordre cette histoire est-elle arrivée ?</b> Les feuillets ne sont pas reliés : on peut les déplacer.',
+  fiche2: '<b>La pile est dans le bon ordre.</b> Relire le cahier dans ce sens, puis refaire la fiche.',
+  coffret: '<b>Mais alors, qui tuait les brebis ?</b> Il reste un coffret fermé. Huit lettres. Et huit feuillets, enfin dans l’ordre.',
+  fiche3: '<b>Mais alors, qui tuait les brebis ?</b> Lire ce qui était sous clé, et passer la lampe derrière le papier.',
+  fiche4: s => s.mots.includes('a1927') ? '<b>Qui écrit en 1927 un procès-verbal de 1893 ?</b> Comparer les papiers et les habitudes : un mot, toujours le même.' : '<b>Ce procès-verbal est-il bien de 1893 ?</b> Regarder le papier à la lampe, puis comparer les papiers et les habitudes.',
+  lettres: '<b>Qui est P. Rougo ?</b> Neuf lettres de carton, dans l’enveloppe collée au dos du bordereau.',
+  frottis: '<b>Qu’y avait-il à la ligne 7 ?</b> Le crayon gras de M. Rougo est usé de côté. Il ne s’en servait pas pour écrire.',
+  fiche5: '<b>Qu’y avait-il à la ligne 7 ?</b> La lettre ne dit pas tout. Le reste est déjà dans les autres pièces.',
+  grille: '<b>Pourquoi me confier cela, à moi ?</b> Une feuille trouée ne dit rien toute seule. Il lui faut une autre lettre dessous.',
+  elvire: '<b>Pourquoi me confier cela, à moi ?</b> Sous la signature d’Adèle Rivan, Paul a tracé dix carrés vides. Les noms aussi se défont et se refont.',
+  fiche6: '<b>Pourquoi me confier cela, à moi ?</b> Il reste deux choses que je n’ai pas lues : ma loupe, et ma propre note.',
+  tiroir: '<b>La boîte est lue.</b> Il reste le tiroir.', phrase: '<b>La boîte est lue.</b> Il reste une phrase à finir.', fini: 'La boîte 13 est classée. Les notes violettes expliquent le double sens de chaque pièce.'
+};
+/* pièces à rouvrir au début de chaque lecture (point jaune) et pièce ouverte d'office */
+const RELIRE = { 2: ['cahier', 'article'], 3: ['coffret', 'pv', 'article', 'almanach'], 4: ['pv', 'article', 'bordereau', 'cahier'], 5: ['blanche', 'pv', 'croquis', 'bordereau'], 6: ['nomination', 'maloupe', 'arrivee', 'blanche'], 7: ['letiroir'] };
+const SUITE = { 1: { piece: 'cahier', feuillet: 4 }, 2: { piece: 'coffret' }, 3: { piece: 'pv' }, 4: { piece: 'blanche' }, 5: { piece: 'trouee' }, 6: { piece: 'letiroir' } };
+
+/* ── retournements ── */
+const T = (t, c = '') => ({ t, c });
+const JONC = (a, b) => ({ h: `<span class="jonc"><span class="a">${a}</span> <span class="b">${b}</span></span>` });
+const TEMPS = {
+  1: [['Un homme est devenu loup-garou.', T('La fiche est faite. Il est onze heures. Je pourrais rentrer.', 'petit')],
+    ['Je tape la pile sur la table pour aligner les bords.', 'Quelque chose cloche.'],
+    [T('Deux feuillets du cahier disent deux choses qui ne peuvent pas être vraies dans cet ordre.', 'petit'), T('Ma grand-mère disait : quand on ne comprend pas, on relit.', 'main')]],
+  tri: [['J’ai compris. Ce n’est pas un feuillet qu’il faut déplacer. C’est la pile qu’il faut retourner.'],
+    [JONC('lai. mor. fin.', 'Nuit. pas dormi. pié mal.'), JONC('la dame tien ma main. la dame dit', '« Nomme. »'), JONC('Ce soir il me manque un mot. Je crois que c’est', 'Oublier.')],
+    [JONC('Mademoiselle les prend dans les siennes et elle dit :', '« Ce n’est pas toi. »'), JONC('ce qu’il faut faire quand on a peur de soi.', '« Écris »…'), JONC('Il m’a rendu la feuille et il a dit :', '« Ni homme ni bête. »'), JONC('Je ne sais pas par où commencer.', 'Tout a commencé par une morsure.')],
+    ['C’est le même cahier.', 'Je n’ai pas changé une virgule.']],
+  2: [['Un loup-garou est devenu homme.', T('Des griffures ? Des bâtons : la première page d’un élève.', 'petit')],
+    ['Alors je n’ai plus de coupable.', T('Il reste trois nuits, neuf brebis et un mort. Quelqu’un a fait cela.', 'petit')],
+    [T('Et quelqu’un a retourné ce cahier.', '')]],
+  coffret: [['INNOCENT', T('Elle l’avait écrit en rouge, une lettre par feuillet. M. Rougo l’avait lu, lui. Il en a fait une serrure.', 'petit')],
+    [T('Dans le coffret, les papiers du docteur, le croquis du brigadier, une feuille blanche, et une odeur de tabac froid.', 'petit'), T('La Lune est passée derrière le toit. J’allume la lampe.', 'petit')]],
+  3: [['Le docteur est devenu loup-garou.', T('Une peau de Lyon, huit agrafes, une canne. Son monstre apprenait à dire bonjour, alors il a mis le masque lui-même.', 'petit')],
+    ['Mais le loup est mort dans la classe, et on l’a trouvé sans sa peau.', T('Pourtant huit hommes ont vu un loup sauter par la fenêtre.', 'petit'), T('Il y en avait donc deux.', '')],
+    [T('La lampe est restée allumée derrière le procès-verbal du 24 novembre 1893.', 'petit'), 'Dans l’épaisseur du papier, il y a une date.', T('Ce n’est pas la bonne.', 'petit')]],
+  avantNom: [['Un loup-garou est devenu archiviste.', T('L’écriture du brigadier est imitée. Sa manière d’écrire « lune », non.', 'petit')], [T('Le bordereau est plus épais qu’une feuille. Une enveloppe est collée au dos.', 'petit'), T('Neuf lettres de carton, découpées aux ciseaux il y a longtemps.', 'petit')]],
+  4: [[T('LOUP GAROU', ''), T('PAUL ROUGO', ''), T('Avec CHIEN elle fait NICHE. On n’ajoute rien, on n’enlève rien.', 'main')],
+    ['Mon prédécesseur est le loup-garou de Malecombe.', T('Un vieil homme très droit, qui boitait un peu. J’avais pensé : l’âge.', 'petit')],
+    ['Il a passé quarante-sept ans à côté de son propre dossier.', T('Et il l’a truqué. Contre lui-même.', '')],
+    [T('Sur le bureau, son crayon gras est usé de côté. Lui qui n’écrivait qu’à l’encre.', 'petit')]],
+  5: [['Un homme est devenu loup-garou.', T('Je relis ma première fiche. C’est la même phrase, mot pour mot.', 'petit')],
+    ['La première disait un malheur. Celle-ci dit un choix.', T('Il avait mis deux ans à devenir un homme. Il a mis la peau pour qu’on le poursuive, lui, et qu’on ne la cherche pas, elle.', 'petit')],
+    [T('Pourquoi me confier cela, à moi ?', ''), T('Je repense à l’entretien. Il ne m’a posé qu’une question. J’avais sorti ma loupe pour lire la page qu’il me tendait. Il a voulu savoir d’où me venait cette loupe. De ma grand-mère, ai-je dit. Il l’a gardée un moment dans sa main, tourné vers la fenêtre. Puis il a dit que la place était à moi.', 'petit')],
+    [T('Je repose la feuille d’Adèle. J’en sens deux. L’autre était collée dessous, percée de huit petites fenêtres.', 'petit')]],
+  grille: [[T('la loupe que vous tenez était à elle', 'main')], [T('Je regarde ma main.', '')]],
+  elvire: [[T('ADÈLE RIVAN', ''), T('ELVIRE ADAN', ''), T('Elle dit que les noms aussi se défont et se refont.', 'main')], ['C’est le nom de ma grand-mère.']],
+  6: [['Mademoiselle est devenue ma grand-mère.', T('Sept tours de laiton : c’était écrit au feuillet 4, et je les avais dans la main.', 'petit')],
+    [T('Une fois l’an, à la Lune de novembre, le bol était vide. Et propre.', 'petit'), 'Un chat ne lave pas son bol.']]
+};
+
+/* ── ce que disait ma grand-mère : trois dictons par étape, du plus vague au plus net ── */
+const DICTONS = {
+  fiche1: ['On lit d’abord ce qui est écrit. Le reste attendra.', 'Un gendarme écrit le matin ce qui s’est passé la nuit. La nuit d’avant le 24, l’almanach la connaît.', 'Tout est dans quatre papiers : le cahier, le procès-verbal, l’article et l’almanach. La morsure est au premier feuillet, les mots au sixième.'],
+  accroc: ['Chaque chose en son temps.', 'On ne raccommode pas ce qui n’est pas encore déchiré.', 'Suis la loupe de la demoiselle. Au feuillet 4 on la répare, au feuillet 5 on la casse. Touche ces deux phrases.'],
+  tri: ['Quand on ne comprend pas, on relit. Quand on ne comprend toujours pas, on retourne la feuille.', 'On fait des bâtons avant de faire des phrases.', 'Commence par le dernier feuillet, finis par le premier : 8, 7, 6. Le reste suivra tout seul.'],
+  fiche2: ['Qui apprend ne perd pas.', 'Des dents de fer, cela ne pousse pas dans une gueule. Regarde ce que le docteur accroche à ses murs.', 'Le piège est sur la gravure, au mur, à droite de la pendule. Et la dernière phrase, c’est la première, retournée.'],
+  coffret: ['La première lettre se fait grande, pour que l’œil la trouve.', 'Huit feuillets, huit lettres. « Elle dit que le mot est fini. »', 'Lis les lettres rouges à la suite, maintenant que la pile est dans le bon sens : I, N, N, O…'],
+  fiche3: ['L’habit ne fait pas le loup.', 'Un loup n’a pas besoin de canne. Et ce qu’on gratte devant se lit derrière.', 'Mets la lampe derrière la facture, en haut, à côté du nom gratté. Puis lis ce que l’Académie exige avant le 25 novembre.'],
+  fiche4: ['Le papier a son âge, quoi qu’on écrive dessus.', 'On met une majuscule aux gens.', 'Passe la lampe au milieu du procès-verbal. Touche ensuite le mot Lune, puis regarde qui signe le bordereau, tout en bas.'],
+  lettres: ['Avec les mêmes lettres, on change de maison.', 'Un prénom de quatre lettres dort sous le trait noir du feuillet 4. Mets la lampe derrière.', 'Il signe P. Rougo. Pose ROUGO en second. Il reste quatre lettres pour le prénom.'],
+  frottis: ['Ce qui manque laisse une place.', 'Qui appuie fort écrit deux fois.', 'Prends le crayon gras et frotte la feuille blanche, sans dessiner, partout.'],
+  fiche5: ['Une main occupée ne lâche pas ce qu’elle tient.', 'Un étui vide, c’est que l’outil est sorti.', 'Elle découpait des lettres : regarde l’étui, sur le croquis. La peau est dans la facture, la fenêtre dans le procès-verbal.'],
+  grille: ['On cherche ses lunettes avec ses lunettes sur le nez.', 'Un papier troué n’a rien à dire tout seul. Il lui faut une lettre qui te soit adressée.', 'Ouvre ta lettre de nomination, prends la feuille trouée, et fais-la glisser jusqu’à ce que les bords des deux feuilles coïncident.'],
+  elvire: ['Les noms aussi se défont et se refont.', 'Six lettres, puis quatre. Les quatre dernières, tu les portes.', 'Dans Adèle Rivan, retire Adan. Il reste le prénom qui est dans ta note.'],
+  fiche6: ['On voit mieux ce qu’on pose que ce qu’on tient.', 'Compte les tours de laiton, un par un, sur le manche de ta loupe.', 'Le bol est dans ta note d’arrivée, et la vieille dame aussi. La demoiselle du cahier, c’est elle.'],
+  tiroir: ['Une porte fermée, on essaie toujours la poignée.', 'Tire.', 'Le tiroir est dans la liste, à gauche, sous la loupe.'],
+  phrase: ['La lettre est restée dans le tiroir. Le mot aussi.']
+};
+
+/* ── dernière lettre et fins ── */
+const LETTRE_PAUL = [
+  ['Vous avez lu la boîte à l’endroit, à l’envers, au travers, et même là où il n’y a rien. Elle vous a bien appris.', 'Je n’ai rien inventé. J’ai retourné, recopié, retiré. Retourné mon cahier, pour qu’on y voie un homme devenir une bête. Recopié les deux pièces où elle était nommée. Là où il aurait fallu mentir, je me suis tu, et j’ai laissé le compte. Retiré sa lettre, où elle s’accusait pour me sauver.'],
+  ['Le juge ne l’avait pas crue. Elle parlait d’une peau, et l’on n’avait pas trouvé de peau. C’était moi qui l’avais. Elle a dû attendre qu’on vienne la prendre. Personne n’est venu. Alors elle a défait son nom, et elle l’a refait.', 'En 1927, un monsieur de Lyon a voulu faire un livre. La loi ne pouvait plus rien contre elle depuis longtemps. Un livre, si. Il cherchait un loup-garou, je lui ai donné le mien. Il est reparti content. J’avais pris du papier de l’année, et je n’ai rien détruit. Un archiviste ne détruit rien. Les deux originaux et sa lettre sont au fond de ce tiroir.'],
+  ['Sept brebis n’avaient pas suffi à ces messieurs de Lyon. Avant le 25, il fallait un mort, et que ce soit moi qu’on accuse. Elle veillait seule dans la classe.', 'Elle écrit que j’avais mis deux ans à devenir un homme. C’est juste. Il m’a fallu une minute pour redevenir un loup. Je n’ai pas eu à réfléchir.', 'On m’avait tiré dessus. J’étais mort, et cela la laissait tranquille.'],
+  ['Je l’ai retrouvée en 1911, dans les feuilles du recensement. Elvire Adan. J’ai compté les lettres, je les connaissais toutes. Elle avait un nom neuf et un fils de dix ans. Je ne me suis pas montré.', 'Mais c’était la Lune de novembre, et il y avait un bol à la fenêtre. J’ai bu. J’ai lavé le bol. La dame m’avait montré.', 'Je suis revenu chaque année. La porte n’était jamais fermée. Je n’ai jamais frappé.'],
+  ['Le lait était tiède. Elle savait l’heure.', 'En 1944 il n’y a plus eu de bol.'],
+  ['J’avais lu votre nom sur la candidature. Il y a d’autres Adan. Et puis vous avez sorti cette loupe de votre poche, et j’ai compté sept tours.', 'Il reste une phrase à finir, au dernier feuillet. Ce soir-là on a crié en bas, et je n’ai pas eu le temps. Mettez le mot qui manque, à l’encre.', 'Paul']
+];
+const BOL_FIN = ['J’ai posé un bol de lait au bord de la fenêtre. Au matin, il était encore plein.', 'Nous n’avons jamais eu de chat.'];
+const CHOIX_FIN = [
+  { id: 'homme', t: 'un homme', ombre: 'homme', e: ['La fiche est courte, et personne ne rira. En partant, je ne tourne pas la clé : un homme n’a pas besoin de verrou.'] },
+  { id: 'loupgarou', t: 'un loup-garou', ombre: 'loup', e: ['C’est le mot qu’on lui jetait. Une nuit il l’a ramassé, et il s’en est servi pour sauver quelqu’un. Dans le dictionnaire, au crayon, j’ajoute un septième sens : celui qui court devant, pour que les autres aient le temps.'] },
+  { id: 'petitloup', t: 'mon petit loup', ombre: 'loup', e: ['Ma grand-mère m’appelait ainsi, les soirs de pleine Lune, en posant le bol. J’ai cru longtemps qu’elle ne parlait qu’à moi.'] },
+  { id: 'innocent', t: 'innocent', ombre: 'homme', e: ['Ma grand-mère l’avait écrit avant tout le monde, en rouge, une lettre par feuillet. Lundi, sa lettre à elle retournera chez le juge, cinquante-neuf ans après.'] },
+  { id: 'paul', t: 'Paul', ombre: 'homme', e: ['C’est le nom qu’elle lui avait donné. Il l’avait noirci pour qu’on n’aille pas le chercher au bas du bordereau. J’efface ce que je peux du trait noir. Dessous, l’encre violette n’a pas bougé.'] },
+  { id: 'rien', t: '', ombre: 'homme', e: ['Je n’écris rien. La phrase reste ouverte, comme la porte.'] }
+];
+const EPILOGUE_AUTRE = ['Je relis à la loupe, comme elle faisait par-dessus son épaule. Je cherche une faute. Je n’en trouve pas.'];
+
+/* ───────────── Son (synthétisé, discret, coupable d'un clic) ───────────── */
+const SON = (() => {
+  let ctx = null, out = null, fx = null, dest = null, amb = null, actif = true, bruit = null;
+  function init(C) {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    try { ctx = C || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    out = ctx.createGain(); out.gain.value = actif ? .8 : 0;
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 5;
+    out.connect(lim); lim.connect(ctx.destination); fx = ctx.createGain(); fx.gain.value = 2.6; fx.connect(out); dest = out;
+    const n = ctx.sampleRate * 2; bruit = ctx.createBuffer(1, n, ctx.sampleRate); const d = bruit.getChannelData(0); let s = 7;
+    for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
+  }
+  function souffle(t, dur, f, q, vol, type = 'bandpass', att = .01, f2 = f) {
+    const b = ctx.createBufferSource(); b.buffer = bruit; b.loop = true;
+    const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    b.connect(fl); fl.connect(g); g.connect(dest); b.start(t, (t * 7.3) % 1.5); b.stop(t + dur + .05);
+  }
+  function note(t, f, dur, vol, type = 'sine', att = .008) {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .05);
+  }
+  const corde = (t, f, v, d = 3.2) => { note(t, f, d, v, 'triangle', .004); note(t, f * 2.003, d * .55, v * .28, 'sine', .004); note(t, f * 3.01, d * .3, v * .1, 'sine', .003); souffle(t, .03, 2400, 1, v * .16); };
+  const N = { page: t => { souffle(t, .16, 2600, .7, .13, 'bandpass', .03, 1200); souffle(t + .1, .22, 1500, .8, .1, 'bandpass', .05, 3200); },
+    mot: t => { souffle(t, .07, 3400, 1.2, .1); souffle(t + .07, .09, 2700, 1.4, .08); },
+    indice: t => { souffle(t, .1, 3000, 1.2, .08); corde(t + .05, 587.33, .07, 1.6); },
+    lampe: t => { souffle(t, .025, 1800, 2, .3); note(t, 190, .06, .12, 'square'); note(t + .03, 100, .5, .03, 'sine', .1); },
+    outil: t => { souffle(t, .05, 900, 2, .18); note(t, 240, .07, .07, 'triangle'); },
+    crayon: t => souffle(t, .12, 3800, .8, .035, 'bandpass', .02, 3000),
+    faux: t => { note(t, 155.56, .5, .1, 'triangle'); note(t + .09, 146.83, .7, .09, 'triangle'); },
+    molette: t => { souffle(t, .02, 2600, 3, .2); note(t, 520, .03, .04, 'square'); },
+    ouvre: t => { souffle(t, .05, 1200, 2, .35); note(t, 110, .3, .2, 'triangle'); souffle(t + .12, .7, 380, 1.5, .12, 'bandpass', .15, 700); },
+    tampon: t => { note(t, 82, .22, .42, 'sine'); souffle(t, .09, 420, .8, .4, 'lowpass'); souffle(t + .32, .12, 1900, 1, .06); },
+    tourne: t => { [0, .11, .2, .28, .35, .41, .46, .5].forEach((d, i) => souffle(t + d, .15, 1500 + i * 220, .8, .09, 'bandpass', .03, 2800)); } };
+  /* thèmes des retournements : même motif de cinq notes, joué à l'endroit puis à l'envers */
+  const MOTIF = [293.66, 349.23, 440, 415.3, 329.63];
+  function theme(n) {
+    if (!ctx || !actif) return; const t = ctx.currentTime + .15;
+    const s = n % 2 ? MOTIF : [...MOTIF].reverse();
+    s.forEach((f, i) => corde(t + i * .62, f, .15, 3.6));
+    corde(t, n >= 5 ? 146.83 : 110, .13, 5); corde(t + 1.86, n >= 5 ? 220 : 116.54, .11, 5);
+    if (n >= 5) { corde(t + 3.1, 293.66, .13, 5); corde(t + 3.1, 369.99, .1, 5); }
+  }
+  function ambiance() { // vent au carreau et pendule lointaine
+    if (!ctx || amb) return; const g = ctx.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(1, ctx.currentTime + 4); g.connect(out);
+    const b = ctx.createBufferSource(); b.buffer = bruit; b.loop = true; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 320; f.Q.value = .8;
+    const v = ctx.createGain(); v.gain.value = .055; const l = ctx.createOscillator(); l.frequency.value = .07; const lg = ctx.createGain(); lg.gain.value = .03; l.connect(lg); lg.connect(v.gain);
+    const l2 = ctx.createOscillator(); l2.frequency.value = .043; const lg2 = ctx.createGain(); lg2.gain.value = 130; l2.connect(lg2); lg2.connect(f.frequency);
+    b.connect(f); f.connect(v); v.connect(g); b.start(); l.start(); l2.start();
+    amb = { g, tic: setInterval(() => { if (actif && !document.hidden && ctx.state === 'running') souffle(ctx.currentTime + .02, .018, amb.k = amb.k === 2100 ? 1700 : 2100, 6, .1); }, 1000), k: 2100 };
+  }
+  return { init, ambiance, theme, joue: n => { if (ctx && actif && N[n]) { dest = fx; N[n](ctx.currentTime + .005); dest = out; } },
+    regle: a => { actif = a; if (out) out.gain.setTargetAtTime(a ? .8 : 0, ctx.currentTime, .08); }, get actif() { return actif; }, _N: N, _theme: theme, get ctx() { return ctx; } };
+})();
+
+/* ───────────── Interface ───────────── */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const UI = { outil: null, onglet: 'fiche', trou: null, ficheVue: 1, vue: 'table', neufs: new Set(), let1: [], let2: [], paire: [], tours: 0, px: 0, py: 0, bloque: 0, frappe: 0 };
+const pluriel = (n, un, des) => n > 1 ? des : un;
+
+/* ── annonces ── */
+let annT = 0;
+const taire = () => $('#annonce').classList.remove('vu');
+function annonce(html, ms) { const a = $('#annonce'); a.innerHTML = html; a.classList.add('vu'); clearTimeout(annT); annT = setTimeout(() => a.classList.remove('vu'), ms || Math.max(2600, a.textContent.length * 62)); }
+
+/* ── barre du haut ── */
+const secret = n => n === 2 && S.lecture === 2 && !MOTEUR.tri();
+function rendreHaut() {
+  $('#phases').innerHTML = [1, 2, 3, 4, 5, 6].map(n => { const l = LECTURES[n], ouv = n <= S.lecture;
+    return `<li><button data-phase="${n}" class="${n === Math.min(S.lecture, 6) ? 'ici' : ''}" ${ouv ? '' : 'disabled'} title="${ouv ? 'Fiche ' + n + (secret(n) ? '' : ' : ' + l.nom) : 'Pas encore'}" aria-label="${ouv ? 'Lecture ' + n + (secret(n) ? '' : ', ' + l.nom) : 'Lecture ' + n + ', pas encore ouverte'}">${ART.lune(n / 6)}</button></li>`; }).join('');
+  const l = LECTURES[Math.min(S.lecture, 6)];
+  $('#ou').innerHTML = S.fin ? 'La boîte 13 est classée' : `${l.ordre} lecture${secret(S.lecture) ? '' : `<span class="lg"> : <b>${l.nom}</b></span>`}`;
+}
+
+/* ── boîte ── */
+function rendreBoite() {
+  const g = {}; MOTEUR.pieces().forEach(p => (g[p.groupe] ||= []).push(p));
+  $('#boite').innerHTML = Object.entries(g).map(([k, ps]) => `<h2>${k}</h2>` + ps.map(p => `<button class="p-item" data-piece="${p.id}" aria-current="${p.id === S.piece}"><span class="n">${p.n || ''}</span><span>${p.titre}</span>${S.vus.includes(p.id) ? '' : '<i class="pt"></i><span class="vh">à lire</span>'}</button>`).join('')).join('');
+  const reste = MOTEUR.pieces().some(p => !S.vus.includes(p.id));
+  $('#bas').innerHTML = [['boite', 'La boîte', reste], ['table', 'La pièce', false], ['carnet', 'Le carnet', false]].map(([v, t, p]) => `<button data-vue="${v}" aria-current="${UI.vue === v}">${t}${p ? '<i class="pt"></i>' : ''}</button>`).join('');
+  $('#jeu').dataset.vue = UI.vue;
+}
+
+/* ── outils ── */
+const ICO = {
+  loupe: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M12.700,12.700L18,18"/></svg>',
+  lampe: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500,14.500c0,-2 -3,-3 -3,-6.500a5.500,5.500 0 0 1 11,0c0,3.500 -3,4.500 -3,6.500zM8,17.500h4"/></svg>',
+  crayon: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"><path d="M3,17l1,-4L14,3l3,3L7,16zM12,5l3,3"/></svg>',
+  grille: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.600"><path d="M3,2.500h14v15H3z"/><path d="M6,6h4M12,10h3M6,14h3" stroke-width="2.400"/></svg>' };
+const NOMS_OUTILS = { loupe: 'La loupe', lampe: 'La lampe', crayon: 'Le crayon gras', grille: 'La feuille trouée' };
+function rendreOutils() {
+  const p = PIECES.find(x => x.id === S.piece), objet = p && p.objet;
+  $('#outils').innerHTML = objet ? '' : MOTEUR.outils().map(o => `<button class="outil" data-outil="${o}" aria-pressed="${UI.outil === o}">${ICO[o]}${NOMS_OUTILS[o]}</button>`).join('');
+  document.body.classList.remove('o-loupe', 'o-lampe', 'o-crayon', 'o-grille'); if (UI.outil && !objet) document.body.classList.add('o-' + UI.outil);
+}
+function choisirOutil(o) { UI.outil = UI.outil === o ? null : o; SON.joue(o === 'lampe' ? 'lampe' : 'outil'); rendreOutils(); poserOutil(); }
+
+/* ── la pièce sur la table ── */
+function ouvrir(id, opts = {}) {
+  const p = PIECES.find(x => x.id === id); if (!p || !p.dispo(S)) return;
+  if (S.piece !== id || opts.force) { SON.joue(p.objet ? 'outil' : 'page'); taire(); }
+  S.piece = id; if (!S.vus.includes(id)) S.vus.push(id);
+  UI.vue = 'table'; rendrePiece(); rendreBoite(); rendreOutils(); poserOutil(); if (!opts.garde) $('#scene').scrollTop = 0; MOTEUR.sauve();
+}
+function rendrePiece() {
+  const p = PIECES.find(x => x.id === S.piece) || PIECES[0], c = $('#cadre'); c.classList.toggle('large', !!p.large);
+  if (p.objet) { c.innerHTML = OBJETS[p.objet](); return; }
+  if (p.id === 'cahier') { rendreCahier(); return; }
+  c.innerHTML = papier(p.id, p.cls, p.html(S), p); marquerPris();
+}
+function papier(id, cls, html, p = {}) {
+  return `<article class="papier ${cls}" data-id="${id}">${html}<div class="lueur"></div>${p.verso ? `<div class="verso">${p.verso}</div>` : ''}${p.filig ? `<div class="filig">${p.filig}</div>` : ''}</article>`;
+}
+function rendreCahier() {
+  const acc = MOTEUR.etape() === 'accroc', tri = S.lecture >= 2 && !acc, ok = MOTEUR.tri(), n = S.feuillet, i = S.ordre.indexOf(n), F = FEUILLETS[n];
+  const T = { 1: 40, 2: 34, 3: 29, 4: 24, 5: 19, 6: 14, 7: 9, 8: 5 };
+  const G = { 1: 'T', 2: 'N', 3: 'E', 4: 'C', 5: 'O', 6: 'N', 7: 'N', 8: 'I' };
+  $('#cadre').innerHTML = `<div id="bande" class="${tri && !ok ? 'tri' : ''}" role="group" aria-label="Les huit feuillets">${S.ordre.map(k => `<button class="vign" data-f="${k}" aria-current="${k === n}" aria-label="Feuillet ${k}${tri ? ', lettre ' + G[k] : ''}">${tri ? G[k] : ''}<span class="vn">${k}</span><span class="vt" style="width:${T[k] * .62}%;aspect-ratio:1;opacity:.8"></span></button>`).join('')}</div>
+    ${acc ? `<div class="paire" aria-live="polite">${[0, 1].map(j => `<span class="${UI.paire[j] ? 'plein' : ''}">${UI.paire[j] ? PASSAGES[UI.paire[j]] : j ? 'et celle qui la contredit' : 'Une phrase à toucher'}</span>`).join('')}</div>` : ''}
+    ${tri && !ok ? `<div class="b-tri"><button class="btn creux" data-dep="-1" ${i === 0 ? 'disabled' : ''} aria-label="Placer le feuillet ${n} plus tôt">← Plus tôt</button><button class="btn" id="liretri">Lire dans cet ordre</button><button class="btn creux" data-dep="1" ${i === 7 ? 'disabled' : ''} aria-label="Placer le feuillet ${n} plus tard">Plus tard →</button></div>` : ''}
+    ${papier('f' + n, 'pap-cahier f' + n, `<span class="num"><span class="ind" data-ind="numeros">${n}</span></span><span class="tache ind" data-ind="tache" style="width:${T[n] * 3.4}px;height:${T[n] * 3}px;right:${46 - T[n] * .5}px;bottom:${40 - T[n] * .4}px"></span>${F(S)}`, { filig: FILIG_CAHIER })}
+    <div class="pag"><button class="btn creux" data-tour="-1" ${i === 0 ? 'disabled' : ''}>Feuillet précédent</button><button class="btn creux" data-tour="1" ${i === 7 ? 'disabled' : ''}>Feuillet suivant</button></div>`;
+  marquerPris();
+}
+function marquerPris() {
+  $$('#cadre [data-mot]').forEach(e => e.classList.toggle('pris', S.mots.includes(e.dataset.mot)));
+  $$('#cadre [data-ind]').forEach(e => e.classList.toggle('pris', S.indices.includes(e.dataset.ind)));
+}
+function allerFeuillet(n, son = 'page') { if (S.feuillet !== n) taire(); S.feuillet = n; SON.joue(son); const st = $('#scene').scrollTop; rendreCahier(); poserOutil(); $('#scene').scrollTop = Math.min(st, 150); MOTEUR.sauve(); }
+
+/* clic dans une pièce */
+function clicPiece(e) {
+  let t = e.target; if (t.closest('.fw')) { const w = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('#cadre .papier [data-mot]')).find(Boolean); if (w && !S.mots.includes(w.dataset.mot)) t = w; }
+  const m = t.closest('[data-mot]'), d = t.closest('[data-ind]'); let fait = false;
+  if (t.closest('.gratte')) { annonce(UI.outil === 'lampe' ? 'Ici, le papier est usé. Mais il y a quelque chose d’écrit au dos, tout à côté.' : S.lecture >= 3 ? 'Gratté au canif. Personne ne gratte les deux côtés d’une feuille.' : 'Gratté au canif.', 4200); return; }
+  const pa = e.target.closest('[data-pass]'); if (pa) return passage(pa.dataset.pass);
+  if (d) {
+    const id = d.dataset.ind, I = INDICES[id];
+    if (I.min && S.lecture < I.min) { annonce(I.tot); return; }
+    if (I.mot && S.lecture >= (I.motMin || 1) && (!I.outil || UI.outil === I.outil) && MOTEUR.releve(I.mot)) { fait = true; SON.joue('mot'); UI.neufs.add(I.mot); if (S.indices.includes(id)) annonce(`Noté dans le carnet : « ${MOTS[I.mot].t} »`, 1900); }
+    if (I.outil && UI.outil !== I.outil && !S.indices.includes(id)) { if (!m) { annonce(I.outil === 'loupe' ? 'C’est trop petit pour l’œil nu.' : 'On devine quelque chose. Il faudrait une autre lumière.'); return; } }
+    else if (MOTEUR.indice(id)) { fait = true; SON.joue('indice'); UI.neufs.add(id); annonce(`<b>${titreInd(I)}</b> ${commentaire(id)}`); }
+    else if (!m) { annonce(`<b>${titreInd(I)}</b> ${commentaire(id)}`); return; }
+  }
+  if (m) { const id = m.dataset.mot; if (MOTEUR.releve(id)) { UI.neufs.add(id); if (!fait) { SON.joue('mot'); annonce(`Noté dans le carnet : « ${MOTS[id].t} »`, 1900); } fait = true; } else if (!fait) annonce(`« ${MOTS[id].t} » est déjà dans le carnet.`, 1500); }
+  if (fait) { marquerPris(); marquerLoupe(); if (S.lecture < 7 && MOTEUR.etape() === 'fiche' + S.lecture && Object.keys(FICHES[S.lecture].trous).every(k => FICHES[S.lecture].trous[k].ok.includes(MOTEUR.fiche(S.lecture).v[k])) && FICHES[S.lecture].preuve) { const r = MOTEUR.verifie(S.lecture); if (r.ok) setTimeout(() => classer(S.lecture), 1500); } rendreCarnet(); MOTEUR.sauve(); return; }
+  if (!m && !d) { const pap = e.target.closest('.papier'); if (pap && !UI.outil) { const r = pap.getBoundingClientRect(), pt = el('<i class="pointe"></i>'); pt.style.left = e.clientX - r.left + 'px'; pt.style.top = e.clientY - r.top + 'px'; pap.append(pt); setTimeout(() => pt.remove(), 700); } }
+}
+/* le commentaire d'un indice est celui de la lecture la plus avancée déjà ouverte */
+const enigme = () => ['accroc', 'tri', 'coffret', 'frottis', 'grille', 'elvire'].includes(MOTEUR.etape());
+function commentaires(id) { const c = INDICES[id].c, ks = Object.keys(c).map(Number).sort((a, b) => a - b), max = S.fin ? 7 : S.lecture - (enigme() ? 1 : 0), vus = ks.filter(k => k <= max); return (vus.length ? vus : ks.filter(k => k <= S.lecture).slice(0, 1)).map(k => [k, c[k]]); }
+const titreInd = I => I.t + (/\.$/.test(I.t) ? '' : '.');
+function commentaire(id) { const c = commentaires(id); return c.length ? c[c.length - 1][1] : ''; }
+
+/* ── outils posés sur la pièce ── */
+const Z = 2.4;
+const PASSAGES = { repare: '« J’ai réparé la loupe »', fendu: '« Le manche s’est fendu »', deuxieme: '« Une brebis encore. La deuxième »', premiere: '« On a trouvé une brebis ouverte »', sept: '« Sept brebis mortes »', cicatrice: '« Une cicatrice »', saigne: '« Il saigne encore »', neige: '« Il neige depuis trois jours »', fonte: '« La neige a fondu »', pommes: '« Les dernières pommes sont tombées »', fleur: '« Le pommier en fleur »', mlle: '« dit Mademoiselle »', dame: '« La dame montre »' };
+function poserOutil() {
+  const P0 = $('#cadre .papier'), F0 = $('#frottis'); if (P0 && !P0.offsetWidth) return; if (UI.outil === 'crayon' && F0 && F0._w === P0.offsetWidth) return;
+  $('#loupe')?.remove(); $('#grille')?.remove(); $('#frottis')?.remove(); clearTimeout(UI.tVerso); UI.tVerso = 0;
+  const pap = $('#cadre .papier'); $$('.noir.transp').forEach(n => n.classList.remove('transp'));
+  if (!pap) return; pap.style.touchAction = ['loupe', 'lampe'].includes(UI.outil) ? 'none' : ''; $$('.miroir[data-ind],.fw[data-ind=filigrane]', pap).forEach(n => { if (UI.outil === 'lampe') { n.tabIndex = 0; n.setAttribute('role', 'button'); n.onfocus = () => { if (!n.matches(':focus-visible')) return; const r = pap.getBoundingClientRect(), q = n.getBoundingClientRect(); bougerOutil(q.left + q.width / 2 - r.left, q.top + q.height / 2 - r.top); }; } else n.removeAttribute('tabindex'); });
+  if (UI.outil === 'loupe') {
+    const l = el('<div id="loupe"><div class="verre"><div class="ech"></div><div class="reflet"></div></div></div>'); l.append(el(ART.loupe()));
+    $('#cadre').append(l); copieLoupe(); bougerOutil(pap.offsetWidth * .62, Math.min(230, pap.offsetHeight * .4));
+  } else if (UI.outil === 'lampe') bougerOutil(pap.offsetWidth * .5, 220);
+  else if (UI.outil === 'crayon') poserCrayon(pap);
+  else if (UI.outil === 'grille') poserGrille(pap);
+}
+function copieLoupe() { const pap = $('#cadre .papier'), e = $('#loupe .ech'); if (!pap || !e) return; const c = pap.cloneNode(true); c.style.margin = 0; c.removeAttribute('data-id'); c.inert = true; $$('button', c).forEach(b => b.tabIndex = -1); e.replaceChildren(c); e.style.width = pap.offsetWidth + 'px'; e.setAttribute('aria-hidden', 'true'); }
+function marquerLoupe() { if (UI.outil === 'loupe') { copieLoupe(); bougerOutil(UI.px, UI.py); } }
+function bougerOutil(x, y) {
+  const pap = $('#cadre .papier'); if (!pap) return; UI.px = x; UI.py = y;
+  if (UI.outil === 'loupe') { const l = $('#loupe'); if (!l) return; l.style.transform = `translate(${x + pap.offsetLeft}px,${y + pap.offsetTop}px)`; $('.ech', l).style.transform = `translate(${105 - x * Z}px,${105 - y * Z}px) scale(${Z})`; }
+  if (UI.outil === 'lampe') { pap.style.setProperty('--lx', x + 'px'); pap.style.setProperty('--ly', y + 'px'); const r = pap.getBoundingClientRect(); $$('.noir', pap).forEach(n => { const q = n.getBoundingClientRect(); n.classList.toggle('transp', Math.hypot(q.left + q.width / 2 - r.left - x, q.top + q.height / 2 - r.top - y) < 130); }); }
+}
+/* crayon : on frotte, l'écriture en creux reste claire */
+function poserCrayon(pap) {
+  if (pap.dataset.id !== 'blanche') return; if (S.frottis) return;
+  const cv = el('<canvas id="frottis" aria-label="Feuille à frotter avec le crayon"></canvas>'), w = pap.offsetWidth, h = pap.offsetHeight; cv.width = w; cv.height = h; pap.append(cv);
+  const masque = document.createElement('canvas'); masque.width = w; masque.height = h; const mx = masque.getContext('2d');
+  const taille = Math.max(17, Math.min(26, w / 25)); mx.fillStyle = '#000'; mx.font = `italic ${taille}px ${getComputedStyle(document.documentElement).getPropertyValue('--adele') || 'serif'}`; let y = 56; const zones = [];
+  LETTRE_ADELE.forEach(par => { let l = ''; par.split(' ').forEach(m => { if (mx.measureText(l + m).width > w - 92) { mx.fillText(l, 46, y); zones.push(y); y += taille * 1.18; l = ''; } l += m + ' '; }); mx.fillText(l, 46, y); zones.push(y); y += taille * 1.62; });
+  if (y > h) { pap.style.minHeight = y + 30 + 'px'; $('#frottis').remove(); return poserCrayon(pap); }
+  const cx = cv.getContext('2d'), r = ART.alea(4242), GW = 26, GH = 30, vus = new Uint8Array(GW * GH); let n = 0, bas = y, son = 0, prec = null, fini = false;
+  const trace = (x, yy) => { cx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 90; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 34; cx.fillStyle = `rgba(52,54,66,${.1 + r() * .22})`; cx.fillRect(x + Math.cos(a) * d - 5, yy + Math.sin(a) * d * .8, 9 + r() * 8, 1.500); }
+    cx.globalCompositeOperation = 'destination-out'; cx.drawImage(masque, 0, 0);
+    for (let gx = 0; gx < GW; gx++) for (let gy = 0; gy < GH; gy++) { const k = gy * GW + gx; if (!vus[k] && Math.hypot((gx + .5) / GW * w - x, (gy + .5) / GH * bas - yy) < 38) { vus[k] = 1; n++; } }
+    if (!fini && n / (GW * GH) > .5 * Math.min(1, ($('#scene').clientHeight - 40) / bas)) { fini = true; setTimeout(finFrottis, 500); } };
+  const pos = e => { const q = cv.getBoundingClientRect(); return [(e.clientX - q.left) * w / q.width, (e.clientY - q.top) * h / q.height]; };
+  const aller = e => { const [x, yy] = pos(e); if (prec) { const d = Math.hypot(x - prec[0], yy - prec[1]), k = Math.max(1, Math.ceil(d / 14)); for (let i = 1; i <= k; i++) trace(prec[0] + (x - prec[0]) * i / k, prec[1] + (yy - prec[1]) * i / k); } else trace(x, yy); prec = [x, yy]; const t = performance.now(); if (t - son > 110) { son = t; SON.joue('crayon'); } };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); prec = null; aller(e); e.preventDefault(); };
+  cv.onpointermove = e => { if (e.buttons || e.pointerType === 'touch') aller(e); };
+  cv.tabIndex = 0; cv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finFrottis(); } }; cv.onpointerup = cv.onpointercancel = () => prec = null; cv._trace = trace; cv._w = w; cv._h = bas;
+}
+function finFrottis() { if (S.frottis) return; S.frottis = true; majIndices(); SON.joue('indice'); UI.outil = null; MOTEUR.sauve(); rendrePiece(); rendreOutils(); poserOutil(); $('#cadre .papier')?.classList.add('apres'); tout(); annonce('Une lettre monte dans le gris. Quelqu’un avait appuyé fort.', 4200); }
+/* feuille trouée */
+function trousGrille(pap) { const r = pap.getBoundingClientRect(); return $$('.cible', pap).map(c => { const q = c.getBoundingClientRect(); return [q.left - r.left - 5, q.top - r.top - 1, q.width + 10, q.height + 2]; }); }
+function svgGrille(w, h, trous) { return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path fill="#f3f0e4" fill-opacity=".965" stroke="#b9b195" fill-rule="evenodd" d="M0,0H${w - 34}L${w},34V${h}H0Z${trous.map(([x, y, a, b]) => `M${x},${y}h${a}v${b}h${-a}z`).join('')}"/></svg>`; }
+const TROUS_FIXES = [[210, 150, 40, 26], [380, 216, 66, 26], [120, 250, 50, 26], [300, 284, 58, 26], [90, 318, 70, 26], [260, 352, 60, 26], [430, 352, 26, 26], [180, 420, 56, 26]];
+function poserGrille(pap) {
+  const nom = pap.dataset.id === 'nomination', w = pap.offsetWidth, h = pap.offsetHeight, g = el('<div id="grille" tabindex="0" role="application" aria-label="Feuille trouée : glisse-la sur la lettre, ou déplace-la avec les flèches"></div>');
+  g.innerHTML = svgGrille(w, h, nom ? trousGrille(pap) : TROUS_FIXES.map(([x, y, a, b]) => [x * w / 690, y, a, b])); $('#cadre').append(g);
+  let x = nom && S.grille ? 0 : Math.min(120, w * .17), y = nom && S.grille ? 0 : 74; const mettre = () => g.style.transform = `translate(${x}px,${y}px)`; g.style.left = pap.offsetLeft + 'px'; g.style.top = pap.offsetTop + 'px'; mettre();
+  if (nom && S.grille) g.classList.add('juste');
+  const test = () => { if (nom && !g.classList.contains('juste') && Math.hypot(x, y) < 15) { x = y = 0; g.style.transition = 'transform .18s'; mettre(); g.classList.add('juste'); if (!S.grille) { S.grille = true; SON.joue('indice'); MOTEUR.sauve(); setTimeout(() => { theatre(TEMPS.grille, tout); }, 1500); } } };
+  let o = null; g.onpointerdown = e => { if (g.classList.contains('juste')) return; g.setPointerCapture(e.pointerId); g.style.transition = ''; o = [e.clientX - x, e.clientY - y]; e.preventDefault(); };
+  g.onpointermove = e => { if (!o) return; x = e.clientX - o[0]; y = e.clientY - o[1]; mettre(); }; g.onpointerup = g.onpointercancel = () => { if (o) { o = null; test(); } };
+  g.onkeydown = e => { const d = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key]; if (d && !g.classList.contains('juste')) { x += d[0]; y += d[1]; mettre(); test(); e.preventDefault(); } };
+}
+
+function compterTour() { if (S.lecture < 6 || S.mots.includes('sept')) return; UI.tours++; SON.joue('molette'); if (UI.tours >= 7) { MOTEUR.releve('sept'); MOTEUR.releve('loupe'); UI.neufs.add('sept'); SON.joue('indice'); MOTEUR.sauve(); annonce('Sept. Comme au feuillet 4.', 3600); rendreCarnet(); } rendrePiece(); $('#tour')?.focus({ preventScroll: true }); }
+
+/* ── objets : coffret, enveloppe, tiroir ── */
+const OBJETS = {
+  coffret() { return `<div class="coffret">${S.coffret ? '<p>Le coffret est ouvert. Ce qu’il contenait est rangé avec les autres pièces.</p>' : `<p>${S.lecture < 3 ? TEXTES.coffretTot : TEXTES.coffret}</p><div class="molettes" ${S.lecture < 3 ? 'inert' : ''} role="group" aria-label="Cadenas à huit lettres">${[...S.code].map((c, i) => `<div class="mol"><button data-mol="${i}" data-s="-1" aria-label="Lettre précédente, molette ${i + 1}">▲</button><output data-out="${i}" tabindex="0" aria-label="Molette ${i + 1} : ${c}">${c}</output><button data-mol="${i}" data-s="1" aria-label="Lettre suivante, molette ${i + 1}">▼</button></div>`).join('')}</div>${S.lecture < 3 ? '' : '<p class="clavier">Au clavier, il suffit de taper le mot.</p>'}`}</div>`; },
+  enveloppe() {
+    const A = [...'ROUGALOUP'].map((c, i) => c + i);
+    const jeu = (nom, lettres, pose, coupe, dits) => `<div class="rang">${Array.from({ length: lettres.length }, (_, i) => (coupe.includes(i) ? '<span class="esp"></span>' : '') + (pose[i] ? `<button class="let" data-ote="${nom}:${i}">${pose[i][0]}</button>` : '<span class="case"></span>')).join('')}</div><div class="rang">${lettres.filter(l => !pose.includes(l)).map(l => `<button class="let" data-met="${nom}:${l}">${l[0]}</button>`).join('')}</div>${dits}`;
+    const d1 = `${S.loupgarou ? `<p class="env-ok">LOUP GAROU. ${TEXTES.nom1}</p>` : ''}${S.paul ? `<p class="env-ok">PAUL ROUGO. ${TEXTES.nom2}</p>` : ''}`;
+    return `<div class="enveloppe"><p class="dit">${TEXTES.enveloppe}</p>${S.paul ? d1 : jeu('let1', A, UI.let1, [4], d1)}</div>`;
+  },
+  maloupe() { const six = S.lecture >= 6; return `<div class="etabli">${ART.loupe('grande', six ? UI.tours : -1)}<div><p>${TEXTES.loupe[six ? 6 : 1]}</p><p><button class="grave ind" data-ind="initiales">Deux lettres sont gravées sous la virole.</button></p>${six ? `<p class="compte">${S.mots.includes('sept') ? 'Sept.' : UI.tours ? ['', 'Un.', 'Deux.', 'Trois.', 'Quatre.', 'Cinq.', 'Six.'][UI.tours] : ''}</p>${S.mots.includes('sept') ? '' : '<p><button class="btn" id="tour">Toucher un tour de laiton</button></p>'}` : ''}</div></div>`; },
+  tiroir() { return `<div class="etabli tir"><button class="tiroir ${S.fin ? 'ouvert' : ''}" id="tirer" aria-label="${S.fin ? 'Relire la lettre de Paul' : 'Le tiroir du bureau'}"><i></i><b></b></button><p${S.fin ? ' style="margin-top:70px"' : ''}>${TEXTES.tiroir[S.fin ? 8 : S.lecture >= 7 ? 7 : 1]}</p>${S.edition ? ed('Rougo écrit qu’il en a perdu la clé. Il n’y avait qu’à tirer : c’est une question de confiance, pas de serrure.') : ''}</div>`; }
+};
+function molette(i, s) { if (S.coffret) return; const c = [...S.code]; c[i] = String.fromCharCode(65 + (c[i].charCodeAt(0) - 65 + s + 26) % 26); S.code = c.join(''); majMolettes(i); }
+function majMolettes(i) { SON.joue('molette'); const o = $(`[data-out="${i}"]`); if (o) { o.textContent = S.code[i]; o.setAttribute('aria-label', `Molette ${i + 1} : ${S.code[i]}`); }
+  MOTEUR.sauve(); if (S.code === 'INNOCENT' && !S.coffret) { UI.bloque = Date.now() + 700; setTimeout(() => { S.coffret = true; majIndices(); SON.joue('ouvre'); MOTEUR.sauve(); theatre(TEMPS.coffret, () => { tout(); rendrePiece(); }); }, 450); } }
+function lettre(nom, l) { const t = UI[nom]; if (t.includes(l)) return; let i = 0; while (t[i]) i++; t[i] = l; SON.joue('molette'); const n = nom === 'let1' ? 9 : 10; rendrePiece();
+  if (t.filter(Boolean).length === n) { const r = MOTEUR.lettres(t.map(x => x[0]).join('')); if (r === 'loupgarou' || r === 'paul' || r === 'elvire') { MOTEUR.sauve(); SON.joue('indice'); setTimeout(() => { UI[nom] = []; rendrePiece(); apresNom(r); }, 700); } else if (r === 'deja') annonce('Oui, c’est le nom qu’ils ont fait. Il en a fait un autre.'); else if (r === 'adele') annonce('C’est son nom. Il en faut un autre avec les mêmes lettres.'); else { SON.joue('faux'); annonce('Neuf lettres, mais aucun nom. Une lettre posée se retire d’un clic.'.replace('Neuf', n === 9 ? 'Neuf' : 'Dix')); } }
+  rendrePiece(); }
+function apresNom(r) {
+  if (r === 'loupgarou') annonce(S.paul ? 'Les deux noms y sont.' : 'Le nom qu’on lui criait. L’enveloppe en promet un second.', 4200);
+  if (r === 'paul') { if (MOTEUR.etape() === 'lettres') finLecture(4); else annonce('Paul Rougo. Mon prédécesseur. Les mêmes neuf lettres… Un hasard ?', 5200); }
+  if (r === 'elvire') { MOTEUR.releve('elvire'); theatre(TEMPS.elvire, tout); }
+  tout();
+}
+
+/* ── carnet ── */
+function rendreCarnet() {
+  const o = UI.onglet; $$('.onglets button').forEach(b => b.setAttribute('aria-selected', b.dataset.onglet === o));
+  $('#nbInd').textContent = S.indices.length || ''; if (o === 'indices') UI.maj = false; $('#maj').hidden = !UI.maj;
+  const f = $('#feuille'), st = f.scrollTop; f.innerHTML = o === 'fiche' ? vueFiche() : o === 'indices' ? vueIndices() : vueMot(); f.scrollTop = UI.dernier === o ? st : 0; UI.dernier = o; UI.neufs.clear();
+}
+function vueFiche() {
+  const n = UI.ficheVue, d = FICHES[n], F = MOTEUR.fiche(n), cour = n === S.lecture, et = MOTEUR.etape();
+  const but = (n === Math.min(S.lecture, 6)) ? `<p class="but">${typeof BUTS[et] === 'function' ? BUTS[et](S) : BUTS[et]}</p>` : '';
+  const visible = F.ok || !cour || et === 'fiche' + n;
+  if (!visible) return but + `<p class="rien">La fiche viendra ensuite. D’abord, la question ci-dessus.</p>` + motsNotes();
+  const trou = k => { const v = F.v[k]; return `<button class="blanc ${v ? '' : 'vide'} ${UI.trou === k && !F.ok ? 'actif' : ''} ${F.ok || (F.fixe || []).includes(k) ? 'ok' : ''}" data-trou="${k}" ${F.ok || (F.fixe || []).includes(k) ? 'disabled' : ''} aria-label="${v ? MOTS[v].t : 'blanc : ' + GENRES[d.trous[k].k]}">${v ? MOTS[v].t : GENRES[d.trous[k].k]}</button>`; };
+  const txt = s => s.replace(/\{(\w+)\}([.,;]?)/g, (_, k, p) => p ? `<span class="nb">${trou(k)}${p}</span>` : trou(k));
+  const r = F.ok ? null : UI.verdict?.[n];
+  return but + `<div class="fiche"><h3>${LECTURES[n].ordre} fiche : ${LECTURES[n].nom}</h3><div class="corps">${d.corps.map(p => `<p>${txt(p)}</p>`).join('')}<p class="phrase">En une phrase : ${txt(d.phrase)}</p></div>${F.ok ? '<span class="tampon">CLASSÉ</span>' : ''}</div>
+    <p class="verdict ${F.ok ? 'bon' : ''}" role="status">${F.ok ? 'Tout concorde.' : r ? r : ''}</p>${F.ok ? '' : motsNotes(UI.trou && d.trous[UI.trou] ? d.trous[UI.trou].k : null)}`;
+}
+function motsNotes(k) {
+  const ids = S.mots.filter(i => !k || MOTS[i].k === k);
+  const titre = k ? `Pour ce blanc (${GENRES[k]})` : S.mots.length ? 'Mots relevés' : '';
+  return `${titre ? `<h4 class="c-titre">${titre}</h4>` : ''}<div class="mots">${ids.map(i => k ? `<button class="m ${UI.neufs.has(i) ? 'neuf' : ''}" data-choix="${i}">${MOTS[i].t}</button>` : `<span class="m ${UI.neufs.has(i) ? 'neuf' : ''}">${MOTS[i].t}</span>`).join('')}</div>${k && !ids.length ? '<p class="rien">Aucun mot de ce genre dans le carnet pour l’instant. Il faut en relever un dans les pièces.</p>' : !S.mots.length ? '<p class="rien">Aucun mot relevé. Les mots utiles sont soulignés d’un trait fin dans les pièces : un clic les note ici.</p>' : ''}`;
+}
+function vueIndices() {
+  const t = Object.keys(INDICES).length, reste = t - S.indices.length;
+  return `<p class="but">${!S.indices.length ? 'Un détail paraît étrange ? Un clic dessus, et il vient ici. Rien ne signale ces détails ; il n’est pas nécessaire de les trouver tous.' : reste > 1 ? `Encore ${reste} détails dorment dans la boîte. Ils ne sont pas soulignés, et certains demandent un outil.` : reste ? 'Encore un détail dort dans la boîte. Il n’est pas souligné, et demande peut-être un outil.' : 'Plus rien ne dort dans cette boîte.'}</p>` +
+    [...S.indices].reverse().map(i => `<div class="ic"><h4>${INDICES[i].t}</h4>${commentaires(i).map(([k, c], j, a) => `<p class="${j < a.length - 1 ? 'vieux' : j ? 'l' : ''}">${c}</p>`).join('')}</div>`).join('');
+}
+function vueMot() {
+  const n = S.fin ? 6 : S.lecture - 1;
+  return `<p class="but">Le dictionnaire de M. Rougo est resté ouvert à cette page. Chaque lecture donne au mot un sens de plus.</p><p class="def"><b>LOUP</b>, n. m.</p>${[1, 2, 3, 4, 5, 6].map(i => i <= n ? `<p class="def"><b>${i}.</b> ${SENS[i]}</p>` : `<p class="def cachee"><b>${i}.</b> ……</p>`).join('')}
+    ${n ? `<h4 class="c-titre">Mes fiches, en une phrase</h4><ul class="phrases">${[1, 2, 3, 4, 5, 6].filter(i => i <= n).map(i => `<li>${phraseNette(i)}</li>`).join('')}</ul>` : ''}`;
+}
+function phraseNette(i) { const d = FICHES[i], F = MOTEUR.fiche(i); return d.phrase.replace(/\{(\w+)\}/g, (_, k) => MOTS[F.v[k] || d.trous[k].ok[0]].t); }
+function clicTrou(k) { UI.trou = UI.trou === k ? null : k; SON.joue('molette'); rendreCarnet(); }
+function choisirMot(id) {
+  const n = UI.ficheVue; if (n !== S.lecture || !UI.trou) return; const d = FICHES[n], r = MOTEUR.pose(n, UI.trou, id); if (!r) return;
+  (UI.verdict ||= {})[n] = r.msg || '';
+  const v = MOTEUR.fiche(n).v, ks = Object.keys(d.trous); UI.trou = ks.slice(ks.indexOf(UI.trou) + 1).concat(ks).find(k => !v[k]) || r.faux[0] || null;
+  if (r.ok) return classer(n);
+  SON.joue(r.complet ? 'faux' : 'mot'); rendreCarnet(); MOTEUR.sauve();
+}
+function classer(n) { SON.joue('tampon'); UI.trou = null; UI.onglet = 'fiche'; UI.ficheVue = n; UI.bloque = Date.now() + 2300; rendreCarnet(); MOTEUR.sauve(); setTimeout(() => finFiche(n), 2200); }
+function finFiche(n) { if (n === 4 && !S.paul) { theatre(TEMPS.avantNom, () => { tout(); ouvrir('enveloppe'); }); return; } finLecture(n); }
+function finLecture(n) {
+  if (S.lecture !== n) return; MOTEUR.avance(); S.scene = n; UI.maj = false; majIndices(); UI.ficheVue = Math.min(S.lecture, 6); UI.onglet = 'fiche'; UI.trou = null; UI.outil = null; MOTEUR.sauve();
+  jouerScene(n);
+}
+/* des commentaires nouveaux attendent dans le carnet */
+function majIndices() { if (!enigme() && S.indices.some(i => INDICES[i].c[S.lecture])) UI.maj = true; }
+function jouerScene(n) {
+  SON.theme(n); theatre(TEMPS[n], () => { S.scene = 0; if (SUITE[n]) ouvrir(SUITE[n].piece, { force: true }); if (SUITE[n]?.feuillet) allerFeuillet(SUITE[n].feuillet); tout(); });
+}
+function tout() { rendreHaut(); rendreBoite(); rendreOutils(); rendreCarnet(); }
+
+/* ── scènes en plein écran ── */
+function theatre(temps, fin) {
+  const v = $('#voile'); let i = -1, t0 = 0; UI.trou = null; $('#annonce').classList.remove('vu');
+  const pas = () => { if (Date.now() - t0 < 260) return; t0 = Date.now(); i++; if (i >= temps.length) { v.hidden = true; v.innerHTML = ''; v.onclick = null; UI.suite = null; fin && fin(); return; }
+    const c = temps[i]; v.innerHTML = `<div class="theatre">${(Array.isArray(c) ? c : [c]).map((x, j) => typeof x === 'string' ? `<p class="t" style="animation-delay:${j * .75}s">${x}</p>` : x.h ? `<div style="animation:monte 1s ${j * .6}s both">${x.h}</div>` : `<p class="t ${x.c || ''}" style="animation-delay:${j * .75}s">${x.t}</p>`).join('')}<button class="suite">${i === temps.length - 1 ? 'Revenir à la boîte' : 'Continuer'}</button></div>`; if (i) SON.joue('page'); $('.suite', v).focus({ preventScroll: true }); };
+  /* un premier clic fait paraître tout le texte, le suivant tourne la page */
+  const avance = e => { if (e && (e.detail > 1 || e.repeat)) return; const A = v.getAnimations({ subtree: true }).filter(a => a.playState === 'running'); if (A.length) { A.forEach(a => a.finish()); return; } pas(); };
+  v.hidden = false; v.className = ''; v.onclick = avance; UI.suite = avance; pas();
+}
+function boitier(html, apres) { const v = $('#voile'); UI.suite = null; v.hidden = false; v.innerHTML = `<div class="boitier" role="dialog" aria-modal="true">${html}</div>`; v.onclick = e => { if (e.target === v || e.target.closest('[data-ferme]')) fermer(); }; apres && apres(v); ($('[data-ferme]', v) || $('button', v))?.focus({ preventScroll: true }); }
+function fermer() { const v = $('#voile'); v.hidden = true; v.innerHTML = ''; v.onclick = null; rendreCarnet(); }
+
+/* ── aide : ce que disait ma grand-mère ── */
+function prochain() { const d = FICHES[S.lecture], v = MOTEUR.fiche(S.lecture).v, k = Object.keys(d.trous).find(k => !d.trous[k].ok.includes(v[k])); return k ? `<p class="prochain">Le mot du prochain blanc (${GENRES[d.trous[k].k]}) se trouve ${d.trous[k].ou}.</p>` : ''; }
+function aide() {
+  const e = MOTEUR.etape(), D = DICTONS[e] || [], n = Math.min(S.aides[e] || 0, D.length); if (!D.length) { annonce('Je n’ai plus besoin d’aide.'); return; }
+  const fiche = e.startsWith('fiche'), reste = n >= D.length;
+  boitier(`<h2>Ce que disait ma grand-mère</h2>${n ? '' : '<p>Elle ne donnait jamais la réponse la première fois. La troisième, si.</p>'}${D.slice(0, n).map(d => `<p class="dicton">${d}</p>`).join('')}${reste && fiche ? prochain() : ''}
+    <div class="bas">${!reste ? `<button class="btn" id="dicton">${n ? 'Et encore ?' : 'Qu’aurait-elle dit ?'}</button>` : `<button class="btn" id="donne">${fiche ? 'Écrire un mot juste à ma place' : 'Le faire à ma place'}</button>`}<button class="btn creux" data-ferme>Je continue</button></div>`, v => {
+    $('#dicton', v)?.addEventListener('click', () => { S.aides[e] = n + 1; MOTEUR.sauve(); SON.joue('page'); aide(); });
+    $('#donne', v)?.addEventListener('click', () => { fermer(); secours(e); }); });
+}
+function secours(e) {
+  if (e.startsWith('fiche')) { const n = S.lecture, d = FICHES[n], v = MOTEUR.fiche(n).v, k = Object.keys(d.trous).find(k => !d.trous[k].ok.includes(v[k])); if (!k) { if (n === 3 && !S.indices.includes('client')) { ouvrir('facture'); MOTEUR.indice('client'); UI.neufs.add('client'); marquerPris(); annonce(`<b>${INDICES.client.t}.</b> ${commentaire('client')}`, 6000); if (MOTEUR.verifie(n).ok) setTimeout(() => classer(n), 1800); } return; } const mot = d.trous[k].ok.find(m => S.mots.includes(m)) || d.trous[k].ok[0]; MOTEUR.releve(mot); UI.onglet = 'fiche'; UI.ficheVue = n; UI.trou = k; if (matchMedia('(max-width:980px),(max-height:520px)').matches) UI.vue = 'carnet'; rendreBoite(); choisirMot(mot); return; }
+  ({ accroc() { UI.paire = ['repare']; passage('fendu'); }, tri() { ouvrir('cahier'); S.ordre = [...VRAI]; validerTri(); }, coffret() { ouvrir('coffret'); S.code = 'INNOCENT'; $$('[data-out]').forEach((o, i) => o.textContent = S.code[i]); majMolettes(7); },
+    lettres() { ouvrir('enveloppe'); S.paul = true; MOTEUR.sauve(); apresNom('paul'); }, frottis() { ouvrir('blanche'); finFrottis(); },
+    grille() { ouvrir('nomination'); S.grille = true; MOTEUR.sauve(); UI.outil = 'grille'; rendreOutils(); poserOutil(); setTimeout(() => theatre(TEMPS.grille, tout), 1600); }, elvire() { ouvrir('blanche'); S.elvire = true; MOTEUR.sauve(); rendrePiece(); apresNom('elvire'); }, tiroir() { ouvrir('letiroir'); }, phrase() { ouvrir('letiroir'); } })[e]?.();
+}
+function passage(id) {
+  const q = UI.paire.filter(Boolean); if (q.includes(id)) { UI.paire = q.filter(x => x !== id); SON.joue('molette'); return allerFeuillet(S.feuillet, 'molette'); }
+  if (q.length > 1) q.length = 0; q.push(id); UI.paire = q; SON.joue('mot'); rendreCahier(); poserOutil(); if (q.length < 2) return;
+  const t = MOTEUR.paire(...q);
+  if (t) { UI.bloque = Date.now() + 900; SON.joue('indice'); S.accroc = true; MOTEUR.sauve(); setTimeout(() => theatre([[t], [{ t: 'Les feuillets ne sont pas reliés. On peut les remettre dans l’ordre.', c: 'petit' }]], () => { UI.paire = []; tout(); ouvrir('cahier', { force: true }); }), 850); return; }
+  S.rates++; SON.joue('faux'); annonce(S.rates > 2 ? 'Cela peut tenir. Quelque chose me gêne, pourtant : ce qui arrive à la loupe de Mademoiselle.' : 'Ces deux phrases peuvent être vraies ensemble.', 4200); setTimeout(() => { if (UI.paire.length === 2) { UI.paire = []; if (S.piece === 'cahier') { rendreCahier(); poserOutil(); } } }, 1500);
+}
+function apresDeplacement() { SON.joue('page'); if (!S.triFait && MOTEUR.troisDeSuite(S.ordre)) { S.ordre = [...VRAI]; validerTri(); return true; } rendreCahier(); poserOutil(); MOTEUR.sauve(); return false; }
+function validerTri() { UI.bloque = Date.now() + 1000; S.triFait = true; S.feuillet = 8; majIndices(); MOTEUR.sauve(); SON.joue('tourne'); rendreCahier(); poserOutil(); setTimeout(() => { SON.theme(2); theatre(TEMPS.tri, () => { tout(); allerFeuillet(8); }); }, 900); }
+function lireTri() {
+  if (MOTEUR.bonOrdre(S.ordre)) return validerTri();
+  S.essais.tri = (S.essais.tri || 0) + 1; const c = MOTEUR.contradiction(S.ordre); SON.joue('faux'); if (![c.avant, c.apres].includes(S.feuillet)) allerFeuillet(c.avant, 'page'); annonce(c.t, 7000);
+}
+
+/* ── réglages ── */
+function reglages() {
+  const L = [['son', 'Son'], ['trait', 'Souligner les mots à relever'], ['lisible', 'Écriture d’imprimerie partout'], ['montre', 'Signaler aussi les indices cachés']];
+  boitier(`<h2>Réglages</h2>${L.map(([k, t]) => `<button class="reg" role="switch" aria-checked="${S.opt[k]}" data-opt="${k}"><span>${t}</span><i></i></button>`).join('')}<div class="bas"><button class="btn" data-ferme>Fermer</button><button class="btn creux" id="retitre">Écran-titre</button></div>`, v => {
+    $$('[data-opt]', v).forEach(b => b.addEventListener('click', () => { const k = b.dataset.opt; S.opt[k] = !S.opt[k]; b.setAttribute('aria-checked', S.opt[k]); appliquer(); MOTEUR.sauve(); }));
+    $('#retitre', v).addEventListener('click', () => { fermer(); titre(); }); });
+}
+function appliquer() { document.body.classList.toggle('lisible', S.opt.lisible); document.body.classList.toggle('sans-trait', !S.opt.trait); document.body.classList.toggle('montre', S.opt.montre || S.edition); SON.regle(S.opt.son); if (!$('#jeu').hidden) poserOutil(); }
+
+/* ── titre, tiroir, fin ── */
+function titre() {
+  clearTimeout(UI.tTitre); const a = MOTEUR.charge() || S.vus.length > 0, T = $('#titre'); T.hidden = false; T.classList.remove('part');
+  T.innerHTML = ART.fenetre({ bol: a && S.fin ? 'froid' : 'plein' }) + `<div class="t-bloc"><h1>Il y a un loup</h1><p>${a && S.fin ? 'La boîte 13 est classée. Elle se relit.' : 'Une boîte d’archives, une affaire de <span style="white-space:nowrap">loup-garou</span>, six manières de lire les mêmes pages.'}</p><div class="t-choix">${a ? `<button class="gros" id="reprendre">${S.fin ? 'Rouvrir la boîte' : 'Reprendre la lecture'}</button><button class="gros second" id="commencer">Recommencer du début</button>` : '<button class="gros" id="commencer">Ouvrir la boîte</button>'}</div></div><p class="t-note">Une à deux heures, sans chronomètre. La partie s’enregistre toute seule.</p>`;
+  $('#reprendre', T)?.addEventListener('click', () => lancer(false));
+  $('#commencer', T).addEventListener('click', () => { if (a) boitier('<h2>Recommencer du début ?</h2><p>' + (S.fin ? 'La boîte annotée et les indices trouvés seront perdus.' : 'Le carnet et les fiches de la partie en cours seront perdus.') + '</p><div class="bas"><button class="btn" id="oui">Recommencer</button><button class="btn creux" data-ferme>Garder ma partie</button></div>', v => $('#oui', v).addEventListener('click', () => { const o = S.opt; $('#voile').hidden = true; S = neuf(); S.opt = o; lancer(true); })); else { const o = S.opt; S = neuf(); S.opt = o; lancer(true); } });
+}
+/* une fiche pleine mais refusée garde son message, même après une fermeture */
+function constat(n) { const f = MOTEUR.fiche(n); if (f.ok || !Object.keys(FICHES[n].trous).every(k => f.v[k])) return ''; const e = S.essais[n] || 1; S.essais[n] = e - 1; const r = MOTEUR.verifie(n); S.essais[n] = e; return r.msg || ''; }
+function lancer(neuve) {
+  SON.init(); SON.ambiance(); appliquer(); UI.verdict = {}; UI.paire = []; UI.tours = 0; UI.let1 = []; UI.let2 = []; UI.outil = null; UI.trou = null; UI.onglet = 'fiche'; UI.ficheVue = Math.min(S.lecture, 6); UI.vue = 'table'; UI.bloque = Date.now() + 400;
+  const n = S.lecture; UI.verdict[n] = n < 7 ? constat(n) : '';
+  $('#jeu').hidden = false; $('#fin').hidden = true; tout(); ouvrir(S.piece, { force: true }); const T = $('#titre'); T.classList.add('part'); clearTimeout(UI.tTitre); UI.tTitre = setTimeout(() => T.hidden = true, 900); MOTEUR.sauve();
+  if (S.scene) setTimeout(() => jouerScene(S.scene), 950);
+  else if (n < 7 && MOTEUR.ficheOK(n) && (n !== 4 || S.paul)) setTimeout(() => finLecture(n), 950);
+  else if (S.tiroir && !S.fin) setTimeout(() => ouvrirTiroir(S.pageFin), 950);
+  if (neuve) setTimeout(() => annonce('Les mots utiles sont soulignés d’un trait fin. Un clic les note dans le carnet.', 6500), 1400);
+}
+function ouvrirTiroir(page = 0) { S.tiroir = true; $('#annonce').classList.remove('vu'); MOTEUR.sauve(); const F = $('#fin'); F.hidden = false; F.innerHTML = ART.fenetre({ bol: 'plein' }) + `<div class="f-bloc"><div class="f-in"></div></div>`; SON.joue('ouvre'); if (page >= LETTRE_PAUL.length) phraseFin(); else lettreFin(page); }
+function lettreFin(i) {
+  const B = $('#fin .f-in'), P = LETTRE_PAUL, vide = P[i].some(t => t.includes('plus eu de bol')); if (!S.fin) { S.pageFin = i; MOTEUR.sauve(); }
+  if (vide || UI.bolVide) { $('#fin .fenetre').outerHTML = ART.fenetre({ bol: vide ? '' : 'plein' }); UI.bolVide = vide; } F0();
+  function F0() { B.innerHTML = P[i].map((t, j) => `<p class="main" style="animation:monte 1.200s ${j * .5}s both">${t}</p>`).join('') + `<div class="bas"><button class="gros" id="fs">${i < P.length - 1 ? 'Tourner la page' : 'Prendre la plume'}</button>${i ? '<button class="gros second" id="fp">Page précédente</button>' : ''}${S.fin ? '<button class="gros second" id="fx">Remettre la lettre</button>' : ''}</div>`; if (S.fin) $('#fx', B).onclick = () => { SON.joue('ouvre'); $('#fin').hidden = true; }; $('#fin').scrollTop = 0; UI.bloque = Date.now() + 350;
+    $('#fs', B).onclick = () => { if (Date.now() < UI.bloque) return; SON.joue('page'); if (i < P.length - 1) lettreFin(i + 1); else phraseFin(); }; $('#fs', B).focus({ preventScroll: true }); if (i) $('#fp', B).onclick = () => { SON.joue('page'); lettreFin(i - 1); }; }
+}
+function phraseFin() {
+  const B = $('#fin .f-in'); UI.bloque = Date.now() + 400; if (!S.fin) { S.pageFin = LETTRE_PAUL.length; MOTEUR.sauve(); } B.innerHTML = `<p class="main">${TEXTES.derniere}</p><div class="choix-fin">${CHOIX_FIN.filter(c => c.t).map(c => `<button data-fin="${c.id}">${c.t}</button>`).join('')}</div><form id="libre"><label for="motlibre">Ou un mot à moi</label><input id="motlibre" maxlength="40" autocomplete="off"><button class="gros second">Écrire</button></form><p style="font-size:16px;color:#a9b8d6">Aucune réponse n’est fausse. <button data-fin="rien" class="lien">On peut aussi ne rien écrire.</button></p>`;
+  $('#libre', B).onsubmit = e => { e.preventDefault(); const v = $('#motlibre', B).value.trim().replace(/[.\s]+$/, ''); if (!v) return $('#motlibre', B).focus(); const n = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-’']/g, ' ').replace(/^(un|une|le|la|l) /, '').trim(); const c = CHOIX_FIN.find(x => x.t && n(x.t) === n(v)); finir(c ? c.id : 'autre', v); };
+  $$('[data-fin]', B).forEach(b => b.onclick = () => { if (Date.now() < UI.bloque) return; finir(b.dataset.fin); });
+}
+function finir(id, libre = '') {
+  const ech = libre.replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]), c = CHOIX_FIN.find(x => x.id === id) || { t: ech, ombre: 'homme', e: EPILOGUE_AUTRE }, recit = [...c.e, ...BOL_FIN], reste = Object.keys(INDICES).length - S.indices.length; S.fin = id; S.edition = true; MOTEUR.sauve(); SON.joue('tampon'); SON.theme(6);
+  $('#fin .fenetre').outerHTML = ART.fenetre({ bol: 'froid', traces: true, ombre: c.ombre });
+  $('#fin .f-in').innerHTML = `<p class="main">${TEXTES.derniere} ${c.t ? c.t + '.' : '……'}</p>${recit.map((t, j) => `<p style="animation-delay:${.8 + j * .9}s">${t}</p>`).join('')}<div class="bas" style="animation:monte 1s ${1.2 + recit.length * .9}s both"><button class="gros" id="ed">Relire la boîte annotée</button><button class="gros second" id="autre">Écrire un autre mot</button></div><p style="margin-top:26px;font-size:16px;color:#a9b8d6;animation-delay:${1.6 + recit.length * .9}s">${reste ? `Les six fiches sont classées. ${reste > 1 ? `${reste} détails dorment encore dans la boîte` : 'Un détail dort encore dans la boîte'} : l’édition annotée les signale en vert.` : 'Les six fiches sont classées, et tous les indices de la boîte sont dans mon carnet.'}</p>`;
+  $('#fin').scrollTop = 0;
+  $('#autre').onclick = () => { SON.joue('page'); S.fin = null; phraseFin(); }; $('#ed').onclick = () => { S.fin = id; $('#fin').hidden = true; UI.vue = 'table'; UI.ficheVue = 6; appliquer(); tout(); ouvrir('arrivee', { force: true }); annonce('Édition annotée : les doubles sens sont expliqués dans les pièces, en violet.', 6000); };
+}
+
+/* ── tri par glisser ── */
+let G = null;
+function debutTri(e) { const v = e.target.closest('.tri .vign'); if (!v || e.button) return; const r = v.getBoundingClientRect(); G = { v, n: +v.dataset.f, x: e.clientX, y: e.clientY, r, bouge: false, id: e.pointerId }; v.setPointerCapture(e.pointerId); }
+function suiteTri(e) { if (!G) return; const dx = e.clientX - G.x, dy = e.clientY - G.y; if (!G.bouge && Math.hypot(dx, dy) < 7) return; G.bouge = true; G.v.classList.add('prise'); G.v.style.transform = `translate(${dx}px,${dy}px) scale(1.080)`; }
+function finTri() { if (!G) return; const g = G; G = null; if (!g.bouge) return; UI.bloque = Date.now() + 120; const c = $$('#bande .vign'), m = g.v.getBoundingClientRect(), cx = m.left + m.width / 2; g.v.style.transform = '';
+  const autres = S.ordre.filter(n => n !== g.n); let pos = 0; autres.forEach(n => { const r = c.find(x => +x.dataset.f === n).getBoundingClientRect(); if (r.left + r.width / 2 < cx) pos++; }); /* position parmi les autres vignettes */
+  const o = S.ordre.indexOf(g.n), w = c[1].getBoundingClientRect().left - c[0].getBoundingClientRect().left, cible = Math.max(0, Math.min(7, Math.round(o + (cx - (g.r.left + g.r.width / 2)) / w))); autres.splice(cible, 0, g.n); S.ordre = autres; S.feuillet = g.n; apresDeplacement(); }
+
+/* ── branchements ── */
+function brancher() {
+  document.addEventListener('click', e => {
+    if (Date.now() < UI.bloque && !e.target.closest('#voile,#fin')) return; const t = e.target, a = s => t.closest(s); let b; if (e.detail > 1 && a('[data-trou],[data-choix],[data-outil],[data-met],[data-pass]')) return;
+    const A = document.activeElement, k = A && ['piece', 'trou', 'choix', 'onglet', 'outil', 'phase', 'tour', 'f', 'mol', 'met', 'ote', 'pass', 'vue'].find(k => A.dataset?.[k] !== undefined), cle = k && `[data-${k}="${A.dataset[k]}"]`; if (cle) queueMicrotask(() => { if (document.activeElement === document.body) ($(cle) || $('.blanc.actif'))?.focus({ preventScroll: true }); });
+    if ((b = a('[data-piece]'))) return ouvrir(b.dataset.piece);
+    if ((b = a('#bas [data-vue]'))) { UI.vue = b.dataset.vue; rendreBoite(); if (UI.vue === 'table') poserOutil(); return; }
+    if ((b = a('[data-outil]'))) return choisirOutil(b.dataset.outil);
+    if ((b = a('[data-phase]'))) { UI.ficheVue = +b.dataset.phase; UI.onglet = 'fiche'; UI.trou = null; UI.vue = matchMedia('(max-width:980px),(max-height:520px)').matches ? 'carnet' : UI.vue; rendreBoite(); return rendreCarnet(); }
+    if ((b = a('.vign'))) return allerFeuillet(+b.dataset.f);
+    if ((b = a('[data-tour]'))) { allerFeuillet(S.ordre[S.ordre.indexOf(S.feuillet) + +b.dataset.tour]); $('#scene').scrollTop = 0; return; }
+    if ((b = a('[data-dep]'))) { const i = S.ordre.indexOf(S.feuillet), j = i + +b.dataset.dep; if (j < 0 || j > 7) return; const d = b.dataset.dep; [S.ordre[i], S.ordre[j]] = [S.ordre[j], S.ordre[i]]; if (apresDeplacement()) return; $(`[data-dep="${d}"]`)?.focus({ preventScroll: true }); return; }
+    if (a('#liretri')) return lireTri();
+    if ((b = a('[data-mol]'))) return molette(+b.dataset.mol, +b.dataset.s);
+    if ((b = a('[data-met]'))) { const [n, l] = b.dataset.met.split(':'); return lettre(n, l); }
+    if ((b = a('[data-ote]'))) { const [n, i] = b.dataset.ote.split(':'); UI[n][+i] = undefined; SON.joue('molette'); return rendrePiece(); }
+    if ((b = a('[data-onglet]'))) { UI.onglet = b.dataset.onglet; if (UI.onglet === 'fiche') UI.ficheVue = Math.min(S.lecture, 6); return rendreCarnet(); }
+    if ((b = a('[data-trou]'))) return clicTrou(b.dataset.trou);
+    if ((b = a('[data-choix]'))) return choisirMot(b.dataset.choix);
+    if (a('#tirer')) { if (S.lecture >= 7) { if (S.fin) return ouvrirTiroir(0); $('#tirer').classList.add('ouvert'); SON.joue('ouvre'); UI.bloque = Date.now() + 2700; annonce('Je tire. Il n’a jamais été fermé à clé.', 2300); setTimeout(ouvrirTiroir, 2400); } else { SON.joue('faux'); annonce('Il ne vient pas. J’ai à peine essayé.'); } return; }
+    if (a('#tour') || a('.tourl')) return compterTour();
+    if (a('#calque')) { const p = $('#pile'), on = p.classList.toggle('calque'); $('#calque').textContent = on ? 'Retirer la gravure' : 'Poser le croquis sur la gravure'; SON.joue('page'); return; }
+    if (a('#aide')) return aide(); if (a('#regl')) return reglages();
+    if (a('.coffret') && S.lecture < 3) return annonce('Pas encore. La fiche d’abord.', 2600);
+    if (a('#cadre')) return clicPiece(e);
+  });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.mot,.pass,[data-ind][tabindex]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+  /* ce qui est couvert n'est plus atteignable au clavier */
+  const caler = () => { const v = !$('#voile').hidden, f = !$('#fin').hidden, t = !$('#titre').hidden && !$('#titre').classList.contains('part'); $('#titre').inert = v; $('#fin').inert = v || t; $('#jeu').inert = v || t || f; };
+  const MO = new MutationObserver(caler); for (const s of ['#voile', '#fin', '#titre']) MO.observe($(s), { attributes: true, attributeFilter: ['hidden', 'class'] }); caler();
+  const sc = $('#scene');
+  let dx = 0, dy = 0, bord = 0, anime = 0;
+  const glisse = () => { if (!bord || !['loupe', 'lampe'].includes(UI.outil)) { anime = 0; return; } sc.scrollTop += bord; suivre({ pointerType: 'touch' }); anime = requestAnimationFrame(glisse); };
+  /* la lampe laissée un moment sur le nom écrit au dos le fait lire */
+  const lire = () => { const v = UI.outil === 'lampe' && S.lecture >= 3 && !S.indices.includes('client') && $('#cadre .miroir[data-ind=client]'); if (!v) return; const p = $('#cadre .papier').getBoundingClientRect(), q = v.getBoundingClientRect(), pres = Math.hypot(q.left + q.width / 2 - p.left - UI.px, q.top + q.height / 2 - p.top - UI.py) < 85; if (!pres) { clearTimeout(UI.tVerso); UI.tVerso = 0; } else if (!UI.tVerso) UI.tVerso = setTimeout(() => { if (v.isConnected && UI.outil === 'lampe') v.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, 1100); };
+  const suivre = e => { if (e.clientX !== undefined) { dx = e.clientX; dy = e.clientY; } if (UI.outil !== 'loupe' && UI.outil !== 'lampe') return; const p = $('#cadre .papier'); if (!p) return; const r = p.getBoundingClientRect(), dec = e.pointerType === 'touch' ? 70 : 0; bougerOutil(Math.max(0, Math.min(r.width, dx - r.left)), Math.max(0, Math.min(r.height, dy - r.top - dec))); lire();
+    if (e.pointerType === 'touch' && e.type) { const q = sc.getBoundingClientRect(); bord = dy > q.bottom - 60 ? 6 : dy < q.top + 60 ? -6 : 0; if (bord && !anime) anime = requestAnimationFrame(glisse); } };
+  sc.addEventListener('pointermove', suivre); sc.addEventListener('pointerdown', suivre); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) sc.addEventListener(t, () => bord = 0); sc.addEventListener('scroll', () => { if (dx && matchMedia('(hover:hover)').matches) suivre({}); }, { passive: true });
+  sc.addEventListener('pointerdown', debutTri); sc.addEventListener('pointermove', suiteTri); sc.addEventListener('pointerup', finTri); sc.addEventListener('pointercancel', () => { if (G) { G.v.style.transform = ''; G.v.classList.remove('prise'); G = null; } });
+  let tenu = 0; const lache = () => { clearTimeout(tenu); clearInterval(tenu); }; sc.addEventListener('pointerdown', e => { const b = e.target.closest('[data-mol]'); lache(); if (b) tenu = setTimeout(() => { tenu = setInterval(() => molette(+b.dataset.mol, +b.dataset.s), 95); }, 380); }); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) addEventListener(t, lache);
+  let cum = 0; sc.addEventListener('wheel', e => { const o = e.target.closest('[data-out]'); if (o) { e.preventDefault(); cum += e.deltaMode ? e.deltaY * 40 : e.deltaY; if (Math.abs(cum) >= 60) { molette(+o.dataset.out, cum > 0 ? 1 : -1); cum = 0; } } }, { passive: false });
+  document.addEventListener('keydown', e => {
+    if (!$('#voile').hidden) { if (e.repeat && e.key === 'Enter') return e.preventDefault(); if (UI.suite) { if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); UI.suite(); } } else if (e.key === 'Escape') fermer(); return; }
+    if ($('#jeu').hidden || !$('#titre').hidden || !$('#fin').hidden) return;
+    const lettreSeule = /^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey, o = e.target.closest?.('[data-out]') || (lettreSeule && S.piece === 'coffret' && S.lecture >= 3 && !S.coffret && $(`[data-out="${UI.frappe}"]`)); if (o) { const i = +o.dataset.out; if (lettreSeule) { S.code = S.code.slice(0, i) + e.key.toUpperCase() + S.code.slice(i + 1); majMolettes(i); $(`[data-out="${Math.min(7, i + 1)}"]`)?.focus(); return; } if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); return molette(i, e.key === 'ArrowDown' ? 1 : -1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { $(`[data-out="${Math.max(0, Math.min(7, i + (e.key === 'ArrowLeft' ? -1 : 1)))}"]`)?.focus(); return; } }
+    if (['enveloppe', 'blanche'].includes(S.piece) && /^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { const b = $$('[data-met]').find(x => x.textContent === e.key.toUpperCase()); if (b) b.click(); return; }
+    if (['enveloppe', 'blanche'].includes(S.piece) && e.key === 'Backspace') { const l = $$('[data-ote]'); l[l.length - 1]?.click(); return; }
+    if (e.key === 'Escape' && UI.outil) { UI.outil = null; rendreOutils(); poserOutil(); }
+  });
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('#jeu').hidden) poserOutil(); }, 120); });
+  document.addEventListener('visibilitychange', () => { if (!SON.ctx) return; document.hidden ? SON.ctx.suspend() : SON.ctx.resume(); });
+}
+function depart() { MOTEUR.charge(); appliquer(); brancher(); titre(); }
+depart();
+</script>
+</body>
+</html>
