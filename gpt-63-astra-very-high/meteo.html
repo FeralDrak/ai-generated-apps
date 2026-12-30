@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d13">
+  <title>Météo animée</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: #fafaff;
+      background: #0c0d13;
+      --gap: clamp(14px, 1.5vw, 24px);
+      --line: rgb(232 235 255 / 10%);
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 48% 42%, #1a1b29 0%, #101119 52%, #0b0c12 90%);
+      -webkit-font-smoothing: antialiased;
+    }
+    button {
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button:focus-visible { outline: 3px solid #bbb5ff; outline-offset: 4px }
+    svg {
+      display: block;
+      flex: none;
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+    .sprites { position: absolute; width: 0; height: 0; overflow: hidden }
+    main { width: min(90%, 1320px); padding: 24px 0 }
+    header, .actions, h1, .units, nav, nav button, .condition, .stats, .reading {
+      display: flex;
+      align-items: center;
+    }
+    header { justify-content: space-between; margin-bottom: clamp(26px, 2.45vw, 40px) }
+    h1 {
+      margin: 0;
+      font-size: clamp(29px, 2.65vw, 40px);
+      font-weight: 650;
+      line-height: 1.15;
+      letter-spacing: -.05em;
+      gap: .38em;
+    }
+    .logo { width: 1.24em; height: 1.14em; stroke-width: 2.6 }
+    .actions { gap: 14px }
+    .units, #playback, nav {
+      background-color: #1b1c25;
+      border: 1px solid var(--line);
+      border-radius: 100px;
+    }
+    .units { padding: 4px; gap: 2px }
+    .units button, #playback, nav button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 60px;
+      color: #b7b9c9;
+      transition: background-color .18s, color .18s;
+      font-weight: 550;
+    }
+    .units button { font-size: 15px; width: 42px; height: 34px }
+    .units [aria-pressed=true] { color: white; background: #383a47; box-shadow: 0 1px 5px #0002 }
+    #playback { width: 44px; height: 44px; color: #efeffb; font-size: 19px }
+    #playback svg { stroke: none; fill: currentColor }
+    .gallery {
+      display: flex;
+      gap: var(--gap);
+      height: clamp(408px, min(36.2vw, 100svh - 238px), 544px);
+      isolation: isolate;
+    }
+    .card {
+      --inset: clamp(20px, 1.95vw, 30px);
+      position: relative;
+      display: block;
+      overflow: hidden;
+      border-radius: clamp(20px, 1.8vw, 28px);
+      flex: 1 1 0;
+      min-width: 0;
+      color: white;
+      background: #141622;
+      box-shadow: 0 16px 32px rgb(0 0 0 / 19%);
+      text-align: left;
+      isolation: isolate;
+      transition: flex-grow .65s cubic-bezier(.22,.74,.22,1), transform .35s ease, box-shadow .35s;
+    }
+    .card[aria-pressed=true] { flex-grow: 2.65 }
+    .card::before, .card::after, canvas {
+      content: "";
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    canvas { z-index: -2 }
+    .card::before {
+      z-index: -1;
+      background: linear-gradient(180deg, #090a1e45 0, transparent 26%, transparent 57%, var(--shade) 99%);
+    }
+    .card::after {
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+      transition: box-shadow .3s;
+    }
+    .card[aria-pressed=true]::after { box-shadow: inset 0 0 0 2px #ffffff91 }
+    .condition {
+      position: absolute;
+      left: var(--inset);
+      top: var(--inset);
+      gap: .5em;
+      font-size: clamp(19px, 1.54vw, 24px);
+      font-weight: 600;
+      letter-spacing: -.025em;
+      text-shadow: 0 1px 10px #0e0e2226;
+    }
+    .condition svg { font-size: 1.38em; filter: drop-shadow(0 2px 6px #10102620) }
+    .info { position: absolute; left: var(--inset); bottom: calc(var(--inset) + 2px) }
+    .temperature {
+      display: block;
+      font-size: clamp(60px, 5.2vw, 80px);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -.05em;
+      margin: 0 0 .25em -.045em;
+      font-variant-numeric: lining-nums;
+    }
+    .stats { gap: 15px; color: #f0f0fb; font-size: clamp(14px, 1.08vw, 16px); font-weight: 500 }
+    .reading { white-space: nowrap; gap: .43em }
+    .reading svg { font-size: 1.24em; opacity: .9 }
+    .stats::after { content: ""; height: 14px; width: 1px; background: #ffffff47; order: 1 }
+    .reading:last-child { order: 2 }
+    nav {
+      width: fit-content;
+      gap: 4px;
+      padding: 6px;
+      margin: clamp(32px, 3.1vw, 50px) auto 0;
+      box-shadow: 0 8px 26px #0002;
+    }
+    nav button { gap: 9px; height: 44px; padding: 0 21px; font-size: 15px; letter-spacing: -.01em }
+    nav svg { font-size: 20px }
+    nav [aria-pressed=true] { background: #f3f3fb; color: #161720; box-shadow: 0 2px 10px #0002 }
+    @media (hover: hover) {
+      .units button[aria-pressed=false]:hover, #playback:hover, nav button[aria-pressed=false]:hover {
+        color: #fff;
+        background-color: #ffffff0f;
+      }
+      .card[aria-pressed=false]:hover { transform: translateY(-5px); box-shadow: 0 20px 34px #0004 }
+      .card[aria-pressed=false]:hover::after { box-shadow: inset 0 0 0 1px #ffffff7d }
+    }
+    @media (max-width: 1250px) {
+      .stats { gap: 10px; font-size: 13px }
+    }
+    @media (min-width: 761px) {
+      .condition, .info { transition: left .45s }
+      .info { transition-property: left, bottom }
+      .stats { transition: font-size .45s, gap .45s }
+      .gallery.focused .card[aria-pressed=false] { --inset: clamp(15px, 1.35vw, 22px) }
+      .gallery.focused .card[aria-pressed=false] .stats {
+        gap: clamp(7px, .66vw, 10px);
+        font-size: clamp(12px, .99vw, 14px);
+      }
+    }
+    @media (min-width: 761px) and (max-height: 700px) {
+      main { padding: 16px 0 }
+      header { margin-bottom: 20px }
+      nav { margin-top: 24px }
+      .gallery { height: clamp(408px, min(36.2vw, 100svh - 184px), 510px) }
+    }
+    @media (min-width: 761px) and (max-width: 1050px) {
+      main { width: 94% }
+      .card { --inset: 15px }
+      .stats { gap: 7px; font-size: 12px }
+      .gallery.focused .card[aria-pressed=false] .reading:last-child,
+      .gallery.focused .card[aria-pressed=false] .stats::after { display: none }
+      .gallery.focused .card[aria-pressed=false] .condition { font-size: 16px }
+      .gallery.focused .card[aria-pressed=false] .temperature { font-size: 47px }
+    }
+    @media (max-width: 760px) {
+      main { width: min(92%, 604px); padding: 24px 0 }
+      .gallery { display: grid; grid-template-columns: 1fr 1fr; height: auto; gap: 12px }
+      .card {
+        height: clamp(264px, min(72vw, 50svh - 107px), 390px);
+        --inset: clamp(13px, 3.45vw, 20px);
+        border-radius: 19px;
+      }
+      .gallery.focused { display: block }
+      .gallery.focused .card { width: 100%; height: clamp(404px, 67svh, 660px); --inset: 24px }
+      .gallery.focused .card[aria-pressed=false] { display: none }
+      .gallery:not(.focused) .temperature { font-size: clamp(40px, 10.4vw, 55px) }
+      .gallery:not(.focused) .condition { font-size: clamp(16px, 3.7vw, 20px) }
+      .gallery:not(.focused) .stats { font-size: clamp(11px, 2.78vw, 14px); gap: 8px }
+      .reading { gap: .32em }
+      nav { margin-top: 24px; gap: 2px }
+      nav button { padding: 0 14px }
+    }
+    @media (max-width: 580px) {
+      header { margin-bottom: 22px }
+      h1 { font-size: clamp(20px, 5.6vw, 28px) }
+      .actions { gap: 8px }
+      #playback { height: 38px; width: 38px; font-size: 17px }
+      .units { padding: 3px; gap: 0 }
+      .units button { width: 33px; height: 30px; font-size: 13px }
+      nav { width: 100%; padding: 4px; margin-top: 20px }
+      nav button { flex: 1; padding: 0; font-size: 12px; height: 52px; flex-direction: column; gap: 3px }
+    }
+    @media (max-width: 370px) {
+      .logo { display: none }
+      .gallery:not(.focused) .stats { font-size: 10px; gap: 5px }
+      .gallery:not(.focused) .reading { gap: .15em }
+      .gallery { gap: 9px }
+    }
+    @media (max-width: 580px) and (max-height: 800px) {
+      main { padding: 14px 0 }
+      header { margin-bottom: 14px }
+      .card { height: clamp(225px, min(72vw, 50svh - 85px), 340px) }
+      nav { margin-top: 14px }
+    }
+    @media (max-width: 580px) and (max-height: 620px) {
+      main { padding: 9px 0 }
+      .card { height: clamp(204px, 50svh - 80px, 230px); --inset: 11px }
+      .gallery:not(.focused) .temperature { font-size: 34px; margin-bottom: 7px }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important } }
+  </style>
+</head>
+<body>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="wind" viewBox="0 0 24 24">
+      <path d="M2 8h10.2a3.1 3.1 0 1 0-3.1-3.1M2 12h17a3.2 3.2 0 1 0-2-5.7M4.6 16h9a3 3 0 1 1-3 3"/>
+    </symbol>
+    <symbol id="rain" viewBox="0 0 24 24">
+      <path d="M5 14.5a4.8 4.8 0 0 1-.2-9.2 6.6 6.6 0 0 1 12.5 1 4.2 4.2 0 0 1 1.9 8.2M9 13l-2 4M15 13l-4 8M18 17l-2 4"/>
+    </symbol>
+    <symbol id="sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="5"/>
+      <path d="M12 1v2.3M12 20.7V23M1 12h2.3M20.7 12H23M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+    </symbol>
+    <symbol id="snow" viewBox="0 0 24 24">
+      <path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M9 3.2l3 2.6 3-2.6M9 20.8l3-2.6 3 2.6M3 10.2l3.6-1.3-.6-3.8M18 18.9l-.6-3.8 3.6-1.3M6 18.9l.6-3.8L3 13.8M21 10.2l-3.6-1.3.6-3.8"/>
+    </symbol>
+    <symbol id="drop" viewBox="0 0 24 24">
+      <path d="M12 2c-2.2 3.3-7 8.3-7 12.1a7 7 0 0 0 14 0C19 10.3 14.2 5.3 12 2Z"/>
+    </symbol>
+    <symbol id="grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/>
+    </symbol>
+    <symbol id="pause" viewBox="0 0 24 24">
+      <rect x="5" y="3.5" width="5" height="17" rx="1.6"/><rect x="14" y="3.5" width="5" height="17" rx="1.6"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5a1.6 1.6 0 0 1 2.5-1.3l12 7.5a1.55 1.55 0 0 1 0 2.6l-12 7.5A1.6 1.6 0 0 1 6 19.5Z"/></symbol>
+  </svg>
+  <main>
+    <header>
+      <h1>
+        <svg class="logo" viewBox="0 0 46 42" aria-hidden="true">
+          <defs>
+            <linearGradient id="tint" x1="0" x2="1" y1="0" y2="1">
+              <stop stop-color="#b59aff"/><stop offset="1" stop-color="#83d7ff"/>
+            </linearGradient>
+          </defs>
+          <g stroke="url(#tint)">
+            <path d="M7.4 33.3A7.6 7.6 0 0 1 9 18.5a12 12 0 0 1 23.3 1.1 7.4 7.4 0 1 1 3.4 14H29"/>
+            <path d="M24.4 9.5A8 8 0 0 1 36 19M30 2.5V5M39.6 6.5l-1.9 1.8M43.5 16h-2.6" stroke="#bca3ff"/>
+            <path d="M7 31h13a3.2 3.2 0 1 0-3.1-4M2 36.5h11.5" stroke="#91c8ff"/>
+          </g>
+        </svg>
+        Météo animée
+      </h1>
+      <div class="actions">
+        <div class="units" role="group" aria-label="Unité de température">
+          <button aria-pressed="true" aria-label="Degrés Celsius" data-unit="C">°C</button>
+          <button aria-pressed="false" aria-label="Degrés Fahrenheit" data-unit="F">°F</button>
+        </div>
+        <button id="playback" aria-label="Mettre en pause"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+      </div>
+    </header>
+    <section class="gallery" aria-label="Scènes météo"></section>
+    <nav aria-label="Choisir la météo">
+      <button data-view="all" aria-pressed="true"><svg aria-hidden="true"><use href="#grid"/></svg>Tout</button>
+    </nav>
+  </main>
+  <script>
+  'use strict';
+
+  // Valeurs illustratives, sans appel à un service météo.
+  const weather = [
+    { id: 'wind', label: 'Vent',   temp: 16, speed: 38, humidity: 54, shade: '#101023', draw: windy },
+    { id: 'rain', label: 'Pluie',  temp: 12, speed: 18, humidity: 92, shade: '#081621', draw: rainy },
+    { id: 'sun',  label: 'Soleil', temp: 28, speed: 8,  humidity: 32, shade: '#26111a', draw: sunny },
+    { id: 'snow', label: 'Neige',  temp: -4, speed: 14, humidity: 86, shade: '#0a1429', draw: snowy }
+  ];
+
+  // Chaque décor est un panorama. La carte en montre progressivement les côtés
+  // lorsqu'elle s'agrandit. Les reliefs et les textures ne sont dessinés qu'une fois.
+  const left = -230, right = 550, height = 520, middle = 160;
+  const span = right - left, tau = Math.PI * 2;
+  const { sin, cos, pow, floor, abs, max, min } = Math;
+  const wrap = (n, m) => ((n % m) + m) % m;
+  function generator(seed) {
+    return () => {
+      seed = Math.imul(1664525, seed) + 1013904223 | 0;
+      return (seed >>> 0) / 4294967296;
+    };
+  }
+  function layer(paint) {
+    const sheet = document.createElement('canvas');
+    sheet.width = span * 2;
+    sheet.height = height * 2;
+    const g = sheet.getContext('2d');
+    g.scale(2, 2);
+    g.translate(-left, 0);
+    paint(g);
+    return ctx => ctx.drawImage(sheet, left, 0, span, height);
+  }
+  function gradient(grad, stops) {
+    for (const [at, color] of stops) grad.addColorStop(at, color);
+    return grad;
+  }
+  function vertical(g, a, b, ...colors) {
+    return gradient(g.createLinearGradient(0, a, 0, b), colors.map((s, i) => [i/(colors.length-1), s]));
+  }
+  function rect(g, color, x, y, w, h) {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  }
+  function path(g, color, d) {
+    g.fillStyle = color;
+    g.fill(new Path2D(d));
+  }
+  function dot(g, color, x, y, r, ry = r) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.ellipse(x, y, r, ry, 0, 0, tau);
+    g.fill();
+  }
+  function glow(g, x, y, r, color, strength = 1) {
+    const light = gradient(g.createRadialGradient(x, y, 0, x, y, r),
+      [[0, color], [.42, color + '72'], [1, color + '00']]);
+    g.save();
+    g.globalAlpha *= strength;
+    rect(g, light, x-r, y-r, 2*r, 2*r);
+    g.restore();
+  }
+  function ridge(g, rng, profile, color, roughness = 3, step = 1) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(left, height);
+    let noise = 0;
+    for (let x = left; x <= right; x += step) {
+      noise = noise * .78 + (rng() - .5) * roughness;
+      g.lineTo(x, profile(x) + noise);
+    }
+    g.lineTo(right, height);
+    g.fill();
+  }
+
+  // Nuages effilés à plusieurs niveaux, animés indépendamment du relief.
+  function cirrus(g, x, y, w, h, color) {
+    g.save();
+    g.translate(x, y);
+    g.scale(w/200, h/40);
+    path(g, color, 'M0 39Q27 34 37 31L31 31Q43 27 59 26C72 17 81 20 89 17Q100 12 104 13Q124 4 160 0L135 7C149 8 153 15 153 17Q170 15 178 23L200 25L122 29L149 30L42 35L69 36Z');
+    path(g, color, 'M65 39L168 32L150 35L161 35ZM20 26L84 13L69 18ZM154 13L193 10L160 14Z');
+    g.restore();
+  }
+
+  function windmill(g, x, y, r, base, phase, t) {
+    const s = r/80;
+    const pole = gradient(g.createLinearGradient(x-4*s,0,x+4*s,0),
+      [[0,'#ffe9e8'],[.47,'#e7d8ed'],[.55,'#9891c3'],[1,'#615994']]);
+    g.beginPath();
+    g.moveTo(x-2*s, y);
+    g.lineTo(x+2*s, y);
+    g.lineTo(x+4.4*s, base);
+    g.lineTo(x-4.4*s, base);
+    g.fillStyle = pole;
+    g.fill();
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    g.rotate(t * 1.07 + phase);
+    for (let k=0; k<3; k++) {
+      g.rotate(tau/3);
+      path(g, '#fff3f4', 'M-1.6 0L-2.6 -18Q-1.8 -42 2.4 -80Q4 -82 4 -78L4.6 -19Q4.6 -15 2 -11L1.5 0Z');
+      path(g, '#b7aed5', 'M3.7 -77L4.6 -18Q4.5 -15 1.6 -10L1.5 0L-.3 0L.1 -18Z');
+    }
+    g.restore();
+    dot(g, '#7772a5', x+.9*s, y+1.4*s, 5.3*s);
+    dot(g, '#fff2ec', x, y, 4.9*s);
+    dot(g, '#dfcce4', x+1.1*s, y+1*s, 3*s);
+  }
+
+  function windy() {
+    const rng = generator(381);
+    const sky = layer(g => {
+      rect(g, vertical(g, 0, 332, '#4d4999','#7865c2','#b492e7','#f7bdce','#ffdcbd'), left,0,span,height);
+      glow(g, 20, 260, 204, '#ffc79c', .65);
+      for (let n=0; n<52; n++) {
+        const x = rng()*span + left, y = 55 + rng()*200;
+        const w = 12+rng()*130;
+        path(g, '#ffeaf325', 'M'+x+' '+y+'l'+w+' -'+w*.13+'l-'+w*.44+' '+w*.08+'Z');
+      }
+    });
+    const terrain = layer(g => {
+      ridge(g,rng,x => 271+12*sin(x*.023)+6*sin(x*.06), '#c991c4', 2);
+      ridge(g,rng,x => 280+15*sin(x*.015-1)+3*cos(x*.051), vertical(g,263,301,'#9774b8','#da98c3'),1.8);
+      ridge(g,rng,x => 298+22*cos(x*.015-2), '#8465ad', .32);
+      ridge(g,rng,x => 311+18*sin(x*.018+2.6), vertical(g,293,330,'#d7a1d1','#8c69b6'),.3);
+    });
+    const meadows = layer(g => {
+      const field = x => 320+15*cos(x*.017-1.1);
+      for (let x=left; x<right; x+=2+rng()*3) {
+        if (sin(x*.073)+cos(x*.091)>.16) fir(g,rng,x,field(x)+2,4+rng()*10,'#7c5aa1');
+      }
+      ridge(g,rng,field,vertical(g,310,370,'#8060a5','#62448c'),.6);
+      path(g, '#b187bc','M52 335 Q147 333 231 307 Q199 332 52 335');
+      path(g, '#9970ae','M34 338 Q142 337 212 316 Q185 333 34 338');
+      ridge(g,rng,x => 347-32*cos((x-30)*.014),vertical(g,311,366,'#795098','#503578'),.55);
+      path(g, '#a676ae','M-30 320 Q32 298 172 360 Q70 322 -30 320');
+      const front = x => 368+32*cos((x-70)*.014);
+      ridge(g,rng,front,vertical(g,340,442,'#44306a','#191634'),1);
+      // Brins d'herbe et fleurs sur le versant au premier plan.
+      for (let i=0; i<6800; i++) {
+        const x = left+rng()*span, y = front(x)+rng()*64;
+        const h = (1+pow(rng(),4)*18)*(1+.5*sin(x*.03));
+        const light = rng();
+        const c = light>.92 ? '#eea6c494' : light>.66 ? '#9362aa96' : '#342058b0';
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(x, y+1);
+        g.quadraticCurveTo(x+.24*h, y-h*.6, x+h*.89, y-h);
+        g.quadraticCurveTo(x+h*.45, y-h*.53, x+1.8, y+1);
+        g.fill();
+      }
+      ridge(g,rng,x => 408+22*sin(x*.014),vertical(g,386,490,'#261e48','#13142d'),2.1);
+    });
+    const clouds = [
+      [-135,110,220,36], [184,74,276,51], [470,103,158,24],
+      [-102,165,228,44], [45,152,125,18], [263,184,275,48], [510,158,171,24],
+      [-79,207,168,28], [64,211,149,14], [193,236,206,27], [424,197,165,21]
+    ];
+    const leaves = Array.from({length: 62}, () => ({
+      x: rng()*span, y: 82+rng()*320, z: .3+rng()*.82, phase: rng()*tau,
+      color: ['#ffcc9b','#ffc695','#e493b2','#755393','#653987'][floor(rng()*5)]
+    }));
+    const leaf = new Path2D('M-6 2Q-4 -4 5 -1Q3 4 -6 2');
+    return (g,t,halfWidth) => {
+      sky(g);
+      clouds.forEach(([x,y,w,h],i) => {
+        for (let offset=-1; offset<2; offset++) {
+          const cx = left+wrap(x-left+t*(i<3?10:i<7?16:21),span)+offset*span;
+          if (abs(cx+w/2-middle)>halfWidth+w/2+24) continue;
+          cirrus(g,cx,y,w,h,i<3?'#e7d6ff4a':'#ffe6ee82');
+          cirrus(g,cx+22,y+h*.32,w*.87,h*.74,'#fff0ed4f');
+        }
+      });
+      terrain(g);
+      for (const [x,y,r,base,p] of [
+        [-111,211,63,347,2.1],[38,236,48,340,.5],[274,243,40,321,1.3],
+        [412,211,66,338,2.8],[168,179,83,338,-.28]
+      ]) {
+        // Disparition progressive des éoliennes latérales en vue étroite.
+        const margin = halfWidth-abs(x-middle);
+        if (margin<=0) continue;
+        g.globalAlpha = min(1,margin/18);
+        windmill(g,x,y,r,base,p,t);
+      }
+      g.globalAlpha = 1;
+      meadows(g);
+
+      // Les rafales suivent des courbes légères et se dissipent aux extrémités.
+      for (let k=0; k<15; k++) {
+        const x = left-120+wrap(113*k+t*(94+17*(k%4)),span+120);
+        const y = 89+wrap(71*k,271)+sin(k+t)*9;
+        const length = 67+16*(k%5);
+        if (abs(x+length/2-middle)>halfWidth+length/2) continue;
+        const streak = gradient(g.createLinearGradient(x,y,x+length,y),
+          [[0,'#ffffff00'],[.68,'#fffdf3d9'],[1,'#fff8ea00']]);
+        g.strokeStyle = streak;
+        g.lineWidth = k%3===0 ? 1.8 : 1.1;
+        g.beginPath();
+        g.moveTo(x,y);
+        g.bezierCurveTo(x+length*.46,y-17,x+length*.7,y+6,x+length,y-12);
+        g.stroke();
+      }
+      for (const l of leaves) {
+        const x = left+wrap(l.x+t*130*l.z,span);
+        if (abs(x-middle)>halfWidth+8) continue;
+        const y = l.y+sin(l.phase+2.8*t)*14+cos(x*.04)*9;
+        g.save();
+        g.translate(x, y);
+        g.rotate(.8*cos(t*3+l.phase)-.3);
+        g.scale(l.z, l.z*(.25+.75*sin(t*4+l.phase)));
+        g.fillStyle=l.color;
+        g.fill(leaf);
+        g.restore();
+      }
+    };
+  }
+
+  // Bruit de valeur interpolé, pour les nuages d'orage et la brume des sommets.
+  function mist(g, seed, top, bottom, color, softness) {
+    const rng = generator(seed);
+    const grid = Float32Array.from({ length: 256*256 }, rng);
+    const ease = t => t*t*(3-2*t);
+    const mix = (a,b,f) => a+(b-a)*f;
+    function noise(x,y) {
+      const i = floor(x), j = floor(y);
+      const ix = i&255, nx = (i+1)&255, iy = (j&255)*256, ny = ((j+1)&255)*256;
+      const fx = ease(x-i), fy = ease(y-j);
+      return mix(mix(grid[ix+iy], grid[nx+iy], fx), mix(grid[ix+ny], grid[nx+ny], fx), fy);
+    }
+    const sheet = document.createElement('canvas');
+    sheet.width = span;
+    sheet.height = bottom-top;
+    const brush = sheet.getContext('2d');
+    const pixels = brush.createImageData(span, sheet.height);
+    for (let y=0; y<sheet.height; y++) {
+      for (let x=0; x<span; x++) {
+        const pos = (y*span+x)*4;
+        const u = x*.013, v = y*.036;
+        const n = .49*noise(u,v)+.27*noise(u*2,v*2)+.14*noise(u*4,v*4)
+                  +.07*noise(u*8,v*8)+.03*noise(u*16,v*16);
+        const mask = sin(y/sheet.height*Math.PI);
+        pixels.data[pos] = color[0];
+        pixels.data[pos+1] = color[1];
+        pixels.data[pos+2] = color[2];
+        pixels.data[pos+3] = 255*mask*min(1,max(0,(n-.34)*softness));
+      }
+    }
+    brush.putImageData(pixels, 0, 0);
+    g.drawImage(sheet,left,top);
+  }
+
+  function rainy() {
+    const rng = generator(260);
+    const horizon = 344;
+    const lights = [];
+    const city = layer(g => {
+      rect(g, vertical(g,0,313,'#101f3b','#1f3a5e','#416f91','#90cad6','#accecd'),left,0,span,height);
+      mist(g,22,10,205,[8,26,54],2.65);
+      mist(g,217,58,214,[14,35,62],2.9);
+      mist(g,76,122,256,[36,76,105],2);
+      mist(g,239,161,271,[183,233,238],1.5);
+      glow(g, 118, 228, 107, '#c2f6ec', .62);
+      // Quelques plans de bâtiments se perdent dans la pluie.
+      for (let i=0; i<3; i++) {
+        const fill = ['#6597ac','#467d96','#29566f'][i];
+        for (let x=left; x<right; ) {
+          const w = 5+rng()*15;
+          const y = 247+18*i+sin(x*.037)*13-rng()*42;
+          rect(g,fill,x,y,w,355-y);
+          rect(g,fill,x+w*.25,y-rng()*9,w*.52,10);
+          if (rng()<.28) rect(g,fill,x+w*.5,y-15,.7,17);
+          for (let j=0; j<16; j++) {
+            rect(g,'#d4f7ff77',x+rng()*(w-1),y+3+rng()*41,1.3,1.75);
+          }
+          x += w-.6;
+        }
+        rect(g,vertical(g,201,323,'#89cbdb00','#91c7d7a3'),left,200,span,135);
+      }
+
+      function tower(x,y,w,theme,spire=0) {
+        const edge = w*.74;
+        const wall = ['#204461','#143952','#0c283f','#081c32'][theme];
+        const shade = ['#193952','#112b46','#0c2239','#071829'][theme];
+        const blue = ['#82c4d6','#77bdd4','#b0e8ed','#4b9eb6'];
+        if (spire) {
+          rect(g,shade,x+w*.48,y-spire,w*.04,spire);
+          rect(g,wall,x+w*.39,y-spire*.5,w*.22,spire*.6);
+          rect(g,wall,x+w*.22,y-spire*.24,w*.56,spire*.3);
+          rect(g,'#94ecfb',x+w*.43,y-spire*.43,.85,spire*.23);
+          lights.push([x+w*.5,y-spire]);
+        } else {
+          rect(g,shade,x+w*.23,y-rng()*6,w*.34,6);
+        }
+        rect(g,vertical(g,y,345,wall,shade),x,y,w,355-y);
+        rect(g,shade,x+edge,y,w-edge,355-y);
+        rect(g,'#9bdefb4f',x,y,1,345-y);
+        rect(g,'#02091e69',x,y+1,w,1.4);
+        const slit = rng()>.64;
+        const lamps = rng()*.32+.08;
+        for (let j=y+5; j<horizon-1; j+=4.4) {
+          const row = rng();
+          if (row<.12) continue;
+          for (let i=x+2; i<x+w-2; i+=3.8) {
+            const on = rng();
+            const lit = on<lamps || row>.952;
+            g.globalAlpha = lit ? .4+rng()*.52 : .12;
+            const color = lit && (rng()>.63 || row>.979) ? '#ffd395' : blue[floor(rng()*4)];
+            rect(g,color,i,j,slit?2.8:1.55,slit?1.1:2.1);
+          }
+        }
+        g.globalAlpha = 1;
+        if (spire>25) {
+          rect(g,'#83ecfd',x+1,y+1,edge-1,1.5);
+          rect(g,'#55cced',x+edge-1,y+1,.8,45);
+          glow(g,x+w/2,y,24,'#1db6f7',.3);
+        }
+      }
+      tower(-88,182,32,1,38);
+      tower(-36,243,39,1);
+      tower(14,206,25,1);
+      tower(57,188,28,1,19);
+      tower(89,259,35,1);
+      tower(134,228,27,0,20);
+      tower(172,199,22,1);
+      tower(192,148,34,1,39);
+      tower(231,233,36,1);
+      tower(276,186,29,1,10);
+      tower(395,166,35,1,21);
+      tower(441,205,44,1);
+      rect(g,vertical(g,210,345,'#77cbe500','#72c2d989'),left,210,span,135);
+      for (let x=left; x<right;) {
+        const w = 13+rng()*29;
+        tower(x,300-rng()*49-32*cos(x*.021),w,2,rng()>.78 ? rng()*19 : 0);
+        x+=w+2;
+      }
+      tower(-18,186,40,3,14);
+      tower(28,255,37,2);
+      tower(256,206,38,2,12);
+      tower(282,239,49,3);
+      rect(g,vertical(g,302,345,'#081d3200','#0b2132'),left,302,span,43);
+      for (let x=left; x<right; x+=2+rng()*13) {
+        const color = rng()>.4?'#ffbb6c':'#80e2fb';
+        dot(g,color,x,339, .6+rng());
+        glow(g,x,339,6+rng()*7,color,.44);
+      }
+
+      // Reflets fragmentés de la ville à la surface du fleuve.
+      rect(g,vertical(g,horizon,449,'#214761','#0d263b','#0b1c2a'),left,horizon,span,180);
+      for (let i=0; i<185; i++) {
+        const x = left+rng()*span, h = 16+rng()*110;
+        const c = ['#59b7e5','#efa067','#499eba','#071125','#081728'][floor(rng()*5)];
+        for (let j=0; j<50; j++) {
+          const depth = pow(rng(),1.7);
+          g.globalAlpha = (.14+.56*rng())*(1-depth);
+          rect(g,c,x+(rng()-.5)*(7+depth*18),horizon+depth*h,1+rng()*7,.25+rng()*1.4);
+        }
+      }
+      g.globalAlpha=1;
+    });
+    const drops = Array.from({length: 730}, () => ({
+      x:rng()*span, y:rng()*height, z:pow(rng(),2), speed:325+rng()*180
+    }));
+    const splashes = Array.from({length: 100}, () => ({
+      x:left+rng()*span, y:horizon+5+pow(rng(),1.6)*119, phase:rng(), speed:.8+rng()
+    }));
+    return (g,t,halfWidth) => {
+      city(g);
+      for (const [x,y] of lights) {
+        const flicker = .6+.4*sin(3*t+x);
+        glow(g,x,y,6,'#ff8366',.72*flicker);
+        dot(g,'#ff986d',x,y,1.12*flicker);
+      }
+      for (const s of splashes) {
+        if (abs(s.x-middle)>halfWidth+18) continue;
+        const life = (s.phase+s.speed*t)%1;
+        const r = (1+life*10)*(s.y/350);
+        g.strokeStyle = 'rgba(152,218,250,'+(.6*(1-life))+')';
+        g.lineWidth = .7;
+        g.beginPath();
+        g.ellipse(s.x,s.y,r,r*.18,0,0,tau);
+        g.stroke();
+        if (life<.25) dot(g,'#c7e2ffd9',s.x,s.y-4*sin(life*12),.55);
+      }
+      g.lineCap='round';
+      for (const d of drops) {
+        const dist = t*(d.speed+d.z*370);
+        const y = wrap(d.y+dist, height+40)-32;
+        const x = left+wrap(d.x-dist*.17,span);
+        if (abs(x-middle)>halfWidth+7) continue;
+        const length = 6+25*d.z;
+        g.strokeStyle = 'rgba(192,225,249,'+((.16+d.z*.37)*min(1,(height-y)/208))+')';
+        g.lineWidth = .44+d.z*.84;
+        g.beginPath();
+        g.moveTo(x,y);
+        g.lineTo(x-length*.17,y+length);
+        g.stroke();
+      }
+    };
+  }
+
+  function sunny() {
+    const rng = generator(1845);
+    const sx = 164, sy = 177, horizon = 298;
+    const sky = layer(g => {
+      rect(g,vertical(g,0,290,'#c74c35','#f68039','#ffb43c','#ffda67','#ffebac'),left,0,span,height);
+      glow(g,sx,sy,183,'#ffb922',.92);
+      glow(g,sx,sy,121,'#ffed59',.9);
+      glow(g,sx,sy,81,'#ffffac');
+      for (let i=0; i<28; i++) {
+        const x = left+rng()*span, y = 55+rng()*190;
+        if (abs(x-sx)<114) continue;
+        cirrus(g,x-52,y,35+rng()*163,2+rng()*16,'#fff6b756');
+      }
+      cirrus(g,-64,108,173,29,'#ffeaaa9c');
+      cirrus(g,221,158,156,22,'#fff7ad80');
+      cirrus(g,-32,185,159,13,'#fff0ab8a');
+      cirrus(g,173,223,131,10,'#fff0abd1');
+    });
+    const vista = layer(g => {
+      ridge(g,rng,x => 249+9*sin(x*.047)+6*cos(.071*x), '#ffc064',2);
+      ridge(g,rng,x => 253+17*sin((x-81)*.032)+6*sin(x*.061), '#f7974a',2.2);
+      ridge(g,rng,x => 266+10*cos((x-120)*.031)+6*sin(.054*x), '#e9753f',1.7);
+      ridge(g,rng,x => 285+24*cos(x*.021+3)+sin(x*.07)*3, '#c95135',1.6);
+      glow(g,sx,265,90,'#ffcd56',.73);
+      rect(g,vertical(g,horizon,431,'#ffd56d','#fa8f3c','#c74826','#893025'),left,horizon,span,225);
+      for (let i=0; i<4300; i++) {
+        const x = left+rng()*span, y = horizon+rng()*120;
+        const w = 1+rng()*(4+.13*(y-horizon));
+        rect(g, rng()>.47?'#ffca5357':'#912f262e',x,y,w,.17+rng()*.91);
+      }
+      glow(g,sx,horizon,78,'#ffdc62',.79);
+      for (let i=0; i<700; i++) {
+        const dy = rng()*118;
+        const x = sx+(rng()+rng()+rng()-1.5)*(23+dy*.39);
+        rect(g,rng()>.45?'#fff793af':'#ffce36bc',x,horizon+dy,rng()*(5+dy*.07),.25+rng()*1.25);
+      }
+      // Caps rocheux éclairés à contre-jour.
+      function headland(x,y,w,h,flip,color) {
+        g.save();
+        g.translate(x,y);
+        g.scale(flip*w/200,h/80);
+        path(g,color,'M-235 -32L-167 -21 -128 -26 -108 -12 -69 -18 -46 -4 -21 -8 0 0 45 22 68 27 82 40 122 48 136 62 159 64 169 73 195 78 200 80H-235Z');
+        for (let i=0; i<320; i++) {
+          const u = rng()*321-163;
+          const v = u<0 ? 2+u*.11 : 7+u*.394;
+          dot(g,color,u,v,rng()*6+1,2+rng()*6);
+        }
+        for (let i=0; i<82; i++) {
+          const u = rng()*293-134;
+          const v = u<0 ? 1+u*.11 : 4+u*.394;
+          const size = 1+rng()*5;
+          dot(g,color,u,v,size*.45,size*1.35);
+          rect(g,color,u-.5,v,1,14);
+        }
+        for (let i=0; i<200; i++) {
+          g.globalAlpha = .12+rng()*.33;
+          rect(g,color,rng()*341-156,80+rng()*8,.6+rng()*9,rng()*.9);
+        }
+        g.restore();
+      }
+      headland(-95,226,259,80,1,'#ac3b2c');
+      headland(394,226,186,87,-1,'#933127');
+      headland(-110,248,213,78,1,'#77242a');
+      headland(403,245,156,95,-1,'#6a2228');
+      // Végétation du rivage.
+      const slope = x => 380-39*cos((x+15)*.018)+9*sin(x*.046);
+      ridge(g,rng,slope,vertical(g,330,416,'#70202a','#411725'),4);
+      for (let i=0;i<1300;i++) {
+        const x = left+rng()*span;
+        dot(g,'#461724',x,slope(x)+11,rng()*9,5+rng()*14);
+      }
+      ridge(g,rng,x => 407-32*cos((x+24)*.016),vertical(g,374,480,'#351524','#231320'),3);
+    });
+    const stars = Array.from({length: 124}, () => ({
+      x:(rng()+rng()+rng()-1.5), y:rng()*90, phase:rng()*tau, size:rng()*2.2+.65
+    }));
+    const beams = Array.from({length: 40}, () => ({
+      angle:rng()*tau, width:rng()*.11+.01, length:90+rng()*124
+    }));
+    return (g,t) => {
+      sky(g);
+      g.save();
+      g.translate(sx,sy);
+      g.rotate(.056*t);
+      const beam = gradient(g.createRadialGradient(0,0,36,0,0,182),
+        [[0,'#ffffb069'],[.47,'#ffff9c23'],[1,'#fff48000']]);
+      g.fillStyle = beam;
+      for (const b of beams) {
+        g.beginPath();
+        g.moveTo(0,0);
+        g.arc(0,0,b.length,b.angle,b.angle+b.width);
+        g.fill();
+      }
+      g.restore();
+      const pulse = sin(t*1.5);
+      glow(g,sx,sy,93+9*pulse,'#fff99b',.72+pulse*.16);
+      glow(g,sx,sy,64+4*pulse,'#fffcad',.98);
+      dot(g,'#ffffcd46',sx,sy,51.5+.7*pulse);
+      dot(g,vertical(g,sy-48,sy+48,'#fffef3','#fffed3'),sx,sy,48);
+      vista(g);
+
+      for (const star of stars) {
+        const l = max(0,sin(star.phase+t*2.7));
+        const x = sx+star.x*(27+.25*star.y);
+        const y = horizon+star.y+sin(t*1.7+star.phase)*.85;
+        g.globalAlpha = l;
+        const r = star.size*l;
+        dot(g,'#fffde1',x,y,r*3.1,.94*r*.5);
+        if (r>2.42) dot(g,'#fffcc5',x,y,.6,r*1.72);
+      }
+      g.globalAlpha = 1;
+      g.save();
+      g.translate(222+sin(t*.19)*13,345+sin(t*1.82)*.68);
+      g.rotate(sin(t*1.45)*.038);
+      path(g,'#7c2023a6','M-12 3h26L6 5H-5L0 6L-7 7L4 8L4 9H-10L-1 7L-6 6Z');
+      path(g,'#511829','M-15 -4L14 -4L9 0H-10ZM0 -37V-6L-13 -6Q-4 -21 0 -37M2 -32Q11 -20 11 -7H2Z');
+      rect(g,'#511829',0,-39,.8,37);
+      g.restore();
+      // Vol d'oiseaux.
+      for (const [dx,dy,size] of [[0,0,1],[25,-9,.74],[12,13,.64],[51,5,.54],[-17,17,.47],
+                                  [393,51,.55],[411,45,.68],[432,54,.44]]) {
+        const x = left+wrap(297+dx+10*t,span);
+        const y = 145+dy+8*cos(t*.62+size);
+        const wing = (3+sin(t*3.2+dx)*2.65)*size;
+        g.beginPath();
+        g.moveTo(x-9*size,y-wing);
+        g.quadraticCurveTo(x-4*size,y-wing,x,y);
+        g.quadraticCurveTo(x+2*size,y-wing-1,x+8*size,y-wing-1);
+        g.quadraticCurveTo(x+3*size,y-wing+1,x,y+2*size);
+        g.quadraticCurveTo(x-3*size,y-wing+1,x-9*size,y-wing);
+        g.fillStyle='#742d29';
+        g.fill();
+      }
+    };
+  }
+
+  function fir(g, rng, x, y, h, color, snow) {
+    g.save();
+    g.translate(x, y-h);
+    g.scale(h*.01, h*.01);
+    rect(g, color, -1.05, 8, 2.1, 92);
+    for (let i=10; i>=0; i--) {
+      const w = 3.2+i*1.6;
+      const base = i*7.5;
+      for (let side of [-1,1]) {
+        g.save();
+        g.translate(0,base);
+        g.scale(side*w*(.78+rng()*.42)/20,.6+.05*i);
+        path(g,color,'M-1 -2Q5 10 16 15L13 15L21 23L14 21L15 23L8 20L9 23L-1 19Z');
+        if (snow) {
+          path(g,snow,'M-1 -4Q2 -4 5 3Q13 11 15 11L13 12Q18 14 20 18Q18 19 10 16L11 18Q7 17 2 14L3 17L-1 14Z');
+          if (side===-1) path(g,'#ecf6ff8c','M0 -4Q6 5 15 11L11 11L18 16L7 12L9 14L1 10Z');
+        }
+        g.restore();
+      }
+    }
+    g.restore();
+  }
+
+  function snowy() {
+    const rng = generator(999);
+    const alpine = layer(g => {
+      rect(g,vertical(g,0,263,'#2d4d82','#527bb6','#91b9e8','#d9eaff'),left,0,span,height);
+      mist(g,276,51,195,[205,224,255],1.67);
+      glow(g, 78, 162, 89,'#ffdde9',.44);
+      ridge(g,rng,x => 205+26*cos(.046*x)+11*sin(.015*x), '#98b7de',4.4);
+      function peak(x,y,scale) {
+        g.save();
+        g.translate(x,y);
+        g.scale(scale,scale);
+        path(g,'#6789bd','M-163 131L-92 85L-79 67L-54 57L-32 31L-26 31L-11 11L0 0L13 18L25 25L45 51L66 59L86 80L98 85L151 132Z');
+        path(g,'#afcaea','M0 0L-11 30L-30 47L-44 73L-81 101L-123 112L-92 85L-79 67L-54 57L-32 31L-26 31L-11 11Z');
+        path(g,'#e1efff','M-99 94L-80 68L-54 57L-32 31L-26 31L-11 11L0 0L13 18L25 25L45 51L19 33L23 43L4 25L13 48L1 34L-4 18L-21 49L-16 32L-46 67L-35 47L-54 64L-49 57L-68 69L-63 74Z');
+        path(g,'#dfeaffb2','M-46 75L-30 52L-36 66L-7 32L-18 58L-13 57L-23 74L-17 72L-45 95L-30 77L-53 93ZM33 45L53 61L72 69L96 93L65 75L75 91L52 76L57 86Z');
+        path(g,'#49659a82','M5 41L18 58L17 50L48 83L34 76L67 108L30 91Z');
+        g.restore();
+      }
+      peak(-78,136,1.3);
+      peak(74,164,.94);
+      peak(205,114,1.15);
+      peak(328,168,.95);
+      peak(421,117,1.1);
+      rect(g,vertical(g,158,256,'#b7dafa00','#c4dcf7'),left,158,span,98);
+      mist(g,15,175,270,[238,246,255],2);
+      for (let i=0; i<3; i++) {
+        const c = ['#7a9ac5','#5577a5','#37557f'][i];
+        const terrain = x => 257+19*i+12*sin(x*.02+i*.4);
+        ridge(g,rng,terrain,c,1);
+        for (let x=left; x<right; x+=2+rng()*5) {
+          fir(g,rng,x,terrain(x)+9,17+rng()*(22+i*12),c);
+        }
+      }
+      path(g,vertical(g,269,363,'#b6d2f3','#6b94cc'),
+        'M-230 300Q-139 267 -47 281T116 299Q230 310 284 286T550 278V520H-230Z');
+      for (let x=left; x<right; x+=11+rng()*20) {
+        if (x>92 && x<228) continue;
+        fir(g,rng,x,310+rng()*16,53+rng()*74,'#294876','#7598c9');
+      }
+    });
+    const lodge = layer(g => {
+      // Refuge en bois, fenêtres à croisillons et neige épaisse sur le toit.
+      path(g,'#354064','M99 304L148 245L192 300V332H99Z');
+      path(g,'#1c2a4b','M184 298L227 295V325L184 332Z');
+      for (let i=0; i<8; i++) {
+        rect(g,'#172541a8',104,302+4*i,84,1.1);
+      }
+      path(g,'#212b4a','M148 242L194 246L238 300L184 307Z');
+      path(g,vertical(g,244,298,'#edf6ff','#92b7ed'),
+        'M146 241Q153 239 174 241L194 241Q199 240 203 249L240 293Q245 299 239 301Q234 302 233 299L211 300Q202 303 196 301L187 304Z');
+      path(g,'#d9edff','M148 242Q165 239 185 242L231 293L191 296Z');
+      path(g,'#18273f','M92 310L144 242H151L198 307L190 310L148 255L100 313Z');
+      path(g,'#f3f8ff','M88 302L139 239Q146 231 153 240L197 299Q202 308 194 307L146 246L97 308Q87 312 88 302Z');
+      path(g,'#354065','M180 248V223H193V264Z');
+      rect(g,'#222e4c',188,221,6,36);
+      rect(g,'#dcefff',178,219,18,6);
+      function windowLight(x,y,w,h) {
+        glow(g,x+w/2,y+h/2,w*2.35,'#ff8728',.56);
+        rect(g,'#482b32',x-2,y-2,w+4,h+4);
+        rect(g,vertical(g,y,y+h,'#fff6ab','#ff9d38'),x,y,w,h);
+        rect(g,'#844526',x+w*.48,y,1.35,h);
+        rect(g,'#844526',x,y+h*.37,w,1.35);
+        rect(g,'#c7dafa',x-2,y+h+1,w+4,2);
+      }
+      windowLight(138,272,17,17);
+      windowLight(114,305,13,16);
+      windowLight(164,305,13,16);
+      windowLight(210,304,10,14);
+      rect(g,'#182438',136,300,20,34);
+      windowLight(140,303,12,13);
+      path(g,vertical(g,322,381,'#e2efff','#769ad1'),
+        'M-230 330Q-70 286 81 324Q117 331 149 329Q215 324 238 321Q320 300 550 336V520H-230Z');
+      g.save();
+      g.translate(149,331);
+      g.scale(1,.22);
+      glow(g,0,0,57,'#ffb96a',.6);
+      g.restore();
+      path(g,'#7494cb','M144 330Q188 335 146 343T158 365L185 365Q129 349 161 343T151 330Z');
+      path(g,'#c5dcf8','M-230 361Q-20 305 88 342T354 335T550 315V520H-230Z');
+      for (const [x,y,h] of [[-90,367,243],[-15,344,154],[33,351,213],[77,351,117],[254,348,148],[302,369,232],[399,372,205],[459,355,127]]) {
+        fir(g,rng,x,y,h,'#152e57','#759acc');
+      }
+      ridge(g,rng,x => 357+13*sin(.023*x-3),vertical(g,345,445,'#92b4e1','#5174aa','#2c4470'),.56);
+      for (let x=left; x<right; x+=10+rng()*15) {
+        const scale = min(1,abs((x-164)/150));
+        fir(g,rng,x,428+rng()*42,39+(44+rng()*96)*scale*scale,'#0c2142','#35537d');
+      }
+      ridge(g,rng,x => 438-21*cos(.025*x),vertical(g,410,510,'#1b385e','#0f203a'),1.8);
+    });
+    const flakes = Array.from({length: 705}, () => ({
+      x: rng()*span, y: rng()*height, z: pow(rng(),2), phase:rng()*tau, speed:20+rng()*24
+    }));
+    return (g,t,halfWidth) => {
+      alpine(g);
+      for (let i=0; i<14; i++) {
+        const phase = wrap(t*.22+i/14,1);
+        glow(g,187+phase*(23+sin(t*.7+phase*6)*12),217-phase*73,6+phase*21,'#e9f1ff',.46*(1-phase));
+      }
+      lodge(g);
+      for (const f of flakes) {
+        const x = left+wrap(f.x+10*t+sin(t+f.phase)*12+cos(.6*t+f.phase)*8,span);
+        if (abs(x-middle)>halfWidth+8) continue;
+        const y = wrap(f.y+t*(f.speed+f.z*47),height+16)-8;
+        const r = .65+f.z*1.95;
+        g.globalAlpha = min(1,max(0,(height-y)/145))*(.74+.25*sin(t*1.8+f.phase));
+        if (f.z>.88) glow(g,x,y,r*2.55,'#ffffff',.62);
+        dot(g,'#f6fcff',x,y,r);
+      }
+      g.globalAlpha = 1;
+    };
+  }
+
+  const gallery = document.querySelector('.gallery');
+  const menu = document.querySelector('nav');
+  const playback = document.getElementById('playback');
+  const units = document.querySelectorAll('[data-unit]');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+  let selected = 'all', time = 0, last = 0, frame = 0;
+  let playing = !motion.matches;
+
+  const cards = weather.map(w => {
+    const button = document.createElement('button');
+    button.className = 'card';
+    button.style.setProperty('--shade', w.shade);
+    button.innerHTML = `
+      <canvas aria-hidden="true"></canvas>
+      <span class="condition">${icon(w.id)}${w.label}</span>
+      <span class="info">
+        <span class="temperature"></span>
+        <span class="stats">
+          <span class="reading">${icon('wind')}${w.speed} km/h</span>
+          <span class="reading">${icon('drop')}${w.humidity} %</span>
+        </span>
+      </span>`;
+    button.setAttribute('aria-pressed','false');
+    button.addEventListener('click', () => setWeather(selected === w.id ? 'all' : w.id));
+    gallery.append(button);
+    const tab = document.createElement('button');
+    tab.dataset.view = w.id;
+    tab.setAttribute('aria-pressed','false');
+    tab.innerHTML = icon(w.id) + w.label;
+    menu.append(tab);
+    const canvas = button.querySelector('canvas');
+    const g = canvas.getContext('2d',{alpha:false});
+    const render = w.draw();
+    return { ...w, button, canvas, g, render, visible: false };
+  });
+
+  // API de démonstration : setWeather('wind' | 'rain' | 'sun' | 'snow' | 'all').
+  function setWeather(id) {
+    if (id !== 'all' && !cards.some(c => c.id === id)) return;
+    selected = id;
+    gallery.classList.toggle('focused', id !== 'all');
+    for (const c of cards) c.button.setAttribute('aria-pressed', id === c.id);
+    for (const tab of menu.children) tab.setAttribute('aria-pressed', tab.dataset.view === id);
+  }
+
+  menu.addEventListener('click', e => {
+    const tab = e.target.closest('button');
+    if (tab) setWeather(tab.dataset.view);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') setWeather('all');
+  });
+  function setUnit(unit) {
+    for (const b of units) b.setAttribute('aria-pressed', b.dataset.unit === unit);
+    for (const c of cards) {
+      const n = unit === 'C' ? c.temp : Math.round(c.temp * 9/5 + 32);
+      c.button.querySelector('.temperature').textContent = String(n).replace('-','−') + '°';
+      c.button.setAttribute('aria-label',
+        `${c.label}, ${n} °${unit}, vent ${c.speed} km/h, humidité ${c.humidity} %`);
+    }
+  }
+  units.forEach(b => b.addEventListener('click', () => setUnit(b.dataset.unit)));
+  setUnit('C');
+
+  // Le temps des quatre scènes reste synchronisé, y compris après une pause.
+  function paint(c) {
+    if (!c.visible) return;
+    const {canvas, g} = c;
+    const scale = canvas.height/height;
+    g.setTransform(scale,0,0,scale,canvas.width/2-middle*scale,0);
+    c.render(g,time,canvas.width/(2*scale));
+  }
+
+  const sizeObserver = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      const c = cards.find(c => c.button === entry.target);
+      const {width:w, height:h} = entry.contentRect;
+      c.visible = w>0 && h>0;
+      if (!c.visible) continue;
+      const ratio = min(2, max(1.25, window.devicePixelRatio || 1));
+      c.canvas.width = Math.round(w*ratio);
+      c.canvas.height = Math.round(h*ratio);
+      paint(c);
+    }
+  });
+  cards.forEach(c => sizeObserver.observe(c.button));
+
+  function animate(now) {
+    if (last) time += min(.08, (now-last)/1000);
+    last = now;
+    cards.forEach(paint);
+    frame = requestAnimationFrame(animate);
+  }
+  function updatePlayback() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    playback.querySelector('use').setAttribute('href', playing ? '#pause' : '#play');
+    const label = playing ? 'Mettre en pause' : 'Lire les animations';
+    playback.setAttribute('aria-label', label);
+    playback.title = label;
+    if (playing && !document.hidden) frame = requestAnimationFrame(animate);
+  }
+  playback.addEventListener('click', () => { playing = !playing; updatePlayback() });
+  motion.addEventListener('change', () => { playing = !motion.matches; updatePlayback() });
+  document.addEventListener('visibilitychange', updatePlayback);
+  updatePlayback();
+  </script>
+</body>
+</html>

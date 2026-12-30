@@ -745,6 +745,19 @@ window.PROJECTS = [
   "model": "claude-opus-56-extra-ultracode",
   "modelName": "Claude Opus 5.6 · extra ultracode",
   "family": "claude",
+  "type": "weather",
+  "title": "Un paysage, quatre temps",
+  "slug": "meteo",
+  "url": "claude-opus-56-extra-ultracode/meteo.html",
+  "source": "claude-opus-56-extra-ultracode/meteo.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-29"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
   "type": "other",
   "title": "Le Dragon rouge",
   "slug": "red-dragon",
@@ -1598,6 +1611,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-12-12"
+ },
+ {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "weather",
+  "title": "Météo animée",
+  "slug": "meteo",
+  "url": "gpt-63-astra-very-high/meteo.html",
+  "source": "gpt-63-astra-very-high/meteo.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-29"
  },
  {
   "model": "gpt-63-astra-very-high",
