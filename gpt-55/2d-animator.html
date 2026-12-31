@@ -1311,27 +1311,45 @@
       setStatus('JSON exporte.');
     }
 
+    // Un projet importe peut avoir ete trafique : on ne garde que des valeurs du type attendu.
+    function toNumber(value, fallback) {
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function toPoint(point, fallback) {
+      return { x: toNumber(point?.x, fallback.x), y: toNumber(point?.y, fallback.y) };
+    }
+
+    function toKeyframe(key) {
+      const pose = Object.entries(key?.pose || {}).filter(([, value]) => Number.isFinite(value));
+      return { frame: Math.max(0, Math.round(toNumber(key?.frame, 0))), pose: Object.fromEntries(pose) };
+    }
+
     async function importProject(file) {
       if (!file) return;
       const text = await file.text();
       const data = JSON.parse(text);
-      state.imageData = data.imageData || '';
+      state.imageData = /^data:/i.test(data.imageData) ? data.imageData : '';
       state.image = state.imageData ? await loadImageFromDataUrl(state.imageData) : null;
       state.duration = Number(data.duration) || 120;
       state.frame = clamp(Number(data.frame) || 0, 0, state.duration);
       state.meshDensity = Number(data.meshDensity) || 22;
-      state.bones = (data.bones || []).map((bone, index) => ({
-        id: bone.id || uid('bone'),
-        name: bone.name || `Os ${index + 1}`,
-        parent: bone.parent || null,
-        restStart: bone.restStart || { x: 0, y: 0 },
-        restEnd: bone.restEnd || { x: 80, y: 0 },
-        length: bone.length || dist(bone.restStart || { x: 0, y: 0 }, bone.restEnd || { x: 80, y: 0 }),
-        restAngle: bone.restAngle ?? angle(bone.restStart || { x: 0, y: 0 }, bone.restEnd || { x: 80, y: 0 }),
-        pose: bone.pose || 0,
-        color: bone.color || palette[index % palette.length]
-      }));
-      state.keyframes = data.keyframes || [];
+      state.bones = (data.bones || []).map((bone, index) => {
+        const restStart = toPoint(bone.restStart, { x: 0, y: 0 });
+        const restEnd = toPoint(bone.restEnd, { x: 80, y: 0 });
+        return {
+          id: String(bone.id || uid('bone')),
+          name: String(bone.name || `Os ${index + 1}`),
+          parent: bone.parent ? String(bone.parent) : null,
+          restStart,
+          restEnd,
+          length: toNumber(bone.length, 0) || dist(restStart, restEnd),
+          restAngle: toNumber(bone.restAngle, angle(restStart, restEnd)),
+          pose: toNumber(bone.pose, 0),
+          color: /^#[0-9a-f]{3,8}$/i.test(bone.color) ? bone.color : palette[index % palette.length]
+        };
+      });
+      state.keyframes = (data.keyframes || []).map(toKeyframe);
       state.selectedBoneId = state.bones[0]?.id || null;
       frameSlider.max = state.duration;
       document.getElementById('durationInput').value = state.duration;

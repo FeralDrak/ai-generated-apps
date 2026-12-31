@@ -6720,7 +6720,13 @@ const ECRANS = {};                              /* id -> {rendu, decor, musique,
 
 /* ---------- Sauvegarde ----------------------------------------------------------------- */
 const CLE = 'braise.';
-const lireLS = (k, d) => { try { const v = localStorage.getItem(CLE + k); return v ? JSON.parse(v) : d; } catch { return d; } };
+/* Une sauvegarde peut venir d’un fichier trafiqué : aucun de ses textes ne doit pouvoir devenir du HTML. */
+function propre(k, v) {
+  if (typeof v === 'string') return v.replace(/[<>"]|&(?=[#\w])/g, c => ({ '<': '‹', '>': '›', '"': '”', '&': '＆' }[c]));
+  if (v && typeof v === 'object') for (const id of Object.keys(v)) if (/[<>"&]/.test(id)) delete v[id];
+  return v;
+}
+const lireLS = (k, d) => { try { const v = localStorage.getItem(CLE + k); return v ? JSON.parse(v, propre) : d; } catch { return d; } };
 const ecrireLS = (k, v) => { try { localStorage.setItem(CLE + k, JSON.stringify(v)); return true; } catch { if (!ecrireLS.dit) { ecrireLS.dit = 1; annonce('Le navigateur refuse la sauvegarde : la partie sera perdue en fermant la page.', { c: 'var(--rubis)', ms: 9000 }); } return false; } };
 const effacerLS = k => { try { localStorage.removeItem(CLE + k); } catch { /* stockage indisponible */ } };
 const META0 = () => ({ v: 1, parties: 0, victoires: 0, braises: ['rouge'], usure: 0, nef: [], ancestral: null, vus: {}, hauts: {}, opt: { fx: .8, mus: .5, calme: matchMedia('(prefers-reduced-motion: reduce)').matches, vite: false, plein: false } });
@@ -7018,7 +7024,7 @@ ACT.opt_calme = v => { META.opt.calme = v; document.body.classList.toggle('calme
 ACT.opt_plein = v => { META.opt.plein = v; sauverMeta(); if (v && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => 0); if (!v && document.fullscreenElement) document.exitFullscreen().catch(() => 0); };
 ACT.exporter = () => { const b = new Blob([JSON.stringify({ jeu: 'dette-de-braise', meta: META, partie: lireLS('partie', null) })], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'dette-de-braise.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); annonce('Sauvegarde exportée.', { icone: 'telecharger' }); };
 ACT.importer = async (v, el) => {
-  const f = el.files && el.files[0]; if (!f) return; let d; try { d = JSON.parse(await f.text()); if (d.jeu !== 'dette-de-braise' || !metaValide(d.meta)) throw new Error('format'); } catch { el.value = ''; annonce('Ce fichier n’est pas une sauvegarde de Dette de braise.', { c: 'var(--rubis)' }); return; }
+  const f = el.files && el.files[0]; if (!f) return; let d; try { d = JSON.parse(await f.text(), propre); if (d.jeu !== 'dette-de-braise' || !metaValide(d.meta)) throw new Error('format'); } catch { el.value = ''; annonce('Ce fichier n’est pas une sauvegarde de Dette de braise.', { c: 'var(--rubis)' }); return; }
   if ((G || partieSauvee()) && !await demander({ titre: 'Remplacer vos parties ?', txt: 'Le contenu du fichier prendra la place de la partie en cours et de la Nef.', oui: 'Remplacer', non: 'Annuler', danger: 1 })) { el.value = ''; return; }
   ecrireLS('meta', d.meta); if (partieValide(d.partie)) ecrireLS('partie', d.partie); else effacerLS('partie'); GEL = 1; location.reload();
 };
@@ -7044,7 +7050,7 @@ ECRANS.lignee = {
   nu: 1, decor: ['fin', [50, 50, 1.1], .6], retour: false, musique: 'titre',
   rendu() {
     return `<div class="depart"><div class="tete"><button class="btn btn--sm" data-act="titre">${ic('retour')}Titre</button><div class="tete__t"><h2>La Nef</h2><p class="c-sable">${plural(META.parties, 'partie')}, ${plural(META.victoires, 'feu gagné', 'feux gagnés')}. Chaque vitrail est le chef-d’œuvre d’une partie.</p></div></div>
-      <div class="nef scroll">${META.nef.length ? META.nef.map((n, i) => `<figure class="pan nef__c app" style="--i:${Math.min(i, 10)}"><img src="${n.chef ? OBJETS.url(n.chef, { mode: 'icone', graine: i + 1 }) : urlPortrait('grillon')}" alt=""><figcaption><b class="disp">${n.chef ? esc(n.chef.nom ? '« ' + n.chef.nom + ' »' : P_[n.chef.pat].nom) : 'Aucune pièce'}</b><span class="${n.victoire ? 'c-or' : 'c-mal'}">${ISSUES[n.issue]}, jour ${n.jour}</span><span class="c-sable">${n.chef ? `Éclat ${fmt(n.chef.eclat)}, ` : ''}${fmt(n.score)} points</span><span class="c-cendre t-s">${B_[n.braise].nom}${n.usure ? `, Usure ${n.usure}` : ''}${n.morts ? `, ${plural(n.morts, 'mort')}` : ''}</span></figcaption></figure>`).join('') : '<p class="t-l centre">La Nef est vide. Les murs attendent.</p>'}</div>
+      <div class="nef scroll">${META.nef.length ? META.nef.map((n, i) => `<figure class="pan nef__c app" style="--i:${Math.min(i, 10)}"><img src="${n.chef ? OBJETS.url(n.chef, { mode: 'icone', graine: i + 1 }) : urlPortrait('grillon')}" alt=""><figcaption><b class="disp">${n.chef ? esc(n.chef.nom ? '« ' + n.chef.nom + ' »' : P_[n.chef.pat].nom) : 'Aucune pièce'}</b><span class="${n.victoire ? 'c-or' : 'c-mal'}">${ISSUES[n.issue]}, jour ${fmt(n.jour)}</span><span class="c-sable">${n.chef ? `Éclat ${fmt(n.chef.eclat)}, ` : ''}${fmt(n.score)} points</span><span class="c-cendre t-s">${B_[n.braise].nom}${n.usure ? `, Usure ${fmt(n.usure)}` : ''}${n.morts ? `, ${plural(n.morts, 'mort')}` : ''}</span></figcaption></figure>`).join('') : '<p class="t-l centre">La Nef est vide. Les murs attendent.</p>'}</div>
       <div class="ligne g2 ligne--wrap">${BRAISES.map(b => `<span class="tag" data-bulle="t:${esc(META.braises.includes(b.id) ? b.regle : b.cle)}">${ic(META.braises.includes(b.id) ? 'b_' + b.id : 'cadenas')}${META.braises.includes(b.id) ? b.nom : 'endormie'}</span>`).join('')}<span class="tag">Usure débloquée : ${META.usure}</span>${META.ancestral ? `<span class="tag tag--or">${META.ancestral.nats.map(n => ic(n)).join('')}${esc(META.ancestral.nom)}</span>` : ''}</div></div>`;
   },
 };

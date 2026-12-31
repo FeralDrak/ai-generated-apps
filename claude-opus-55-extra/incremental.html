@@ -1300,16 +1300,22 @@ function moonFill() {
 }
 
 /* ---------- Sauvegarde ---------- */
+/* Une sauvegarde peut venir d’un fichier trafiqué : aucun de ses textes ne doit pouvoir devenir du HTML. */
+function cleanSave(k, v) {
+  if (typeof v === 'string') return v.replace(/[<>"]|&(?=[#\w])/g, c => ({ '<': '‹', '>': '›', '"': '”', '&': '＆' }[c]));
+  if (v && typeof v === 'object') for (const id of Object.keys(v)) if (/[<>"&]/.test(id)) delete v[id];
+  return v;
+}
 function mergeDefaults(target, def) {
   for (const k in def) {
-    if (target[k] === undefined || target[k] === null) target[k] = def[k];
+    if (target[k] === undefined || target[k] === null || typeof target[k] !== typeof def[k] || Array.isArray(target[k]) !== Array.isArray(def[k])) target[k] = def[k];
     else if (typeof def[k] === 'object' && def[k] && !Array.isArray(def[k]) && typeof target[k] === 'object') mergeDefaults(target[k], def[k]);
   }
   return target;
 }
 function serialize() { S.lastTick = Date.now(); return JSON.stringify(S); }
 function deserialize(str) {
-  const o = JSON.parse(str);
+  const o = JSON.parse(str, cleanSave);
   if (!o || typeof o !== 'object' || !Array.isArray(o.wolves)) throw new Error('Sauvegarde invalide');
   const s = mergeDefaults(o, newState());
   if (s.stats.bestRun === null) s.stats.bestRun = Infinity;
@@ -2909,7 +2915,7 @@ function openOptions() {
   Sound.init();
   Modal.show(`<div class="mk">Réglages</div><h2>Options</h2>
     <div class="opt-row"><span>Son</span><label class="toggle"><input type="checkbox" id="o-sound" ${S.settings.sound ? 'checked' : ''}><span class="sw"></span></label></div>
-    <div class="opt-row"><span>Volume</span><input type="range" id="o-vol" min="0" max="1" step="0.05" value="${S.settings.volume}"></div>
+    <div class="opt-row"><span>Volume</span><input type="range" id="o-vol" min="0" max="1" step="0.05" value="${+S.settings.volume}"></div>
     <div class="opt-row"><span>Ambiance (vent)</span><label class="toggle"><input type="checkbox" id="o-amb" ${S.settings.ambient !== false ? 'checked' : ''}><span class="sw"></span></label></div>
     <div class="opt-row"><span>Particules (neige, feuilles…)</span><label class="toggle"><input type="checkbox" id="o-part" ${S.settings.particles ? 'checked' : ''}><span class="sw"></span></label></div>
     <div class="opt-row"><span>Notation des nombres</span><div class="seg" id="o-not"><button data-n="fr">1,50 Md</button><button data-n="sci">1,50e9</button></div></div>

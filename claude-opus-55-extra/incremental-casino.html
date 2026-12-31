@@ -1165,9 +1165,15 @@ function newState(){
     seen: {}, lastSave: Date.now(), won: false, created: Date.now(), rerollAt: 0, helpAt: 0, view: 'slots',
   };
 }
+/* Une sauvegarde peut venir d’un fichier trafiqué : aucun de ses textes ne doit pouvoir devenir du HTML. */
+function cleanSave(k, v) {
+  if (typeof v === 'string') return v.replace(/[<>"]|&(?=[#\w])/g, c => ({ '<': '‹', '>': '›', '"': '”', '&': '＆' }[c]));
+  if (v && typeof v === 'object') for (const id of Object.keys(v)) if (/[<>"&]/.test(id)) delete v[id];
+  return v;
+}
 function deepFill(target, def){
   for (const k in def){
-    if (!(k in target)) target[k] = def[k];
+    if (!(k in target) || (def[k] !== null && target[k] !== null && (typeof target[k] !== typeof def[k] || Array.isArray(target[k]) !== Array.isArray(def[k])))) target[k] = def[k];
     else if (def[k] && typeof def[k] === 'object' && !Array.isArray(def[k]) && target[k] && typeof target[k] === 'object') deepFill(target[k], def[k]);
   }
   return target;
@@ -1181,7 +1187,7 @@ function loadState(){
   } catch (e) { return null; }
 }
 function parseSave(raw){
-  const d = JSON.parse(raw);
+  const d = JSON.parse(raw, cleanSave);
   if (!d || typeof d !== 'object' || !d.run) return null;
   const def = newState();
   deepFill(d, def);
@@ -3812,7 +3818,7 @@ function buyCrown(){
   unlockAch('a_crown');
   sfx.jackpot(); fxConfetti(260); bigWin('ROI DES CASINOS', crownCost(), 0);
   const t = S.stats.time;
-  setTimeout(() => modal({ title: 'Vous êtes le Roi des casinos !', wide: true, body: `<p>Parti d'une arrière-salle avec ${START_CHIPS} jetons, vous voici propriétaire de la couronne du jeu sur toute la Riviera.</p><p>Temps de jeu total : <b>${fmtTime(t)}</b> · Prestiges : <b>${S.prestiges}</b> · Manches jouées : <b>${fmt(S.stats.rounds)}</b> · Plus gros gain : <b>${fmt(S.stats.biggest)}</b></p><p>${first ? 'Merci d\'avoir joué ! ' : ''}La partie continue : accumulez des Étoiles, maximisez vos maîtrises et complétez tous les succès.</p>`, buttons: [{ label: 'Continuer à jouer', cls: 'btn-gold' }] }), 1600);
+  setTimeout(() => modal({ title: 'Vous êtes le Roi des casinos !', wide: true, body: `<p>Parti d'une arrière-salle avec ${START_CHIPS} jetons, vous voici propriétaire de la couronne du jeu sur toute la Riviera.</p><p>Temps de jeu total : <b>${fmtTime(t)}</b> · Prestiges : <b>${fmt(S.prestiges)}</b> · Manches jouées : <b>${fmt(S.stats.rounds)}</b> · Plus gros gain : <b>${fmt(S.stats.biggest)}</b></p><p>${first ? 'Merci d\'avoir joué ! ' : ''}La partie continue : accumulez des Étoiles, maximisez vos maîtrises et complétez tous les succès.</p>`, buttons: [{ label: 'Continuer à jouer', cls: 'btn-gold' }] }), 1600);
   go('venues');
 }
 VIEWS.venues = {

@@ -1816,9 +1816,15 @@ function fixState() {
   ecoDirty = true; STV++; WCACHE.clear();
   for (const k of RKEYS) RATE[k] = 0;
 }
+/* Une sauvegarde peut venir d’un fichier trafiqué : aucun de ses textes ne doit pouvoir devenir du HTML. */
+function cleanSave(k, v) {
+  if (typeof v === 'string') return v.replace(/[<>"]|&(?=[#\w])/g, c => ({ '<': '‹', '>': '›', '"': '”', '&': '＆' }[c]));
+  if (v && typeof v === 'object') for (const id of Object.keys(v)) if (/[<>"&]/.test(id)) delete v[id];
+  return v;
+}
 function loadGame(str) {
   try {
-    const s = JSON.parse(str != null ? str : localStorage.getItem(SAVE_KEY));
+    const s = JSON.parse(str != null ? str : localStorage.getItem(SAVE_KEY), cleanSave);
     if (!s || !Array.isArray(s.tiles) || !s.tiles.length) return false;
     S = s; fixState(); return true;
   } catch (e) { console.warn('Chargement impossible', e); return false; }
@@ -3229,7 +3235,7 @@ function openHelp() {
   </div><div class="mfoot"><button class="btn primary" data-act="close">Compris</button></div>`, 'mid', { kind: 'help' });
 }
 function openMenu() {
-  openModal(`${mhead('☰ Menu')}<div class="mbody"><div class="kv"><span>Difficulté</span><span>${DIFF[S.diff].n}</span><span>Graine du monde</span><span>${S.seed}</span><span>Temps de jeu</span><span>${fmtT(S.time)}</span><span>Dernière sauvegarde</span><span>${new Date(S.saved).toLocaleTimeString('fr-FR')}</span></div>
+  openModal(`${mhead('☰ Menu')}<div class="mbody"><div class="kv"><span>Difficulté</span><span>${DIFF[S.diff].n}</span><span>Graine du monde</span><span>${esc(S.seed)}</span><span>Temps de jeu</span><span>${fmtT(S.time)}</span><span>Dernière sauvegarde</span><span>${new Date(S.saved).toLocaleTimeString('fr-FR')}</span></div>
   <div class="row wrap mt2"><button class="btn primary" data-act="save">💾 Sauvegarder</button><button class="btn" data-act="export">📤 Exporter</button><button class="btn" data-act="import">📥 Importer</button><button class="btn danger" data-act="newgame">🔄 Nouvelle partie</button></div><div id="menux" class="mt2"></div></div>`, '', { kind: 'menu' });
 }
 Object.assign(ACT, {

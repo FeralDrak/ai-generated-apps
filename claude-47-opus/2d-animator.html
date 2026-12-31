@@ -1380,21 +1380,41 @@ $('importJson').addEventListener('change', e => {
   e.target.value = '';
 });
 
+// An imported project may have been tampered with: keep only values of the expected type.
+function toNumber(v, fallback = 0) {
+  return Number.isFinite(v) ? v : fallback;
+}
+function toSkin(s, z) {
+  if (!s || typeof s !== 'object') return null;
+  return {
+    sx: toNumber(s.sx), sy: toNumber(s.sy), sw: toNumber(s.sw), sh: toNumber(s.sh),
+    offsetX: toNumber(s.offsetX), offsetY: toNumber(s.offsetY),
+    rotation: toNumber(s.rotation), z: toNumber(s.z, z),
+  };
+}
+function toTracks(tracks) {
+  const out = {};
+  for (const [boneId, keys] of Object.entries(tracks || {})) {
+    if (Array.isArray(keys)) out[boneId] = keys.map(k => ({ time: toNumber(k.time), x: toNumber(k.x), y: toNumber(k.y), angle: toNumber(k.angle) }));
+  }
+  return out;
+}
+
 function loadProject(data) {
-  state.bones = (data.bones || []).map(b => ({
-    id: b.id, name: b.name, parentId: b.parentId || null,
-    x: b.x, y: b.y, angle: b.angle, length: b.length,
-    skin: b.skin || null,
+  state.bones = (data.bones || []).map((b, i) => ({
+    id: String(b.id), name: String(b.name), parentId: b.parentId ? String(b.parentId) : null,
+    x: toNumber(b.x), y: toNumber(b.y), angle: toNumber(b.angle), length: toNumber(b.length, 1),
+    skin: toSkin(b.skin, i),
   }));
   state.animations = (data.animations || []).map(a => ({
-    id: a.id, name: a.name, duration: a.duration,
-    tracks: a.tracks || {},
+    id: String(a.id), name: String(a.name), duration: toNumber(a.duration, 2),
+    tracks: toTracks(a.tracks),
   }));
   state.selectedBoneId = null;
   state.currentAnimationId = state.animations[0]?.id || null;
   state.currentTime = 0;
   state.isPlaying = false;
-  if (data.image) {
+  if (/^data:/i.test(data.image)) {
     loadImage(data.image);
   } else {
     state.image = null;

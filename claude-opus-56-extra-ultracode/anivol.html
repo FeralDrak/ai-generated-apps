@@ -2090,8 +2090,16 @@ const Partie = (() => {
     const s = { ...G, R: G.R.s, monde: null, quand: Date.now() }; const M = G.monde.cases; s.vu = bits(M.map(c => c.vu)); s.cases = {}; for (const c of M) { const o = {}; if (c.bat) o.b = c.bat; if (c.nid) o.n = c.nid; if (c.lieu?.fait) o.l = 1; if (c.depouilles) o.d = c.depouilles; if (Object.keys(o).length) s.cases[c.i] = o; } return JSON.stringify(s);
   }
   const bits = l => { let r = ''; for (let i = 0; i < l.length; i += 6) { let v = 0; for (let k = 0; k < 6; k++) if (l[i + k]) v |= 1 << k; r += String.fromCharCode(48 + v); } return r; };
+  /* Une sauvegarde peut venir d’un fichier trafiqué : aucun de ses textes ne doit pouvoir devenir du HTML.
+     « vu » est la carte explorée, codée de 0 à o par bits() : elle contient des < et des > et ne s’affiche jamais. */
+  function propre(k, v) {
+    if (k === 'vu' && typeof v === 'string' && /^[0-o]*$/.test(v)) return v;
+    if (typeof v === 'string') return v.replace(/[<>"]|&(?=[#\w])/g, c => ({ '<': '‹', '>': '›', '"': '”', '&': '＆' }[c]));
+    if (v && typeof v === 'object') for (const id of Object.keys(v)) if (/[<>"&]/.test(id)) delete v[id];
+    return v;
+  }
   function restaurer(txt) {
-    const s = JSON.parse(txt); if (!s || !s.graine || !s.cases) throw new Error('Sauvegarde illisible'); const m = Monde.generer(s.graine, s.taille), M = m.cases;
+    const s = JSON.parse(txt, propre); if (!s || !s.graine || !s.cases) throw new Error('Sauvegarde illisible'); const m = Monde.generer(s.graine, s.taille), M = m.cases;
     const base = vierge(s); G = { ...base, ...s, R: new Alea(1), monde: m }; G.R.s = s.R; delete G.cases; delete G.vu; delete G.quand;
     M.forEach((c, i) => { c.vu = !!((s.vu.charCodeAt(Math.floor(i / 6)) - 48) >> (i % 6) & 1); c.nid = null; }); for (const i in s.deps || {}) { M[i].dep = s.deps[i][0]; M[i].rich = s.deps[i][1]; } M[m.depart].dep = null;
     for (const i in s.cases) { const o = s.cases[i], c = M[i]; if (o.b) c.bat = o.b; if (o.n) c.nid = o.n; if (o.l && c.lieu) c.lieu.fait = true; if (o.d) c.depouilles = o.d; } Eco.R.reel = {}; Eco.sale(); Eco.territoire(); if (G.maree && !G.raids.some(r => r.maree)) G.maree = null; for (const b in G.boss) { const g = ESPECES[b]?.gene; if (g) { const e = G.codex.genes[g] || (G.codex.genes[g] = { frag: 0, niv: 0 }); e.frag = Math.max(e.frag, FRAGS_RANG[4]); } } return { quand: s.quand };
@@ -2100,7 +2108,7 @@ const Partie = (() => {
   const existe = () => { try { return !!localStorage.getItem(CLE); } catch { return false; } };
   const charger = () => restaurer(localStorage.getItem(CLE));
   const effacer = () => { try { localStorage.removeItem(CLE); } catch { /* rien */ } };
-  const apercu = () => { try { const s = JSON.parse(localStorage.getItem(CLE)); return s ? { jour: Math.floor(s.t / JOUR), nom: s.nom, chap: s.chap, quand: s.quand, diff: s.diff, coeurs: s.stats.coeurs || 0, cycle: s.cycle } : null; } catch { return null; } };
+  const apercu = () => { try { const s = JSON.parse(localStorage.getItem(CLE), propre); return s ? { jour: Math.floor(s.t / JOUR), nom: s.nom, chap: s.chap, quand: s.quand, diff: s.diff, coeurs: s.stats.coeurs || 0, cycle: s.cycle } : null; } catch { return null; } };
 
   /* ---------- le temps qui passe ---------- */
   let accQ = 0; const nivArbre = () => Math.max(0, ...Eco.batsDe('arbre').map(i => Eco.C(i).bat.niv)); /* endommagé ou non */
@@ -7054,7 +7062,7 @@ const Son = (() => {
   const TR = { tous: 'Tous', combat: 'Combats', espion: 'Reconnaissances', fouille: 'Trouvailles' }, icoR = r => r.type === 'combat' ? (r.data.gagne ? 'epees' : 'crane') : r.type === 'raid' ? (r.data.gagne ? 'bouclier' : 'alerte') : r.type === 'espion' ? 'oeil' : r.type === 'exploration' ? 'carte' : r.type === 'expedition' ? 'tente' : 'butin';
   EC.rapports = () => {
     const o = E.onglet.rapports, l = G.rapports.filter(r => o === 'tous' || (o === 'combat' ? r.type === 'combat' || r.type === 'raid' : o === 'espion' ? r.type === 'espion' || r.type === 'exploration' : r.type === 'fouille' || r.type === 'expedition')); let r = l.find(x => x.id === E.rapport) || l[0]; if (r) { E.rapport = r.id; r.lu = true; }
-    return { plein: true, cle: o, tete: onglets('rapports', Object.entries(TR)) + (G.rapports.some(x => !x.lu) ? bouton('Tout marquer lu', 'toutLu', { c: 's' }) : ''), corps: r ? `<div class="rap"><div>${l.map(x => `<button class="rl${x === r ? ' on' : ''}${x.lu ? '' : ' nl'}" data-k="${x.id}" data-a="rapport:${x.id}">${ico(icoR(x))}<span><span class="ti">${esc(x.titre)}</span><br><small class="n">Jour ${Math.floor(x.t / JOUR) + 1}</small></span></button>`).join('')}</div><div data-k="r${r.id}" style="padding:18px 22px">${detailRapport(r)}</div></div>` : '<div class="vide"><h3>Aucun rapport</h3><p>Les explorations, les fouilles et les combats laissent leur trace ici.</p></div>' };
+    return { plein: true, cle: o, tete: onglets('rapports', Object.entries(TR)) + (G.rapports.some(x => !x.lu) ? bouton('Tout marquer lu', 'toutLu', { c: 's' }) : ''), corps: r ? `<div class="rap"><div>${l.map(x => `<button class="rl${x === r ? ' on' : ''}${x.lu ? '' : ' nl'}" data-k="${+x.id}" data-a="rapport:${+x.id}">${ico(icoR(x))}<span><span class="ti">${esc(x.titre)}</span><br><small class="n">Jour ${Math.floor(x.t / JOUR) + 1}</small></span></button>`).join('')}</div><div data-k="r${r.id}" style="padding:18px 22px">${detailRapport(r)}</div></div>` : '<div class="vide"><h3>Aucun rapport</h3><p>Les explorations, les fouilles et les combats laissent leur trace ici.</p></div>' };
   };
   A.rapport = id => { E.rapport = +id; son('clic'); }; A.toutLu = () => { G.rapports.forEach(r => { r.lu = true; }); son('clic'); };
   const lieuBtn = i => i != null ? bouton(ico('cible') + 'Voir sur la carte', 'case:' + i, { c: 's' }) : '', troupeTxt = o => Object.entries(o).map(([id, n]) => `${fmtN(n)} ${esc(Genome.lignee(id)?.nom || 'créature')}`).join(', ');
