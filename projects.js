@@ -706,6 +706,32 @@ window.PROJECTS = [
   "model": "claude-opus-56-extra-ultracode",
   "modelName": "Claude Opus 5.6 · extra ultracode",
   "family": "claude",
+  "type": "city",
+  "title": "Ville Nouvelle",
+  "slug": "city-builder-retro",
+  "url": "claude-opus-56-extra-ultracode/city-builder-retro.html",
+  "source": "claude-opus-56-extra-ultracode/city-builder-retro.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-31"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
+  "type": "other",
+  "title": "Six pattes sous terre",
+  "slug": "fourmis",
+  "url": "claude-opus-56-extra-ultracode/fourmis.html",
+  "source": "claude-opus-56-extra-ultracode/fourmis.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-31"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
   "type": "simulation",
   "title": "Genetic Garden",
   "slug": "genetic-garden",
@@ -818,6 +844,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-12-25"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
+  "type": "svg",
+  "title": "Loup gris, face à face",
+  "slug": "wolf-svg",
+  "url": "claude-opus-56-extra-ultracode/wolf-svg.html",
+  "source": "claude-opus-56-extra-ultracode/wolf-svg.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-31"
  },
  {
   "model": "claude-sonnet-5-extra",
@@ -1676,6 +1715,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-12-24"
+ },
+ {
+  "model": "gpt-63-astra-very-high",
+  "modelName": "GPT-6.3 Astra · very high",
+  "family": "openai",
+  "type": "svg",
+  "title": "Le chant du loup",
+  "slug": "wolf-svg",
+  "url": "gpt-63-astra-very-high/wolf-svg.html",
+  "source": "gpt-63-astra-very-high/wolf-svg.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-31"
  },
  {
   "model": "gpt-oss-120b",
