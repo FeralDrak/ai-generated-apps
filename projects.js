@@ -638,19 +638,6 @@ window.PROJECTS = [
   "date": "2026-12-05"
  },
  {
-  "model": "claude-opus-55-max",
-  "modelName": "Claude Opus 5.5 · max",
-  "family": "claude",
-  "type": "other",
-  "title": "Veya — vidéo motion design 15 s",
-  "slug": "veya",
-  "url": "claude-opus-55-max/veya.html",
-  "source": "claude-opus-55-max/veya.html",
-  "playable": true,
-  "react": false,
-  "date": "2026-09-25"
- },
- {
   "model": "claude-opus-56-extra",
   "modelName": "Claude Opus 5.6 · extra",
   "family": "claude",
