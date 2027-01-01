@@ -1613,6 +1613,19 @@ window.PROJECTS = [
   "date": "2027-01-01"
  },
  {
+  "model": "gpt-63-astra-ultracode",
+  "modelName": "Gpt 63 Astra Ultracode",
+  "family": "openai",
+  "type": "other",
+  "title": "La Maison Minuscule · Escape game 3D",
+  "slug": "escape-game-3d",
+  "url": "gpt-63-astra-ultracode/escape-game-3d.html",
+  "source": "gpt-63-astra-ultracode/escape-game-3d.html",
+  "playable": true,
+  "react": false,
+  "date": "2027-01-01"
+ },
+ {
   "model": "gpt-63-astra-very-high",
   "modelName": "GPT-6.3 Astra · very high",
   "family": "openai",
