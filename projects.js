@@ -720,6 +720,19 @@ window.PROJECTS = [
   "modelName": "Claude Opus 5.6 · extra ultracode",
   "family": "claude",
   "type": "other",
+  "title": "Chez tante Euclidie — escape game non euclidien",
+  "slug": "escape-game-3d",
+  "url": "claude-opus-56-extra-ultracode/escape-game-3d.html",
+  "source": "claude-opus-56-extra-ultracode/escape-game-3d.html",
+  "playable": true,
+  "react": false,
+  "date": "2026-12-31"
+ },
+ {
+  "model": "claude-opus-56-extra-ultracode",
+  "modelName": "Claude Opus 5.6 · extra ultracode",
+  "family": "claude",
+  "type": "other",
   "title": "Six pattes sous terre",
   "slug": "fourmis",
   "url": "claude-opus-56-extra-ultracode/fourmis.html",
@@ -1585,6 +1598,19 @@ window.PROJECTS = [
   "playable": true,
   "react": false,
   "date": "2026-11-20"
+ },
+ {
+  "model": "gpt-63-astra-ultracode",
+  "modelName": "Gpt 63 Astra Ultracode",
+  "family": "openai",
+  "type": "other",
+  "title": "Chant de merle · Clairière",
+  "slug": "birdsong",
+  "url": "gpt-63-astra-ultracode/birdsong.html",
+  "source": "gpt-63-astra-ultracode/birdsong.html",
+  "playable": true,
+  "react": false,
+  "date": "2027-01-01"
  },
  {
   "model": "gpt-63-astra-very-high",
